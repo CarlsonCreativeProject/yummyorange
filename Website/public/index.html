@@ -116,12 +116,12 @@
   <section class="hero wrap" id="top" aria-labelledby="hero-title">
     <img class="hero-icon" src="assets/icon-256.webp" width="128" height="128" alt="The YummyOrange icon: a cream six-petal wheel on a dahlia-pink tile">
     <h1 id="hero-title">Convert files in the middle of a&nbsp;drag</h1>
-    <p class="lede">Drag any file and, before you let go, tap <kbd class="k">⇧</kbd> <kbd class="k">⌘</kbd> or <kbd class="k">⌥</kbd>. A wheel opens under the pointer: drop the file on a petal to convert it, edit it or send it on.</p>
+    <p class="lede">Drag any file, tap <span class="lede-keys"><kbd class="k">⇧</kbd>, <kbd class="k">⌘</kbd> or <kbd class="k">⌥</kbd>,</span> and a wheel opens under the pointer.</p>
     <div class="cta-row">
       <a class="btn" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download for Mac</span></a>
-      <a class="btn btn-quiet" href="#playground">Try it on this page</a>
+      <a class="btn btn-quiet" href="#playground">Try it here</a>
     </div>
-    <p class="hero-meta"><span data-config-text="minimumOS">macOS 13 Ventura or later</span>, <span data-config-text="chip">Apple silicon</span> · Nothing is uploaded</p>
+    <p class="hero-meta"><span data-config-text="minimumOS">macOS 13 Ventura or later</span>, <span data-config-text="chip">Apple silicon</span></p>
   </section>
 
   <!-- Playground -->
@@ -193,7 +193,7 @@
     <div class="wrap">
       <header class="section-head">
         <h2 id="cl-title">The Clothesline</h2>
-        <p>New files can hang on a glowing string under the notch, like polaroids on a line. Rest the pointer in the notch and the line drops; move away and it goes back up.</p>
+        <p>New files can hang under the notch.</p>
       </header>
 
       <div class="screen" id="screen">
@@ -231,7 +231,7 @@
         </button>
         <button class="shot-btn" id="shot-btn" type="button">Copy a screenshot</button>
       </div>
-      <p class="scene-caption">No notch? The middle of the menu bar works the same.</p>
+      <p class="scene-caption">No notch? Use the middle of the menu bar.</p>
       <p class="visually-hidden" id="cl-help">Drag notes.md up to the notch to hang it, or focus it and press Enter. On the line, use the left and right arrow keys to select a card, Option with an arrow to move it, Delete to take it off, Command Z to put it back.</p>
       <div class="visually-hidden" id="cl-live" role="status" aria-live="polite"></div>
 
@@ -244,14 +244,12 @@
             <svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span>
           </button>
         </div>
-        <figcaption>The real thing, rendered offscreen by YummyOrange itself.</figcaption>
       </figure>
 
       <div class="split cl-more">
         <div class="split-copy">
           <h3>Or on a shelf, or in Finder</h3>
-          <p><strong>Show New Files</strong> in the menu-bar menu decides where results appear: on a small shelf beside the pointer, on the Clothesline, selected in Finder, or nowhere at all. A shelf holds every file one job made, ready to drag into an email or the next app.</p>
-          <p>The <strong>Float</strong> action parks any file on a shelf that stays above your windows.</p>
+          <p>Choose one in <strong>Show New Files</strong>.</p>
         </div>
         <div class="split-art shelves-art">
           <picture>
@@ -271,7 +269,6 @@
   <section class="section wrap links-section" id="links" aria-labelledby="lk-title">
     <header class="section-head">
       <h2 id="lk-title">From a link to a file</h2>
-      <p>Drag a post’s address out of the browser, press ⇧ and let go on <strong>MP4</strong> or <strong>MP3</strong>. It lands in Downloads.</p>
     </header>
 
     <div class="link-desk" id="link-desk" data-state="idle">
@@ -320,7 +317,7 @@
           </div>
           <div class="br-info">
             <p class="br-title" id="lk-post-title">Sunset drive</p>
-            <p class="br-meta" id="lk-meta">yummyorange · a made-up post</p>
+            <p class="br-meta" id="lk-meta">yummyorange · sample</p>
           </div>
         </div>
       </div>
@@ -355,7 +352,6 @@
   <section class="section wrap" id="wheels" aria-labelledby="wheels-title">
     <header class="section-head">
       <h2 id="wheels-title">Every file gets its own wheel</h2>
-      <p>YummyOrange looks at what you’re dragging and offers only what fits it. Choose a file, then a key, and point at a petal.</p>
     </header>
 
     <div class="explorer">
@@ -388,14 +384,12 @@
         <dl class="ex-facts" id="ex-facts"></dl>
       </div>
     </div>
-    <p class="fine ex-fine">Each result is a new file beside the original, named for what was done: <span class="mono">lake.webp</span>, <span class="mono">lake compressed.jpg</span>, <span class="mono">lake rotated.png</span>. A number is added only when that name is already taken, as in <span class="mono">lake 2.webp</span>. The file you dropped is never changed.</p>
   </section>
 
   <!-- Editors -->
   <section class="section wrap" id="editors" aria-labelledby="editors-title">
     <header class="section-head">
       <h2 id="editors-title">Some tools open a window</h2>
-      <p>Try them right here. Save writes a new file next to the original.</p>
     </header>
     <div class="tabs tabs-compact" role="tablist" aria-label="Editor" id="ed-tabs">
       <button role="tab" type="button" id="ed-tab-split" aria-controls="ed-panel" aria-selected="true" tabindex="0" data-ed="split">Split</button>
@@ -412,7 +406,7 @@
       </div>
       <div class="ed-copy" id="ed-copy">
         <h3>Split</h3>
-        <p>Cut one video into parts. Each part is saved as its own file.</p>
+        <p>Each part becomes its own file.</p>
       </div>
     </div>
     <div class="ed-list">
@@ -490,7 +484,7 @@
         <h2 id="download-title">Get YummyOrange</h2>
         <ol class="steps">
           <li>Open the disk image and drag YummyOrange to Applications.</li>
-          <li>Open YummyOrange. It waits in the menu bar until you drag a file, and the first time it shows a short tour with a sample photo to practise on.</li>
+          <li>Open YummyOrange. It waits in the menu bar.</li>
         </ol>
       </div>
       <div class="download-card">
@@ -498,9 +492,9 @@
           <div><dt>Version</dt><dd data-config-text="version">1.0.0</dd></div>
           <div data-if-config="price"><dt>Price</dt><dd data-config-text="price"></dd></div>
           <div><dt>Size</dt><dd data-config-text="size">7 MB</dd></div>
-          <div><dt>Requires</dt><dd><span data-config-text="minimumOS">macOS 13 Ventura or later</span> on a Mac with <span data-config-text="chip">Apple silicon</span></dd></div>
+          <div><dt>Requires</dt><dd><span data-config-text="minimumOS">macOS 13 Ventura or later</span>, <span data-config-text="chip">Apple silicon</span></dd></div>
         </dl>
-        <p class="ffmpeg-note">Audio and video use ffmpeg. If your Mac doesn’t have it, YummyOrange downloads its own copy once (about 12 MB), an <a href="licenses/ffmpeg.html">LGPL build of FFmpeg</a>. <a href="#faq-extras">More about ffmpeg</a></p>
+        <p class="ffmpeg-note">Audio and video use ffmpeg. If it’s missing, YummyOrange downloads an <a href="licenses/ffmpeg.html">LGPL build of FFmpeg</a> once.</p>
         <a class="btn btn-wide" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download YummyOrange.dmg</span></a>
         <p class="fine"><a href="release-notes.html">Release notes</a></p>
       </div>

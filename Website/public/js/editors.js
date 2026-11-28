@@ -954,16 +954,15 @@
   // ---------- Tabs ----------
   const mqTouch = matchMedia('(hover: none)');
   const COPY = {
-    split: { h: 'Split', p: 'Cut one video into parts. Each part is saved as its own file.',
+    split: { h: 'Split', p: 'Each part becomes its own file.',
       hint: `<kbd class="k">${MAC ? '⌘' : 'Ctrl'}</kbd><kbd class="k">B</kbd> or the scissors split at the playhead. Drag a split to move it.`,
       touch: { hint: 'Tap the scissors to split at the playhead. Drag a split to move it.' } },
-    trim: { h: 'Trim', p: 'Drag the pink edges to keep just the part you want.',
-      hint: 'Play plays only what stays. Set Start and Set End use the playhead.' },
-    crop: { h: 'Crop', p: 'Drag a corner, an edge or the middle. 1:1, 16:9 and 4:3 lock the shape.',
-      hint: '<kbd class="k">Return</kbd> saves. Arrow keys nudge.', touch: { hint: '' } },
-    pdf: { h: 'Edit PDF', p: 'Click any line on the page and type over it. Add Text puts new text where you click.',
+    trim: { h: 'Trim', p: 'Drag the pink edges.' },
+    crop: { h: 'Crop', p: '1:1, 16:9 and 4:3 lock the shape.',
+      hint: '<kbd class="k">Return</kbd> saves. Arrow keys nudge.', touch: { p: 'Drag a corner or an edge. 1:1, 16:9 and 4:3 lock the shape.', hint: '' } },
+    pdf: { h: 'Edit PDF', p: 'Click any line and type over it.',
       hint: '<kbd class="k">Return</kbd> confirms a line, <kbd class="k">esc</kbd> puts it back.',
-      touch: { p: 'Tap any line on the page and type over it. Add Text puts new text where you tap.', hint: '' } },
+      touch: { p: 'Tap any line and type over it.', hint: '' } },
   };
   const BUILD = { split: buildSplit, trim: buildTrim, crop: buildCrop, pdf: buildPdf };
   const tabs = $$('[role="tab"]', tabList);

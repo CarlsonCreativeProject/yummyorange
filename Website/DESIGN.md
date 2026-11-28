@@ -207,11 +207,16 @@ phones the note sits where the line will hang until the first step, then between
   `build.sh` builds for the Mac it runs on.
 - The privacy section makes YummyOrange's own case ("Work happens where the file is"), not a comparison with other
   converters.
+- Restraint (28 Nov 2026, the owner: "premium means no extra redundant text"): a demo, picture or heading that shows
+  something gets no sentence saying it too. No captions or disclaimers under demos, a section intro only when the
+  section can't speak for itself, one-line editor blurbs. Details live in the collapsed Questions (and the guides),
+  which also feed the structured data; a fact found nowhere else stays, as short as it can be ("No notch? Use the
+  middle of the menu bar.").
 
 ## Release state
 
 `config.js` decides what the download buttons do. While `dmgURL` is empty, every download button reads "Coming soon"
-or "Download coming soon", links nowhere (`aria-disabled`), "Try it on this page" becomes the primary button, and
+or "Download coming soon", links nowhere (`aria-disabled`), "Try it here" becomes the primary button, and
 Get YummyOrange says the first release is on its way. With a URL set, the buttons download it; on a phone or tablet
 they share the page's link instead ("Send the link to your Mac"). While `notarized` is false the download steps
 include System Settings › Privacy & Security › Open Anyway. `price` and `supportEmail` add a Price row and a Contact

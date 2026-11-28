@@ -802,7 +802,7 @@
     pdf: { 'Rotate 90°': 'Turns the pages a quarter turn.', 'Extract Text': 'The text of every page in a text file; scanned pages are read too.' },
   };
   const ACTIONS = [
-    ['Copy', 'copy', 'On the clipboard, to paste into another folder or an email'],
+    ['Copy', 'copy', 'On the clipboard, ready to paste'],
     ['Copy Path', 'link', 'Its location as text, for a message or Terminal'],
     ['Reveal', 'folder', 'Shown in its Finder window'],
     ['Terminal', 'terminal', 'A Terminal window opens in its folder'],
@@ -819,19 +819,19 @@
   const QS = '<a href="#faq-extras">see Questions</a>';
   const KINDS = {
     images: { tab: 'Images', file: 'lake.png', convert: 'jpg heic webp tiff avif gif bmp pdf pptx', tools: IMAGE_TOOLS, thumb: 'assets/lake.webp',
-      opens: 'JPG, PNG, HEIC, WebP, TIFF, AVIF, GIF, BMP', becomes: 'Each other, PDF, or PPTX with one slide per picture', note: `Saving as WebP may use ffmpeg, which YummyOrange downloads once if your Mac doesn’t have it; ${QS}.` },
+      opens: 'JPG, PNG, HEIC, WebP, TIFF, AVIF, GIF, BMP', becomes: 'Each other, PDF and PPTX' },
     pdf: { tab: 'PDF', file: 'estimate.pdf', convert: 'png jpg svg docx txt md epub pptx xlsx', tools: PDF_TOOLS,
-      opens: 'PDF', becomes: 'PNG, JPG, SVG, DOCX, TXT, Markdown, EPUB, PPTX, XLSX', note: 'TXT and Markdown keep just the text, in reading order; scanned pages are read too.' },
+      opens: 'PDF', becomes: 'PNG, JPG, SVG, DOCX, TXT, Markdown, EPUB, PPTX, XLSX', note: 'Scanned pages are read too.' },
     documents: { tab: 'Documents', file: 'letter.docx', convert: 'pdf rtf html txt md odt epub', tools: [],
       opens: 'DOCX, DOC, RTF, HTML, TXT, Markdown, ODT', becomes: 'PDF, EPUB and each other' },
     video: { tab: 'Video', file: 'sunset.mp4', convert: 'mov mkv webm gif mp3 m4a wma avi wmv', tools: VIDEO_TOOLS, thumb: 'assets/sunset.webp',
-      opens: 'MP4, MOV, MKV, WebM, AVI, WMV', becomes: 'Each other, an animated GIF, or just the sound as MP3, M4A or WMA', note: `Uses ffmpeg, which YummyOrange downloads once (about 12 MB) if your Mac doesn’t have it; ${QS}.` },
+      opens: 'MP4, MOV, MKV, WebM, AVI, WMV', becomes: 'Each other, GIF, MP3, M4A and WMA', note: `Uses ffmpeg, which YummyOrange gets for you; ${QS}.` },
     audio: { tab: 'Audio', file: 'interview.wav', convert: 'mp3 m4a flac ogg opus aiff wma', tools: AUDIO_TOOLS,
-      opens: 'MP3, M4A, WAV, FLAC, OGG, Opus, AIFF, WMA', becomes: 'Each other', note: `Uses ffmpeg, which YummyOrange downloads once (about 12 MB) if your Mac doesn’t have it; ${QS}.` },
+      opens: 'MP3, M4A, WAV, FLAC, OGG, Opus, AIFF, WMA', becomes: 'Each other', note: `Uses ffmpeg, which YummyOrange gets for you; ${QS}.` },
     spreadsheets: { tab: 'Spreadsheets', file: 'budget.xlsx', convert: 'ods csv tsv pdf', tools: [],
       opens: 'XLSX, XLS, ODS, CSV, TSV', becomes: 'Each other and PDF' },
     slides: { tab: 'Slides', file: 'pitch.pptx', convert: 'pdf png jpg', tools: ['Slide Text'],
-      opens: 'PPTX, PPT', becomes: 'PDF, PNG, JPG, and PPTX from PPT' },
+      opens: 'PPTX, PPT', becomes: 'PDF, PNG, JPG and PPTX from PPT' },
     ebooks: { tab: 'Ebooks', file: 'novel.epub', convert: 'pdf docx txt md html', tools: [],
       opens: 'EPUB, Pages', becomes: 'PDF, DOCX, TXT, Markdown, HTML, RTF, EPUB' },
     subtitles: { tab: 'Subtitles', file: 'episode.srt', convert: 'vtt txt', tools: [],
@@ -1033,7 +1033,7 @@
         const r = toolResult(item.tool, f.kind, f.name);
         if (item.editor) {
           name = `${item.title}: ${f.name}`;
-          note = `Opens in its own window. Save writes ${r.save} beside ${f.name}.`;
+          note = `Save writes ${r.save} beside ${f.name}.`;
           thumb = `<svg class="ic" aria-hidden="true"><use href="#i-${item.icon}"/></svg>`;
           link = typeof item.editor === 'string' ? `<a class="r-link" href="#editors" data-editor-link="${item.editor}">See the ${item.title} window</a>` : '<a class="r-link" href="#editors">See the editors</a>';
           live1 = `${item.title} opens a window for ${f.name}`;
@@ -2117,7 +2117,7 @@
       img.style.objectPosition = p.pos;
       durEl.textContent = p.dur;
       titleEl.textContent = p.title;
-      metaEl.textContent = `${p.by} · a made-up post`;
+      metaEl.textContent = `${p.by} · sample`;
       page.setAttribute('aria-labelledby', `lk-tab-${key}`);
       address.setAttribute('aria-label', `${p.url}, the address of ${p.title} on ${SITE[key]}`);
       if (wheel.isOpen) closeWheel({ returnFocus: false });
