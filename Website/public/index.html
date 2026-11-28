@@ -184,7 +184,6 @@
       <div class="wheel-layer" id="wheel-layer"></div>
       <div class="result-shelf" id="result-shelf" hidden></div>
     </div>
-    <p class="scene-caption">A simulation with sample files. In the app the same moves work on files in Finder, on your desktop, anywhere.</p>
     <p class="visually-hidden" id="pg-help">Drag a file, then press Shift for Convert, Command for Tools, or Option for Actions. Or focus a file and press Enter, or tap a key below the files. Use the arrow keys to choose a petal, Enter to apply and Escape to close. The Sound button beside the keys turns the petal sound and vibration on or off.</p>
     <div class="visually-hidden" id="pg-live" role="status" aria-live="polite"></div>
   </section>
@@ -232,7 +231,7 @@
         </button>
         <button class="shot-btn" id="shot-btn" type="button">Copy a screenshot</button>
       </div>
-      <p class="scene-caption">On a Mac without a notch, the middle of the menu bar works the same. The line keeps the newest 50 files, and each card only points to its file: the file stays where it is.</p>
+      <p class="scene-caption">No notch? The middle of the menu bar works the same.</p>
       <p class="visually-hidden" id="cl-help">Drag notes.md up to the notch to hang it, or focus it and press Enter. On the line, use the left and right arrow keys to select a card, Option with an arrow to move it, Delete to take it off, Command Z to put it back.</p>
       <div class="visually-hidden" id="cl-live" role="status" aria-live="polite"></div>
 
@@ -272,7 +271,7 @@
   <section class="section wrap links-section" id="links" aria-labelledby="lk-title">
     <header class="section-head">
       <h2 id="lk-title">From a link to a file</h2>
-      <p>Drag a YouTube, X, Instagram, TikTok or Threads post out of your browser’s address bar and press ⇧. Let go on <strong>MP4</strong> for the video or <strong>MP3</strong> for just its sound: the file lands in Downloads and shows up like any new file, here on the Clothesline.</p>
+      <p>Drag a post’s address out of the browser, press ⇧ and let go on <strong>MP4</strong> or <strong>MP3</strong>. It lands in Downloads.</p>
     </header>
 
     <div class="link-desk" id="link-desk" data-state="idle">
@@ -349,7 +348,6 @@
         <span class="lk-hud-bar"><i id="lk-hud-fill"></i></span>
       </div>
     </div>
-    <p class="scene-caption">A simulation with made-up posts: nothing is downloaded here. In the app it works with links from Safari, Chrome, Firefox and other browsers. Download only your own posts, or posts whose owner allows it.</p>
     <p class="visually-hidden" id="lk-help">Drag this address out of the browser, then press Shift, or tap the Shift key below the browser. Or press Return here. Use the arrow keys to choose MP4, MP3, M4A or WAV, Return to download and Escape to close.</p>
     <div class="visually-hidden" id="lk-live" role="status" aria-live="polite"></div>
   </section>
@@ -513,21 +511,20 @@
   <!-- guides:start (tools/make-guides.py) -->
   <section class="section wrap guides-home" id="guides" aria-labelledby="guides-title">
     <header class="section-head">
-      <h2 id="guides-title">Guides for everyday jobs</h2>
-      <p>Step by step, for the things people do most: edit a PDF, change a format, make a file smaller, save a video.</p>
+      <h2 id="guides-title">Guides</h2>
     </header>
-    <ul class="guide-links">
-      <li><a href="edit-pdf-on-mac"><strong>Edit PDF text on a Mac</strong><span>Change a line of a PDF’s text in its own font, or add text.</span></a></li>
-      <li><a href="pdf-to-word-on-mac"><strong>Convert a PDF to Word on a Mac</strong><span>PDF to an editable DOCX, and to TXT, Markdown, EPUB, PPTX, XLSX or images.</span></a></li>
-      <li><a href="convert-files-on-mac"><strong>Convert any file on your Mac</strong><span>Every format YummyOrange converts between, in one place.</span></a></li>
-      <li><a href="heic-to-jpg-on-mac"><strong>Convert HEIC photos to JPG on a Mac</strong><span>iPhone photos to JPG, PNG, WebP or PDF, many at once.</span></a></li>
-      <li><a href="mov-to-mp4-on-mac"><strong>Convert MOV to MP4 on a Mac</strong><span>Screen recordings and iPhone videos to MP4, GIF or MP3.</span></a></li>
-      <li><a href="compress-files-on-mac"><strong>Compress files on a Mac</strong><span>Smaller PDFs, photos, videos and sounds, or a target size in MB.</span></a></li>
-      <li><a href="trim-video-on-mac"><strong>Trim a video on a Mac</strong><span>Frame-accurate cuts in the file’s own format; split and merge too.</span></a></li>
-      <li><a href="video-to-mp3-on-mac"><strong>Convert a video to MP3 on a Mac</strong><span>The sound of any video, or of a post you have a link to.</span></a></li>
-      <li><a href="download-instagram-videos-on-mac"><strong>Save Instagram videos on a Mac</strong><span>Reels and video posts as MP4, or just their sound as MP3.</span></a></li>
-      <li><a href="download-tiktok-videos-on-mac"><strong>Save TikTok videos on a Mac</strong><span>TikTok videos as MP4, or their sound as MP3.</span></a></li>
-      <li><a href="download-videos-from-links-on-mac"><strong>Save videos from YouTube, X and Threads on a Mac</strong><span>Any supported link as MP4, MP3, M4A or WAV.</span></a></li>
+    <ul class="guide-tiles" role="list">
+      <li><a class="guide-tile" href="edit-pdf-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/edit-pdf-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/edit-pdf-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/edit-pdf-on-mac.mp4" data-dark-src="assets/guides/edit-pdf-on-mac-dark.mp4" data-start="3.97"></video></span><span class="gt-title">Edit PDF text</span></a></li>
+      <li><a class="guide-tile" href="pdf-to-word-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/pdf-to-word-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/pdf-to-word-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/pdf-to-word-on-mac.mp4" data-dark-src="assets/guides/pdf-to-word-on-mac-dark.mp4" data-start="3.91"></video></span><span class="gt-title">PDF to Word</span></a></li>
+      <li><a class="guide-tile" href="convert-files-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/convert-files-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/convert-files-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/convert-files-on-mac.mp4" data-dark-src="assets/guides/convert-files-on-mac-dark.mp4" data-start="3.85"></video></span><span class="gt-title">Convert any file</span></a></li>
+      <li><a class="guide-tile" href="heic-to-jpg-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/heic-to-jpg-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/heic-to-jpg-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/heic-to-jpg-on-mac.mp4" data-dark-src="assets/guides/heic-to-jpg-on-mac-dark.mp4" data-start="3.85"></video></span><span class="gt-title">HEIC to JPG</span></a></li>
+      <li><a class="guide-tile" href="mov-to-mp4-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/mov-to-mp4-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/mov-to-mp4-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/mov-to-mp4-on-mac.mp4" data-dark-src="assets/guides/mov-to-mp4-on-mac-dark.mp4" data-start="3.95"></video></span><span class="gt-title">MOV to MP4</span></a></li>
+      <li><a class="guide-tile" href="compress-files-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/compress-files-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/compress-files-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/compress-files-on-mac.mp4" data-dark-src="assets/guides/compress-files-on-mac-dark.mp4" data-start="3.67"></video></span><span class="gt-title">Compress files</span></a></li>
+      <li><a class="guide-tile" href="trim-video-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/trim-video-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/trim-video-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/trim-video-on-mac.mp4" data-dark-src="assets/guides/trim-video-on-mac-dark.mp4" data-start="5.94"></video></span><span class="gt-title">Trim a video</span></a></li>
+      <li><a class="guide-tile" href="video-to-mp3-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/video-to-mp3-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/video-to-mp3-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/video-to-mp3-on-mac.mp4" data-dark-src="assets/guides/video-to-mp3-on-mac-dark.mp4" data-start="3.93"></video></span><span class="gt-title">Video to MP3</span></a></li>
+      <li><a class="guide-tile" href="download-instagram-videos-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/download-instagram-videos-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/download-instagram-videos-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/download-instagram-videos-on-mac.mp4" data-dark-src="assets/guides/download-instagram-videos-on-mac-dark.mp4" data-start="3.27"></video></span><span class="gt-title">Save Instagram videos</span></a></li>
+      <li><a class="guide-tile" href="download-tiktok-videos-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/download-tiktok-videos-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/download-tiktok-videos-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/download-tiktok-videos-on-mac.mp4" data-dark-src="assets/guides/download-tiktok-videos-on-mac-dark.mp4" data-start="3.27"></video></span><span class="gt-title">Save TikTok videos</span></a></li>
+      <li><a class="guide-tile" href="download-videos-from-links-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/download-videos-from-links-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/download-videos-from-links-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/download-videos-from-links-on-mac.mp4" data-dark-src="assets/guides/download-videos-from-links-on-mac-dark.mp4" data-start="3.27"></video></span><span class="gt-title">Save YouTube, X, Threads</span></a></li>
     </ul>
   </section>
   <!-- guides:end -->

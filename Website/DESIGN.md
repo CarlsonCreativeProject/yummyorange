@@ -166,6 +166,12 @@ phones the note sits where the line will hang until the first step, then between
   home page's Guides section and its JSON-LD (Organization, WebSite, SoftwareApplication with the version from
   `js/config.js`, and an FAQPage built from the page's own questions). Run it after changing a feature, a question or
   the version: `python3 Website/tools/make-guides.py`. Every claim comes from the README.
+- **Guide tiles** (home, `/guides`, each guide's More guides): a 16:10 loop of the job and a short name, no blurb; the
+  tile is the link. The loops are the site's own demos played by `tools/record-guide-previews.js` (headless Chromium
+  at 2×, a drawn cursor, light and dark), cropped to the action and encoded by `tools/encode-guide-previews.py` into
+  `assets/guides/<slug>[-dark].mp4` (H.264, no sound, about 80 KB) and a WebP still at the moment the wheel is over the
+  chosen petal. The loop starts at that moment (`tools/guide-previews.json`), so it fades in without a jump; it plays only
+  while on screen, and Reduce Motion keeps the still. After changing a demo, re-record, re-encode, then run make-guides.py.
 - **robots.txt** welcomes every crawler and names the AI ones (GPTBot, ClaudeBot, PerplexityBot, Google-Extended…).
   **llms.txt** is the plain-text summary for assistants (llmstxt.org).
 - **One address per page**: www.yummyorange.com redirects to yummyorange.com (vercel.json), the canonical every page

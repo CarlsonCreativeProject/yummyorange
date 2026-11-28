@@ -330,7 +330,32 @@ GUIDES = [
     },
 ]
 BY_SLUG = {g["slug"]: g for g in GUIDES}
-GROUPS = ["PDF", "Converting", "Video and audio", "Saving videos from links"]
+
+# The name on each guide's tile: as short as it can be, since the loop above it shows the job.
+TILE = {
+    "edit-pdf-on-mac": "Edit PDF text", "pdf-to-word-on-mac": "PDF to Word", "convert-files-on-mac": "Convert any file",
+    "heic-to-jpg-on-mac": "HEIC to JPG", "mov-to-mp4-on-mac": "MOV to MP4", "compress-files-on-mac": "Compress files",
+    "trim-video-on-mac": "Trim a video", "video-to-mp3-on-mac": "Video to MP3",
+    "download-instagram-videos-on-mac": "Save Instagram videos", "download-tiktok-videos-on-mac": "Save TikTok videos",
+    "download-videos-from-links-on-mac": "Save YouTube, X, Threads",
+}
+# Each tile's loop (assets/guides/<slug>[-dark].mp4) and still (.webp) come from tools/record-guide-previews.js and
+# tools/encode-guide-previews.py; the loop starts at the still's moment, so playing it doesn't jump.
+PREVIEW_START = json.loads((pathlib.Path(__file__).resolve().parent / "guide-previews.json").read_text(encoding="utf-8"))
+
+
+def tile(g):
+    s, a = g["slug"], f"assets/guides/{g['slug']}"
+    return (f'<li><a class="guide-tile" href="{s}"><span class="gt-media">'
+            f'<picture><source srcset="{a}-dark.webp" media="(prefers-color-scheme: dark)">'
+            f'<img src="{a}.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture>'
+            f'<video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" '
+            f'data-src="{a}.mp4" data-dark-src="{a}-dark.mp4" data-start="{PREVIEW_START.get(s, 0)}"></video>'
+            f'</span><span class="gt-title">{html.escape(TILE[s])}</span></a></li>')
+
+
+def tiles(gs, indent="  "):
+    return f'{indent}<ul class="guide-tiles" role="list">\n' + "".join(f"{indent}  {tile(g)}\n" for g in gs) + f"{indent}</ul>\n"
 
 
 def ld(obj):
@@ -455,11 +480,9 @@ def guide_page(g):
     for q, a in g["faq"]:
         out.append(f"    <details>\n      <summary>{html.escape(q)}</summary>\n      <p>{a}</p>\n    </details>\n")
     out.append("  </div>\n")
-    out.append('\n  <h2>More guides</h2>\n  <ul class="guide-links">\n')
-    for s in g["related"]:
-        r = BY_SLUG[s]
-        out.append(f'    <li><a href="{s}"><strong>{html.escape(r["h1"])}</strong><span>{html.escape(r["short"])}</span></a></li>\n')
-    out.append('  </ul>\n  <p class="guide-all"><a href="guides">All guides</a></p>\n</main>\n')
+    out.append('\n  <h2>More guides</h2>\n')
+    out.append(tiles([BY_SLUG[s] for s in g["related"]]))
+    out.append('  <p class="guide-all"><a href="guides">All guides</a></p>\n</main>\n')
     out.append(FOOT)
     return "".join(out)
 
@@ -472,13 +495,8 @@ def hub_page():
              "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/{g['slug']}", "name": g["h1"]} for i, g in enumerate(GUIDES)]}]
     out = [head(title, desc, "guides", "\n  ".join(ld(d) for d in data))]
     out.append('\n<main id="main" class="wrap doc-page guide">\n  <h1>Guides</h1>\n')
-    out.append('  <p class="doc-lede">Everyday file jobs on a Mac, done the YummyOrange way: drag a file (or a link), press a key, and let go on what you want. Free and open source, on your Mac.</p>\n')
+    out.append(tiles(GUIDES))
     out.append(CTA)
-    for grp in GROUPS:
-        out.append(f'\n  <h2>{html.escape(grp)}</h2>\n  <ul class="guide-links">\n')
-        for g in [g for g in GUIDES if g["group"] == grp]:
-            out.append(f'    <li><a href="{g["slug"]}"><strong>{html.escape(g["h1"])}</strong><span>{html.escape(g["short"])}</span></a></li>\n')
-        out.append("  </ul>\n")
     out.append("</main>\n")
     out.append(FOOT)
     return "".join(out)
@@ -588,15 +606,11 @@ def home_ld(page):
 
 
 def home_guides():
-    items = "".join(f'      <li><a href="{g["slug"]}"><strong>{html.escape(g["h1"])}</strong><span>{html.escape(g["short"])}</span></a></li>\n' for g in GUIDES)
     return f"""<section class="section wrap guides-home" id="guides" aria-labelledby="guides-title">
     <header class="section-head">
-      <h2 id="guides-title">Guides for everyday jobs</h2>
-      <p>Step by step, for the things people do most: edit a PDF, change a format, make a file smaller, save a video.</p>
+      <h2 id="guides-title">Guides</h2>
     </header>
-    <ul class="guide-links">
-{items}    </ul>
-  </section>"""
+{tiles(GUIDES, "    ")}  </section>"""
 
 
 def update_home():

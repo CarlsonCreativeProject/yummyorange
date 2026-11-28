@@ -2550,4 +2550,36 @@
     new IntersectionObserver((en) => { visible = en[0].isIntersecting; sync(); }, { threshold: 0.4 }).observe(video);
     setBtn();
   }
+
+  // ---------- Guide tiles: each loop plays only while its tile is on screen ----------
+  // The still under it is the loop's frame at data-start, so the loop starts there and fades in without a jump.
+  // Reduce Motion keeps the still; nothing is downloaded until a tile is first seen.
+  const tileVideos = $$('.gt-video');
+  if (tileVideos.length && 'IntersectionObserver' in window) {
+    const onScreen = new Set();
+    const srcFor = (v) => (mqDark.matches ? v.dataset.darkSrc : v.dataset.src);
+    const load = (v, at) => {
+      v.parentElement.classList.remove('playing');
+      v.src = srcFor(v);
+      v.addEventListener('loadedmetadata', () => { v.currentTime = at; }, { once: true });
+    };
+    const play = (v) => {
+      if (RM) return;
+      if (!v.getAttribute('src')) load(v, +v.dataset.start || 0);
+      v.play().then(() => v.parentElement.classList.add('playing')).catch(() => {});
+    };
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (en.isIntersecting) { onScreen.add(en.target); play(en.target); } else { onScreen.delete(en.target); en.target.pause(); }
+    }), { threshold: 0.4 });
+    tileVideos.forEach((v) => io.observe(v));
+    mqReduce.addEventListener?.('change', () => tileVideos.forEach((v) => {
+      if (RM) { v.pause(); v.parentElement.classList.remove('playing'); } else if (onScreen.has(v)) play(v);
+    }));
+    // A change of appearance swaps a loaded loop for the other one at the same moment.
+    mqDark.addEventListener?.('change', () => tileVideos.forEach((v) => {
+      if (!v.getAttribute('src')) return;
+      load(v, v.currentTime);
+      if (onScreen.has(v)) play(v);
+    }));
+  }
 })();
