@@ -245,8 +245,10 @@ link once set.
 `vercel.json` (in `Website/`, next to `public/`):
 
 - `outputDirectory: public`, no framework, no build. `cleanUrls` serves `privacy.html` at `/privacy` and redirects
-  the `.html` address there (the pages still link to `privacy.html` and `release-notes.html`, so a plain
-  `python3 -m http.server` preview works; on Vercel those links take one redirect).
+  the `.html` address there. Pages link to the clean addresses (`privacy`, `release-notes`, `licenses/ffmpeg`,
+  `guides`), so Google never sees a redirecting link; a plain `python3 -m http.server` preview doesn't resolve them.
+  The app, the appcast and the helper sources keep their `.html` addresses, which redirect.
+- `www.yummyorange.com` redirects to the apex with the source `/(.*)`. `/:path*` doesn't match the home page itself.
 - `assets/`: `Cache-Control: public, max-age=604800, stale-while-revalidate=86400` (a week). The file names carry no
   version, so a longer or `immutable` lifetime would keep a changed picture stale; rename a file to change it sooner.
   Pages, `css/` and `js/` keep Vercel's default (revalidate every time), since `config.js` changes at each release.

@@ -6,14 +6,14 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "www.yummyorange.com"
         }
       ],
-      "destination": "https://yummyorange.com/:path*",
+      "destination": "https://yummyorange.com/$1",
       "permanent": true
     }
   ],
