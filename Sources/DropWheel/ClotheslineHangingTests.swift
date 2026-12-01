@@ -14,6 +14,7 @@ enum ClotheslineHangingTests {
         menu(c)
         staysOut(c)
         empty(c)
+        emptyHover(c)
         turningOff(c)
         files(c)
         reduceMotion(c)
@@ -35,6 +36,7 @@ enum ClotheslineHangingTests {
     private static func engine(_ n: Int, reduceMotion: Bool = false) -> ClotheslineEngine {
         let e = ClotheslineEngine(geometry: T.sample, reduceMotion: reduceMotion)
         e.fileExists = { _ in true }
+        e.comesOutEmpty = true
         if n > 0 {
             e.hang((0..<n).map { URL(fileURLWithPath: "/tmp/hanging-\($0).png") })
             T.runUntil(e, 12) { $0.state == .hidden && $0.time > 1 }
@@ -74,20 +76,12 @@ enum ClotheslineHangingTests {
     }
 
     private static func menu(_ c: Checker) {
-        let saved = Settings.defaults, savedHas = ClotheslineMenuTarget.lineHasFiles, savedOut = ClotheslineMenuTarget.lineAlwaysOut
-        let savedReveal = ClotheslineMenuTarget.revealLine, savedNotch = ResultsDestination.hasNotch
+        let saved = Settings.defaults, savedNotch = ResultsDestination.hasNotch
         Settings.defaults = SettingsMemoryStore()
         ResultsDestination.hasNotch = { true }
-        var hasFiles = false, alwaysOut = false, reveals = 0
-        ClotheslineMenuTarget.lineHasFiles = { hasFiles }
-        ClotheslineMenuTarget.lineAlwaysOut = { alwaysOut }
-        ClotheslineMenuTarget.revealLine = { reveals += 1 }
         defer {
             Settings.defaults = saved
             ResultsDestination.hasNotch = savedNotch
-            ClotheslineMenuTarget.lineHasFiles = savedHas
-            ClotheslineMenuTarget.lineAlwaysOut = savedOut
-            ClotheslineMenuTarget.revealLine = savedReveal
         }
         let whole = AppDelegate.makeMenu(target: nil)
         guard let item = whole.items.first(where: { $0.title == "Show Clothesline" }), let sub = item.submenu else {
@@ -103,35 +97,28 @@ enum ClotheslineHangingTests {
         }
         ResultsDestination.hasNotch = { false }
         _ = look()
-        c.check(sub.items[1].title == "Hang on Menu Bar Hover" && sub.items[1].toolTip == ClotheslineHanging.hover.detail
-                && sub.items[1].toolTip?.contains("menu bar") == true, "its words follow the displays", sub.items[1].title)
+        c.check(sub.items[1].title == "Hang on Menu Bar Hover" && sub.items[1].explanation == ClotheslineHanging.hover.detail
+                && sub.items[1].explanation?.contains("menu bar") == true, "its words follow the displays", sub.items[1].title)
         ResultsDestination.hasNotch = { true }
-        c.check(look() == ["Keep Always Hanging", "✓Hang on Notch Hover", "—", "Show Now (dimmed)"],
-                "Show Clothesline: Keep Always Hanging, Hang on Notch Hover (checked, the default), Show Now (an empty line: dimmed)", "\(look())")
-        hasFiles = true
-        sub.performActionForItem(at: 3)
-        c.check(look().last == "Show Now" && reveals == 1, "with files on the line Show Now drops it")
+        c.check(look() == ["Keep Always Hanging", "✓Hang on Notch Hover"],
+                "Show Clothesline: Keep Always Hanging, Hang on Notch Hover (checked, the default), and nothing else", "\(look())")
         sub.performActionForItem(at: 0)
-        alwaysOut = true
-        c.check(Settings.clotheslineHanging == .always && look() == ["✓Keep Always Hanging", "Hang on Notch Hover", "—", "Show Now (dimmed)"],
-                "one or the other, never both; a line that always hangs has nothing to show", "\(look())")
+        c.check(Settings.clotheslineHanging == .always && look() == ["✓Keep Always Hanging", "Hang on Notch Hover"], "one or the other, never both", "\(look())")
         sub.performActionForItem(at: 0)
         c.check(Settings.clotheslineHanging == .always, "… choosing it again changes nothing")
         sub.performActionForItem(at: 1)
-        alwaysOut = false
-        c.check(Settings.clotheslineHanging == .hover && look() == ["Keep Always Hanging", "✓Hang on Notch Hover", "—", "Show Now"], "… and back", "\(look())")
+        c.check(Settings.clotheslineHanging == .hover && look() == ["Keep Always Hanging", "✓Hang on Notch Hover"], "… and back", "\(look())")
         Settings.clotheslineHanging = .always
-        hasFiles = false
         for d in [ResultsDestination.shelf, .finder, .none] {
             Settings.resultsDestination = d
-            c.check(look() == ["Keep Always Hanging (dimmed)", "Hang on Notch Hover (dimmed)", "—", "Show Now (dimmed)"]
-                    && sub.items[0...1].allSatisfy { $0.toolTip == ScreenshotsMenu.elsewhere }, "\(d.title): all dimmed, none checked", "\(look())")
+            c.check(look() == ["Keep Always Hanging (dimmed)", "Hang on Notch Hover (dimmed)"]
+                    && sub.items[0...1].allSatisfy { $0.explanation == ScreenshotsMenu.elsewhere }, "\(d.title): all dimmed, none checked", "\(look())")
             ClotheslineMenu.shared.choose(sub.items[1])
             c.check(Settings.clotheslineHanging == .always, "… and a dimmed one chooses nothing")
         }
-        c.check(item.isEnabled && item.target !== ClotheslineMenuTarget.shared && MenuSnapshotView.isDrawnEnabled(item, in: whole),
+        c.check(item.isEnabled && MenuSnapshotView.isDrawnEnabled(item, in: whole),
                 "Show Clothesline itself can always be opened (HIG Menus: a submenu stays available when its items aren't)")
-        c.check(sub.items.allSatisfy { $0.isSeparatorItem || (!($0.toolTip ?? "").isEmpty && $0.target != nil) }, "every item has a target and an explanation")
+        c.check(whole.items.flatMap { [$0] + ($0.submenu?.items ?? []) }.allSatisfy { $0.toolTip == nil } && sub.items.allSatisfy { !($0.explanation ?? "").isEmpty && $0.target != nil }, "every item has a target, an explanation for VoiceOver and no tooltip over the menu")
     }
 
     // MARK: The line
@@ -191,7 +178,81 @@ enum ClotheslineHangingTests {
         T.simulate(e, 1.5)
         c.check(e.state == .hidden, "on hover again, an empty line goes")
         e.pointerMoved(to: notch); T.simulate(e, 1.5)
-        c.check(e.state == .hidden, "… and the notch doesn't bring an empty line out")
+        c.check(e.state == .shown && e.items.isEmpty, "… and the notch brings the bare string out")
+    }
+
+    /// On hover, an empty line comes out at the notch too.
+    private static func emptyHover(_ c: Checker) {
+        let e = engine(0)
+        e.pointerMoved(to: notch)
+        c.check(e.nextDeadline.map { abs($0 - e.time - ClotheslineGeometry.notchDwell) < 0.01 } ?? false, "the pointer in the notch: a timer waits for its half second")
+        T.simulate(e, 0.4)
+        let early = e.state == .hidden
+        T.simulate(e, 1.5)
+        c.check(early && e.state == .shown && e.items.isEmpty, "… and the bare string comes out", "\(e.state)")
+        T.simulate(e, 20)
+        c.check(e.state == .shown && e.nextDeadline == nil, "it stays while the pointer rests there")
+        e.pointerMoved(to: T.lineSpot(e, 500)); T.simulate(e, 5)
+        c.check(e.state == .shown, "… and while it is along the string")
+        e.pointerMoved(to: away)
+        let due = e.nextDeadline.map { abs($0 - e.time - ClotheslineEngine.retractAfterLeave) < 0.01 } ?? false
+        let left = T.runUntil(e, 3) { $0.state == .retracting }
+        c.check(due && left.map { abs($0 - ClotheslineEngine.retractAfterLeave) < 0.05 } ?? false, "it goes 0.6 s after the pointer leaves, as with files", left.map { T.f($0) } ?? "never")
+        T.simulate(e, 2)
+        c.check(e.state == .hidden && !e.emptyOnHover && !e.needsFrames, "… and comes to rest")
+        // Passing over the notch does nothing.
+        e.pointerMoved(to: notch); T.simulate(e, 0.3); e.pointerMoved(to: away); T.simulate(e, 2)
+        c.check(e.state == .hidden, "passing over the notch does nothing")
+        // Files dragged there, dropped on it.
+        e.pointerMoved(to: notch); T.simulate(e, 1.5)
+        e.hang([URL(fileURLWithPath: "/tmp/hanging-a.png")]); T.simulate(e, 1)
+        e.pointerMoved(to: away); T.simulate(e, 6)
+        c.check(e.state == .hidden && e.items.count == 1, "a file hung meanwhile: the usual rules")
+        // The last file taken off with the pointer in the notch: gone, and not straight back.
+        e.pointerMoved(to: notch); T.simulate(e, 1.5)
+        e.remove(e.items[0].id); T.simulate(e, 4)
+        let gone = e.state == .hidden
+        e.pointerMoved(to: CGPoint(x: 870, y: 14)); T.simulate(e, 2)
+        let still = e.state == .hidden
+        e.pointerMoved(to: away); T.simulate(e, 0.2); e.pointerMoved(to: notch); T.simulate(e, 1.5)
+        c.check(gone && still && e.state == .shown, "taking the last file off sends it away; the pointer leaves the notch and comes back for it", "\(gone) \(still) \(e.state)")
+        e.pointerMoved(to: away); T.simulate(e, 3)
+        // A file drag that ends in the notch.
+        e.setFileDrag([URL(fileURLWithPath: "/tmp/hanging-drag.png")])
+        e.pointerMoved(to: notch); T.simulate(e, 1.5)
+        let drag = e.state == .shown
+        e.setFileDrag(nil); T.simulate(e, 4)
+        c.check(drag && e.state == .hidden, "a file drag given up in the notch sends it away, and it doesn't come back by itself", "\(drag) \(e.state)")
+        // A file hung while the bare string is out, then taken off again with the pointer still in the notch.
+        let h = engine(0)
+        h.pointerMoved(to: notch); T.simulate(h, 1.5)
+        h.hang([URL(fileURLWithPath: "/tmp/hanging-a.png")]); T.simulate(h, 1)
+        h.remove(h.items[0].id)
+        c.check(T.runUntil(h, 1.5) { $0.state == .retracting } != nil, "a file that came and went again sends the line away, as any last file does", "\(h.state)")
+        // Files that are all gone: the bare string.
+        let g = engine(2)
+        g.fileExists = { _ in false }
+        g.pointerMoved(to: notch); T.simulate(g, 1.5)
+        c.check(g.state == .shown && g.items.isEmpty, "with every file deleted, the bare string comes out")
+        // Reduce Motion.
+        let r = engine(0, reduceMotion: true)
+        r.pointerMoved(to: notch); T.simulate(r, 1)
+        let faded = r.state == .shown && r.fade >= 1
+        r.pointerMoved(to: away); T.simulate(r, 2)
+        c.check(faded && r.state == .hidden && r.fade <= 0, "Reduce Motion: it fades in and out")
+        // The controller: the pointer is followed from the start, and only while new files go to the line.
+        let d = T.DropRig()
+        c.check(d.ctl.monitors.isEmpty, "before: nothing is followed")
+        d.ctl.watchDrops()
+        c.check(!d.ctl.monitors.isEmpty && !d.surface.isShown, "new files go to the line: the pointer is followed, nothing hung yet")
+        d.ctl.pointerMoved(screen: d.screen(notch)); d.frames(1.5)
+        let shown = d.surface.isShown && d.engine.state == .shown
+        d.ctl.pointerMoved(screen: d.screen(away)); d.frames(2)
+        c.check(shown && !d.surface.isShown && !d.ctl.clock.isRunning && d.ctl.scheduledDeadline == nil, "the bare string drops and goes, and nothing runs after")
+        d.ctl.shutDown()
+        c.check(d.ctl.monitors.isEmpty, "shown elsewhere, nothing is followed")
+        d.ctl.pointerMoved(screen: d.screen(notch)); d.frames(1.5)
+        c.check(d.engine.state == .hidden, "… and the notch does nothing")
     }
 
     private static func turningOff(_ c: Checker) {

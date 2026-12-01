@@ -22,7 +22,7 @@ import ServiceManagement
 ///     5 ms, with the Dock's preferences read again each time;
 ///   - once Settings was opened and closed, a change of the updater or the login status costs the open menu nothing
 ///     (its tabs re-rendered for 10 to 17 ms);
-///   - Show Clothesline's validation with 50 cards whose files are all in the Trash, and no look at other volumes.
+///   - the screenshot poll reads the list of processes only just after a screenshot's keys.
 /// No SMAppService status read happens on the main thread at all (counted with a swizzle, not only timed: from the
 /// project folder a read takes 0.2 ms, from elsewhere 20 to 80). A real one is timed off the main thread and reported.
 ///
@@ -57,7 +57,7 @@ enum MenuLatencyTests {
         settingsClosed(c)
         timers(c)
         press(c)
-        clotheslineValidation(c)
+        screenshotPoll(c)
         finderPID(c)
         realStatusRead(c)
         return c.report("menu-latency")
@@ -402,8 +402,6 @@ enum MenuLatencyTests {
             })
             rig.button = false
             rig.ctl.pollPress()
-            let validate = time(1000) { _ = rig.engine.hasFilesOnDisk }
-            c.check("Show Clothesline’s validation (one stat for the first card still there): under 0.05 ms", validate.median < 0.05, validate.text)
         } catch {
             c.check("the Clothesline’s test pictures", false, error.localizedDescription)
         }
@@ -471,35 +469,30 @@ enum MenuLatencyTests {
                               closed.map { String(format: "%.2f", $0) }.joined(separator: ", "), openUpdater))
     }
 
-    // MARK: Show Clothesline's validation, at its worst
+    // MARK: Screenshots, while nothing happens
 
-    static func clotheslineValidation(_ c: Checker) {
-        let fm = FileManager.default
-        let dir = fm.temporaryDirectory.appendingPathComponent("YummyOrange latency \(UUID().uuidString.prefix(8))", isDirectory: true)
-        let trash = dir.appendingPathComponent(".Trash", isDirectory: true)
-        defer { try? fm.removeItem(at: dir) }
-        try? fm.createDirectory(at: trash, withIntermediateDirectories: true)
-        let files = (0..<ClotheslineEngine.capacity).map { dir.appendingPathComponent("card \($0).txt") }
-        for file in files { try? Data("x".utf8).write(to: file) }
-        let engine = ClotheslineEngine(geometry: .builtInSample)
-        engine.hang(files)
-        for file in files { try? fm.moveItem(at: file, to: trash.appendingPathComponent(file.lastPathComponent)) }
-        let full = engine.urls.count
-        let gone = engine.hasFilesOnDisk
-        let trashed = time(50) { _ = engine.hasFilesOnDisk }
-        c.check("Show Clothesline’s validation with the line full (50 cards) and every file in the Trash: dimmed, under 2 ms",
-                full == ClotheslineEngine.capacity && !gone && trashed.median < 2, "\(full) cards, \(trashed.text)")
-        c.notes.append("Show Clothesline’s validation, 50 cards all in the Trash: \(trashed.text)")
-
-        // A card for a file on another volume counts as there without a look (a sleeping disk, a server gone).
-        let other = ClotheslineEngine(geometry: .builtInSample)
-        other.fileExists = { _ in true }
-        other.hang([URL(fileURLWithPath: "/Volumes/Backup/clip.mov"), URL(fileURLWithPath: "/Volumes/Server/notes.pdf")])
-        var looks = 0
-        other.fileExists = { _ in looks += 1; return false }
-        c.check("…a file on another volume (/Volumes) counts as there without a look at that disk or server",
-                other.urls.count == 2 && other.hasFilesOnDisk && looks == 0 && ClotheslineEngine.isOnOtherVolume(URL(fileURLWithPath: "/Volumes/X/a"))
-                && !ClotheslineEngine.isOnOtherVolume(URL(fileURLWithPath: NSHomeDirectory() + "/Desktop/a.png")), "\(looks) looks")
+    /// The list of processes takes about a millisecond to read: never every 0.1 s, menu open or not.
+    static func screenshotPoll(_ c: Checker) {
+        let w = ClotheslineScreenshots()
+        w.live = false
+        var looks = 0, t = 100.0, held: NSEvent.ModifierFlags = []
+        w.captures = { looks += 1; return [] }
+        w.clock = { t }
+        w.modifiers = { held }
+        w.hearsOfStarts = { true }
+        for _ in 0..<100 { t += 0.1; w.tick() }
+        let idle = looks
+        held = [.command, .shift]
+        t += 0.1; w.tick()
+        held = []
+        for _ in 0..<100 { t += 0.1; w.tick() }
+        let after = looks
+        w.hearsOfStarts = { false }
+        t += 0.1; w.tick()
+        c.check("the screenshot poll reads the list of processes only for a few seconds after the shortcut’s keys (or every time, when the kernel can’t tell)",
+                idle == 0 && after > 5 && after < 40 && looks == after + 1, "idle \(idle), after the keys \(after)")
+        let read = time(200) { _ = ScreenshotProcess.captures() }
+        c.notes.append("the list of processes: \(read.text)")
     }
 
     // MARK: Finder's pid

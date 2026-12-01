@@ -25,13 +25,11 @@ enum ClotheslineHanging: String, CaseIterable {
     }
 }
 
-/// The menu bar's Show Clothesline submenu: the two ways it can hang, with a checkmark on the current one, and Show Now.
-/// The two are dimmed while Show Files In isn't Clothesline (there is no line then).
+/// The menu bar's Show Clothesline submenu: the two ways it can hang, with a checkmark on the current one. Dimmed while
+/// Show Files In isn't Clothesline (there is no line then).
 final class ClotheslineMenu: NSObject, NSMenuDelegate, NSMenuItemValidation {
     /// Menu items hold their target weakly, so the target lives here for good.
     static let shared = ClotheslineMenu()
-    static let showNow = "Show Now"
-
     func makeItem() -> NSMenuItem {
         let item = NSMenuItem(title: ClotheslineMenuTarget.title, action: nil, keyEquivalent: "")
         let menu = NSMenu(title: ClotheslineMenuTarget.title)
@@ -41,11 +39,6 @@ final class ClotheslineMenu: NSObject, NSMenuDelegate, NSMenuItemValidation {
             entry.representedObject = choice.rawValue
             menu.addItem(entry)
         }
-        menu.addItem(.separator())
-        let now = NSMenuItem(title: Self.showNow, action: #selector(ClotheslineMenuTarget.showLine), keyEquivalent: "")
-        now.target = ClotheslineMenuTarget.shared
-        now.toolTip = "Drops the Clothesline with the files on it."
-        menu.addItem(now)
         menu.delegate = self
         item.submenu = menu
         update(menu)
@@ -66,7 +59,7 @@ final class ClotheslineMenu: NSObject, NSMenuDelegate, NSMenuItemValidation {
             if entry.state != state { entry.state = state }
             let title = choice.title, tip = isAvailable ? choice.detail : ScreenshotsMenu.elsewhere
             if entry.title != title { entry.title = title }
-            if entry.toolTip != tip { entry.toolTip = tip }
+            if entry.explanation != tip { entry.explanation = tip }
         }
     }
 

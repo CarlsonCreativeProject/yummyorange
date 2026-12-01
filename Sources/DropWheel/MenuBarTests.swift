@@ -47,7 +47,7 @@ enum MenuBarTests {
         let founder = menu.items.first { $0.title == FounderMail.title }
         c.check("Talk to the Founder… has its target and action, is available, and its tooltip gives the address",
                 founder?.target === FounderMailTarget.shared && founder?.action == #selector(FounderMailTarget.contact)
-                && founder?.isEnabled == true && founder?.toolTip?.contains(FounderMail.address) == true && founder?.keyEquivalent == "")
+                && founder?.isEnabled == true && founder?.explanation?.contains(FounderMail.address) == true && founder?.keyEquivalent == "")
         let tour = menu.items.first { $0.title == "Welcome Tour…" }
         c.check("Welcome Tour… still opens the tour", tour?.target === ShelfMenuTarget.shared && tour?.action == #selector(ShelfMenuTarget.welcomeTour))
         c.check("the shelf module adds only Open Shelf now (Welcome Tour… moved to the help group)",

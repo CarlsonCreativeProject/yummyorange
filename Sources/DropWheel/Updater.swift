@@ -1973,7 +1973,7 @@ enum UpdateMenu {
         item.target = UpdateMenuTarget.shared
         item.tag = updateTag
         item.isHidden = true
-        item.toolTip = "Shows what’s new, then installs the new version and restarts YummyOrange."
+        item.explanation = "Shows what’s new, then installs the new version and restarts YummyOrange."
         let separator = NSMenuItem.separator()
         separator.tag = separatorTag
         separator.isHidden = true
@@ -1984,7 +1984,7 @@ enum UpdateMenu {
         let item = NSMenuItem(title: checkTitle, action: #selector(UpdateMenuTarget.checkForUpdates), keyEquivalent: "")
         item.target = UpdateMenuTarget.shared
         item.tag = checkTag
-        item.toolTip = "Looks for a new version of YummyOrange now."
+        item.explanation = "Looks for a new version of YummyOrange now."
         return item
     }
 

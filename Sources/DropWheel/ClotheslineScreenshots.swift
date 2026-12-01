@@ -458,6 +458,8 @@ final class ClotheslineScreenshots {
     var live = true
     let helper = ScreenshotHelperMonitor()
     private let processWatch = ScreenshotProcessWatch()
+    /// The kernel says when a screenshot starts (tests swap it).
+    lazy var hearsOfStarts: () -> Bool = { [unowned self] in processWatch.isWatching }
 
     private(set) var clipboardWatcher: ScreenshotClipboardWatcher?
     private(set) var folderWatcher: ScreenshotFolderWatcher?
@@ -474,6 +476,8 @@ final class ClotheslineScreenshots {
     static let captureEnds = 0.5
     /// A selection this long isn't looked at so often any more.
     static let longSelection = 60.0
+    /// How long after SystemUIServer started something a slow `screencapture` is still looked for.
+    static let startedLately = 3.0
     /// The clipboard changes as `screencapture` goes (0.05 s measured), and the change is seen this long after at most.
     static let captureGrace = 0.6
     /// When ⌃⌘⇧ was last seen held: the image of ⌃⌘⇧3 is on the clipboard 0.2 s after the keys, and the process is gone.
@@ -617,12 +621,21 @@ final class ClotheslineScreenshots {
             chordSpent = false
         }
         if held.isSuperset(of: [.command, .shift]) { keysAt = clock() }
-        lookAtCapture()
+        // The kernel tells of a screenshot's start (processStarted); the list of processes, a millisecond to read, is
+        // looked at only while one may be running. (Nobody telling: every time.)
+        let started = keysAt.map { clock() - $0 < Self.startedLately } ?? false
+        if !hearsOfStarts() || started || !running.isEmpty { lookAtCapture() }
         lookQuickly()
     }
 
+    /// The shortcuts' keys are held, SystemUIServer just started something, or a selection is up.
+    private var isBusy: Bool {
+        let t = clock()
+        return running.values.contains { t - $0 < Self.longSelection } || keysAt.map { t - $0 < 0.5 } ?? false
+    }
+
     /// SystemUIServer started something: `screencapture`, if it was a screenshot shortcut.
-    private func processStarted() {
+    func processStarted() {
         keysAt = clock()
         lookAtCapture()
         lookQuickly()
@@ -631,13 +644,9 @@ final class ClotheslineScreenshots {
     /// While the shortcuts' keys are held, just after SystemUIServer started something, or while a selection is up:
     /// `screencapture` 60 times a second (it runs 0.1 s for ⌘⇧3).
     private func lookQuickly() {
-        func isBusy() -> Bool {
-            let t = clock()
-            return running.values.contains { t - $0 < Self.longSelection } || keysAt.map { t - $0 < 0.5 } ?? false
-        }
-        guard live, fastTimer == nil, isBusy() else { return }
+        guard live, fastTimer == nil, isBusy else { return }
         let t = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] timer in
-            guard let self, isBusy() else { timer.invalidate(); self?.fastTimer = nil; return }
+            guard let self, self.isBusy else { timer.invalidate(); self?.fastTimer = nil; return }
             self.lookAtCapture()
         }
         RunLoop.main.add(t, forMode: .common)

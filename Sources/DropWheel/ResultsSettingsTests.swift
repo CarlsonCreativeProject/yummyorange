@@ -166,7 +166,7 @@ extension AppShellTests {
         c.check("the menu-bar icon is the wheel as an 18 pt template image (tinted by macOS for light and dark menu bars)",
                 icon.isTemplate && icon.size == NSSize(width: 18, height: 18) && inked && icon.accessibilityDescription == "YummyOrange")
         c.check("every submenu item has a target and an explanation",
-                sub.items.allSatisfy { $0.target != nil && $0.action != nil && !($0.toolTip ?? "").isEmpty })
+                sub.items.allSatisfy { $0.target != nil && $0.action != nil && !($0.explanation ?? "").isEmpty })
         // A MacBook's lid opened after launch: the next time the menu opens, On the Clothesline talks about the notch.
         do {
             let saved = ResultsDestination.hasNotch
@@ -174,10 +174,10 @@ extension AppShellTests {
             let entry = sub.items.first { $0.title == ResultsDestination.clothesline.title }
             ResultsDestination.hasNotch = { false }
             ResultsMenu.shared.menuNeedsUpdate(sub)
-            let before = entry?.toolTip ?? ""
+            let before = entry?.explanation ?? ""
             ResultsDestination.hasNotch = { true }
             ResultsMenu.shared.menuNeedsUpdate(sub)
-            let after = entry?.toolTip ?? ""
+            let after = entry?.explanation ?? ""
             c.check("On the Clothesline's explanation in the menu follows the displays (no notch, then one)",
                     !before.contains("notch") && after.contains("notch") && after == ResultsDestination.clothesline.detail,
                     "\(before) | \(after)")

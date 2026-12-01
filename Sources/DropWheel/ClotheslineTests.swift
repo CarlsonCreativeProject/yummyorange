@@ -408,10 +408,8 @@ enum ClotheslineTests {
         c.check(nAt.map { abs($0 - gone - 0.6) <= 2 * h } ?? false, "hover reveal: retracts 0.6 s after the pointer leaves",
                 "\(nAt.map { f($0 - gone, 3) } ?? "never") s")
 
-        // Empty line: hovering does nothing.
+        // Empty line: nothing to show for itself (the pointer at the notch brings it out: clothesline-hanging).
         let empty = ClotheslineEngine(geometry: sample)
-        empty.pointerMoved(to: CGPoint(x: 868, y: 20))
-        simulate(empty, 0.5)
         empty.reveal()
         simulate(empty, 0.2)
         c.check(empty.state == .hidden && empty.revealCount == 0, "nothing happens when the line is empty", empty.state.rawValue)

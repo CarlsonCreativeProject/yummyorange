@@ -7,7 +7,7 @@ import QuartzCore
 /// card (the panel then takes the keyboard without activating YummyOrange): Delete takes it off the line. Main thread.
 ///
 ///     Clothesline.shared.hang([url])   // adds files and runs the show sequence
-///     Clothesline.shared.reveal()      // drops the line (a menu item), retract() gathers it
+///     Clothesline.shared.retract()     // gathers it
 ///     Clothesline.shared.turnOff()     // empties it and stops listening (the user picked the shelf instead)
 ///     Clothesline.shared.watchDrops()  // listens for files dragged to the notch (On the Clothesline, from launch)
 ///     Clothesline.shared.keepHanging(true)   // it always hangs, or comes and goes again
@@ -39,13 +39,6 @@ final class Clothesline {
         live().placeQuietly(url)
     }
 
-    /// Drops the line showing every file. Nothing happens when the line is empty.
-    func reveal() {
-        dispatchPrecondition(condition: .onQueue(.main))
-        guard let c = controller ?? (files.isEmpty ? nil : live()) else { return }
-        c.reveal()
-    }
-
     /// Gathers the line into the notch.
     func retract() {
         dispatchPrecondition(condition: .onQueue(.main))
@@ -57,10 +50,6 @@ final class Clothesline {
 
     /// Whether a file is on the line: the very file, not one that has since taken the place of a card's (moved or trashed).
     func holds(_ url: URL) -> Bool { controller?.engine.holds(url) ?? false }
-
-    /// Whether any file on the line is still on disk (deleted and trashed files stay on the line until it next
-    /// drops, which takes them off).
-    var hasFiles: Bool { controller?.engine.hasFilesOnDisk ?? false }
 
     /// Turns the line off (for example when results go to the Float shelf instead): empties it, orders the panel out,
     /// stops the clock and stops listening to the pointer and to drags. The next hang() turns it on again. (Clear Line
@@ -828,8 +817,8 @@ final class ClotheslineController: ClotheslineViewHost {
         if keepsHanging { followFullScreen() } else { sync() }
     }
 
-    /// Pointer monitors (event driven; global mouse monitors need no Accessibility permission). Installed with the
-    /// first file, so an unused line costs nothing.
+    /// Pointer monitors (event driven; global mouse monitors need no Accessibility permission): while new files go to the
+    /// Clothesline, or from the first file hung.
     private func installMonitorsIfNeeded() {
         guard monitors.isEmpty, let install = monitorInstaller else { return }
         monitors = install()
@@ -869,6 +858,9 @@ final class ClotheslineController: ClotheslineViewHost {
     /// welcome card (new files go to the line now).
     func watchDrops() {
         placeWelcomeIfNeeded()
+        // The pointer at the notch brings the line out, files on it or not.
+        engine.comesOutEmpty = true
+        installMonitorsIfNeeded()
         guard dropMonitors.isEmpty, let install = dropMonitorInstaller else { return }
         dragWatch.reset(changeCount: dragChangeCount())
         dropMonitors = install()
@@ -941,8 +933,8 @@ final class ClotheslineController: ClotheslineViewHost {
             let own = ownsPress
             let files = own ? nil : dragWatch.dragged(nearTop: isNearLine(p), time: now(), changeCount: dragChangeCount,
                                                         readFiles: dragFiles)
-            // Nothing hung yet and no file drag: nothing to follow.
-            guard files != nil || engine.fileDrag != nil || !monitors.isEmpty else { return }
+            // Nothing hung, nothing out and no file drag: nothing to follow.
+            guard files != nil || engine.fileDrag != nil || !engine.items.isEmpty || engine.state != .hidden else { return }
             pointerMoved(screen: p, buttonHeld: true, files: files)
         }
     }
@@ -1196,9 +1188,7 @@ enum ClotheslineModule: FeatureModule {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Clothesline.shared.hang(files) }
     }
 
-    /// Show Clothesline: always hanging, or on hover (ClotheslineMenu), and Show Now, which drops the line with the files
-    /// on it for 2 s (6 s while VoiceOver runs) and tells VoiceOver how many it holds. The cards themselves take the mouse
-    /// and VoiceOver's actions, and the keys once a click has selected one (Delete, the arrows, Esc, ⌘Z).
+    /// Show Clothesline: always hanging, or on hover (ClotheslineMenu), and Screenshots.
     static func menuItems() -> [NSMenuItem] { [ClotheslineMenu.shared.makeItem(), ScreenshotsMenu.shared.makeItem()] }
 
     static func snapshot(_ id: String, files: [URL], options: ToolOptions) -> NSView? {
@@ -1265,7 +1255,7 @@ final class ScreenshotsMenu: NSObject, NSMenuDelegate, NSMenuItemValidation {
             let state: NSControl.StateValue = choice != nil && choice == current ? .on : .off
             if entry.state != state { entry.state = state }
             let tip = isAvailable ? choice?.detail : Self.elsewhere
-            if entry.toolTip != tip { entry.toolTip = tip }
+            if entry.explanation != tip { entry.explanation = tip }
         }
     }
 
@@ -1278,37 +1268,22 @@ final class ScreenshotsMenu: NSObject, NSMenuDelegate, NSMenuItemValidation {
     }
 }
 
-/// Show Now's target, and what happens to the line when Show Files In (or how it hangs) changes.
-final class ClotheslineMenuTarget: NSObject, NSMenuItemValidation {
-    /// Menu items hold their target weakly, so the target lives here for good.
-    static let shared = ClotheslineMenuTarget()
+/// What happens to the line when Show Files In (or how it hangs) changes.
+enum ClotheslineMenuTarget {
     static let title = "Show Clothesline"
-    /// The line's files, whether any of them is still on disk, turning it off, dropping it, and hanging files back on
-    /// it. Self-tests swap them.
+    /// The line's files, turning it off, and hanging files back on it. Self-tests swap them.
     static var lineFiles: () -> [URL] = { Clothesline.shared.files }
-    static var lineHasFiles: () -> Bool = { Clothesline.shared.hasFiles }
     static var turnOffLine: () -> Void = { Clothesline.shared.turnOff() }
-    static var revealLine: () -> Void = { Clothesline.shared.reveal() }
     static var restoreLine: ([URL]) -> Void = { Clothesline.shared.hang($0) }
     /// Starts listening for files dragged to the notch (On the Clothesline). Self-tests swap it.
     static var watchLine: () -> Void = { Clothesline.shared.watchDrops() }
     /// The line always hangs, or comes and goes. Self-tests swap it.
     static var keepLine: (Bool) -> Void = { Clothesline.shared.keepHanging($0) }
-    /// Whether the line hangs for good now (Show Now would show nothing new). Self-tests swap it.
-    static var lineAlwaysOut: () -> Bool = { Clothesline.shared.isAlwaysOut }
     /// The files the line held (newest first) when another place was chosen for new files. They go back on the line
     /// when On the Clothesline is chosen again, so trying another choice costs nothing.
     private(set) static var parked: [URL] = []
     /// The Settings observer appDidLaunch adds (one at a time).
     private(set) static var settingsObserver: NSObjectProtocol?
-
-    @objc func showLine() { Self.revealLine() }
-
-    /// Dimmed while none of the line's files is still on disk, or while the line hangs for good: choosing it would show
-    /// nothing.
-    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        menuItem.action == #selector(showLine) ? !Self.lineAlwaysOut() && Self.lineHasFiles() : true
-    }
 
     /// Calls settingsChanged() whenever a setting changes, for as long as the app runs.
     static func observeSettings() {

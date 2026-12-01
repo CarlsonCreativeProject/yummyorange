@@ -566,8 +566,8 @@ extension ClotheslineTests {
         try Data("png".utf8).write(to: file)
         let r = DropRig()
         r.ctl.watchDrops()
-        c.check(r.ctl.isWatchingDrops && r.installs == 1 && r.ctl.monitors.isEmpty,
-                "routing: watching for drops adds only the drag monitors (no pointer monitors before anything hangs)")
+        c.check(r.ctl.isWatchingDrops && r.installs == 2 && r.ctl.monitors.count == 2,
+                "routing: watching for drops adds the drag monitors and the pointer's (it brings an empty line out at the notch)")
         // An unused line and a drag far from the top: nothing is even looked at.
         r.press(CGPoint(x: 400, y: 800))
         r.count += 1
@@ -703,9 +703,9 @@ extension ClotheslineTests {
         Settings.resultsDestination = .clothesline   // the launch hook's observer: settingsChanged()
         let on = Clothesline.shared.isWatchingDrops && r.ctl.dropMonitors.count == 2
         Settings.resultsDestination = .finder
-        let off = !Clothesline.shared.isWatchingDrops && r.removed == 2
+        let off = !Clothesline.shared.isWatchingDrops && r.ctl.monitors.isEmpty && r.removed == 4
         c.check(!shelfAtLaunch && on && off,
-                "monitors: none On a Shelf; choosing On the Clothesline adds the drag monitors; another place removes them",
+                "monitors: none On a Shelf; choosing On the Clothesline adds the drag and pointer monitors; another place removes them",
                 "shelf \(shelfAtLaunch), clothesline \(on), finder \(off)")
         ClotheslineMenuTarget.stopObservingSettings()
         let fresh = DropRig()

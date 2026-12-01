@@ -362,6 +362,11 @@ final class ClotheslineEngine {
     /// Always hanging (Show Clothesline › Keep Always Hanging): the line is out and stays out, empty or not, wherever
     /// the pointer is.
     private(set) var alwaysOut = false
+    /// The pointer at the notch brings an empty line out too (while new files go to the line).
+    var comesOutEmpty = false
+    /// An empty line the pointer brought out at the notch: the bare string stays while the pointer is on it, like a line
+    /// with files.
+    private(set) var emptyOnHover = false
     /// The tilt the scroll velocity asks of every card this substep, in degrees (tests).
     private(set) var scrollTilt = 0.0
     /// Counts state transitions into revealing, for tests.
@@ -751,6 +756,7 @@ final class ClotheslineEngine {
         fileDrag = nil; dragReleasedAt = nil; dropSeen = false; lastDragSample = nil; dropRefused = false; promisedUntil = nil
         cardDrag = nil
         alwaysOut = false
+        comesOutEmpty = false
         finishHidden()
         notchEnteredAt = nil; notchAnchor = nil; pointerFresh = false; pointerInBand = false
         layout()
@@ -782,12 +788,6 @@ final class ClotheslineEngine {
            !moved.pathComponents.contains(".Trash") { return moved }
         return nil
     }
-
-    /// Whether any file on the line is still there, so a reveal would show something. It changes nothing (the Show
-    /// Clothesline menu item asks it each time the menu opens, on the main thread, before AppKit shows the menu). A
-    /// file on another volume (an external disk, a server) counts as there without a look: a look at a disk that is
-    /// asleep, or a server that went away, can take seconds, and the reveal drops what is gone anyway.
-    var hasFilesOnDisk: Bool { items.contains { Self.isOnOtherVolume($0.url) || location(of: $0) != nil } }
 
     /// Under /Volumes (external disks, disk images, servers) or a network mount point, not on the startup volume.
     static func isOnOtherVolume(_ url: URL) -> Bool {
@@ -875,6 +875,7 @@ final class ClotheslineEngine {
     /// the card in the hand has no slot until it is let go.
     private func layout(newIDs: Set<UUID> = []) {
         validateCardDrag()
+        if !items.isEmpty { emptyOnHover = false }
         // A selected card (or the welcome card) whose file left the line is no longer selected (or the welcome card).
         if let s = selectedCard, !items.contains(where: { $0.id == s }) { selectedCard = nil }
         if let w = welcomeID, !items.contains(where: { $0.id == w }) { welcomeID = nil }
@@ -981,10 +982,12 @@ final class ClotheslineEngine {
         }
     }
 
-    private func beginReveal(hold: Double, freshPointer: Bool, nearby: Bool = false) {
+    private func beginReveal(hold: Double, freshPointer: Bool, nearby: Bool = false, onHover: Bool = false) {
         pruneMissing(nearby: nearby)
-        // An empty line comes out only for a file drag (to show where the files will hang), or to hang for good.
-        guard !items.isEmpty || fileDrag != nil || alwaysOut else { return }
+        // An empty line comes out only for a file drag (to show where the files will hang), for the pointer at the notch,
+        // or to hang for good.
+        guard !items.isEmpty || fileDrag != nil || alwaysOut || onHover else { return }
+        if onHover && items.isEmpty && fileDrag == nil { emptyOnHover = true }
         holdUntil = max(holdUntil, time + hold)
         if state == .hidden || state == .retracting {
             caughtMidRetract = state == .retracting
@@ -1003,6 +1006,10 @@ final class ClotheslineEngine {
     }
 
     private func beginRetract() {
+        // An empty line that goes while the pointer is in the notch (its last file taken off, a file drag ended there)
+        // doesn't come straight back.
+        if items.isEmpty, let p = pointer, geometry.hoverZone.contains(p) { notchNeedsExit = true; notchEnteredAt = nil; notchAnchor = nil }
+        emptyOnHover = false
         state = .retracting
         fall.target = 0
         fadeTarget = 0
@@ -1046,6 +1053,7 @@ final class ClotheslineEngine {
         dropHover = false; dropIndex = nil; ghostHandoff = nil
         ghostShow.target = 0; ghostShow.snap(); ghostSlot.snap(); dropGlow.target = 0; dropGlow.snap()
         selectedCard = nil
+        emptyOnHover = false
     }
 
     /// Whether the line may retract now.
@@ -1055,8 +1063,9 @@ final class ClotheslineEngine {
         // them. So it does for a card in the hand, or on its way back to its place.
         if dropHover || dragReleasedAt != nil || promisedUntil != nil || liftedCard != nil || hasCardAloft { return false }
         if items.isEmpty {
-            // An empty line out for a file drag goes a moment after the drag leaves it, like a full one.
-            if fileDrag != nil, let left = pointerLeftAt, time < left + leaveGrace { return false }
+            // An empty line out for a file drag, or for the pointer, goes a moment after that leaves it, like a full one.
+            if fileDrag != nil || emptyOnHover, let left = pointerLeftAt, time < left + leaveGrace { return false }
+            if emptyOnHover && fileDrag == nil && pointerInBand { return false }
             return time >= holdUntil
         }
         if holdOpen { return false }
@@ -2297,11 +2306,10 @@ final class ClotheslineEngine {
         }
         // Promised files that never came: the gap closes.
         if let promised = promisedUntil, time >= promised - 1e-9 { cancelPromisedFiles() }
-        // Resting in the notch zone drops the line (or brings a retracting one back); with files dragged there, an
-        // empty line too.
+        // Resting in the notch zone drops the line, empty or not (or brings a retracting one back).
         if let entered = notchEnteredAt, let anchor = notchAnchor, time - entered >= geometry.dwell(at: anchor) - 1e-9,
-           !items.isEmpty || fileDrag != nil, state == .hidden || state == .retracting {
-            beginReveal(hold: 0, freshPointer: true)
+           !items.isEmpty || fileDrag != nil || comesOutEmpty, state == .hidden || state == .retracting {
+            beginReveal(hold: 0, freshPointer: true, onHover: comesOutEmpty)
             updateDrop()
         }
         switch state {
@@ -2378,7 +2386,7 @@ final class ClotheslineEngine {
     /// The next time the state machine may change by itself while nothing moves (a hold or a dwell ending).
     var nextDeadline: Double? {
         var times: [Double] = []
-        if let entered = notchEnteredAt, let anchor = notchAnchor, !items.isEmpty || fileDrag != nil,
+        if let entered = notchEnteredAt, let anchor = notchAnchor, !items.isEmpty || fileDrag != nil || comesOutEmpty,
            state == .hidden || state == .retracting {
             times.append(entered + geometry.dwell(at: anchor))
         }
@@ -2388,7 +2396,7 @@ final class ClotheslineEngine {
         if state == .shown, !alwaysOut, !holdOpen || items.isEmpty, !isMenuOpen, !pointerInBand, accessibilityFocus == nil, selectedCard == nil,
            pendingArrivals.isEmpty || items.isEmpty, !dropHover, dragReleasedAt == nil, liftedCard == nil, !hasCardAloft {
             var t = holdUntil
-            if let left = pointerLeftAt, !items.isEmpty || fileDrag != nil { t = max(t, left + leaveGrace) }
+            if let left = pointerLeftAt, !items.isEmpty || fileDrag != nil || emptyOnHover { t = max(t, left + leaveGrace) }
             times.append(t)
         }
         return times.min()

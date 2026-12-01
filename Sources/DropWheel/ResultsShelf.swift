@@ -160,6 +160,15 @@ struct ResultsDestinationPicker<Label: View>: View {
     }
 }
 
+extension NSMenuItem {
+    /// What the item does, for VoiceOver. Not a tooltip: over an open menu that covers its rows, and the pointer waits
+    /// for it.
+    var explanation: String? {
+        get { accessibilityHelp() }
+        set { setAccessibilityHelp(newValue) }
+    }
+}
+
 /// The menu bar's Show Files In submenu: Shelf, Clothesline, Finder, Don't Show, with a checkmark on
 /// the current one.
 final class ResultsMenu: NSObject, NSMenuDelegate {
@@ -175,7 +184,7 @@ final class ResultsMenu: NSObject, NSMenuDelegate {
             let entry = NSMenuItem(title: choice.title, action: #selector(choose(_:)), keyEquivalent: "")
             entry.target = self
             entry.representedObject = choice.rawValue
-            entry.toolTip = choice.detail
+            entry.explanation = choice.detail
             menu.addItem(entry)
         }
         menu.delegate = self
@@ -196,7 +205,7 @@ final class ResultsMenu: NSObject, NSMenuDelegate {
             let state: NSControl.StateValue = choice?.rawValue == current ? .on : .off
             if entry.state != state { entry.state = state }
             let tip = choice?.detail
-            if entry.toolTip != tip { entry.toolTip = tip }
+            if entry.explanation != tip { entry.explanation = tip }
         }
     }
 

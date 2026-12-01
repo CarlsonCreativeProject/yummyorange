@@ -1213,7 +1213,7 @@ enum UpdaterTests {
                 after.height == before.height + 24 + 11, "\(before) → \(after)")
         c.check("both items have the updater’s target and are available while it is idle",
                 [update, check].allSatisfy { $0?.target === UpdateMenuTarget.shared && $0?.action != nil
-                    && UpdateMenuTarget.shared.validateMenuItem($0!) && !($0?.toolTip ?? "").isEmpty })
+                    && UpdateMenuTarget.shared.validateMenuItem($0!) && !($0?.explanation ?? "").isEmpty })
         ui.choice = .later
         if let update { menu.performActionForItem(at: menu.index(of: update)) }
         c.check("choosing the update item shows the update alert, as asked for (Remind Me Later chosen here)",

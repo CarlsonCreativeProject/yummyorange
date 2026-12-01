@@ -44,7 +44,7 @@ enum ShelfAndWelcome: FeatureModule {
 
     static func menuItems() -> [NSMenuItem] {
         let shelf = NSMenuItem(title: "Open Shelf", action: #selector(ShelfMenuTarget.openShelf), keyEquivalent: "")
-        shelf.toolTip = "Shows your shelf with its files. New files and screenshots go on it while Show Files In is Shelf."
+        shelf.explanation = "Shows your shelf with its files. New files and screenshots go on it while Show Files In is Shelf."
         shelf.target = ShelfMenuTarget.shared
         return [shelf]
     }

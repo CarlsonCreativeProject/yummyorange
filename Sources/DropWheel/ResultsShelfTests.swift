@@ -174,46 +174,23 @@ enum ResultsShelfTests {
         // Show Clothesline in the menu-bar menu, and turning the line off when another place is chosen.
         do {
             let savedFiles = ClotheslineMenuTarget.lineFiles, savedOff = ClotheslineMenuTarget.turnOffLine
-            let savedReveal = ClotheslineMenuTarget.revealLine, savedHas = ClotheslineMenuTarget.lineHasFiles
             let savedRestore = ClotheslineMenuTarget.restoreLine
-            var lineFiles: [URL] = [], offs = 0, reveals = 0, restored: [[URL]] = []
+            var lineFiles: [URL] = [], offs = 0, restored: [[URL]] = []
             ClotheslineMenuTarget.lineFiles = { lineFiles }
-            ClotheslineMenuTarget.lineHasFiles = { !lineFiles.isEmpty }
             ClotheslineMenuTarget.turnOffLine = { offs += 1; lineFiles = [] }
-            ClotheslineMenuTarget.revealLine = { reveals += 1 }
             ClotheslineMenuTarget.restoreLine = { restored.append($0); lineFiles = $0 }
             defer {
                 ClotheslineMenuTarget.lineFiles = savedFiles
-                ClotheslineMenuTarget.lineHasFiles = savedHas
                 ClotheslineMenuTarget.turnOffLine = savedOff
-                ClotheslineMenuTarget.revealLine = savedReveal
                 ClotheslineMenuTarget.restoreLine = savedRestore
                 Settings.resultsDestination = .shelf
             }
             let menu = AppDelegate.makeMenu(target: nil)
             let sub = menu.items.first { $0.title == ClotheslineMenuTarget.title }?.submenu
-            let item = sub?.items.last
-            c.check("the menu-bar menu has Show Clothesline › Show Now, with a target and an explanation",
-                    item?.title == ClotheslineMenu.showNow && item?.target === ClotheslineMenuTarget.shared && item?.action != nil
-                    && !(item?.toolTip ?? "").isEmpty, menu.items.map(\.title).joined(separator: " | "))
-            if let item, let sub {
-                Settings.resultsDestination = .clothesline
-                let emptyEnabled = ClotheslineMenuTarget.shared.validateMenuItem(item)
-                let emptyDrawn = MenuSnapshotView.isDrawnEnabled(item, in: sub)
-                lineFiles = [a]
-                let fullEnabled = ClotheslineMenuTarget.shared.validateMenuItem(item)
-                let fullDrawn = MenuSnapshotView.isDrawnEnabled(item, in: sub)
-                c.check("Show Now is dimmed while the line is empty, and available once it holds files",
-                        !emptyEnabled && fullEnabled)
-                // `--snapshot menu` draws what the live menu shows (AppKit asks the target before opening it).
-                let others = menu.items.filter { ["Launch at Login", "Settings…", ResultsMenu.title, ClotheslineMenuTarget.title].contains($0.title) }
-                c.check("the menu snapshot draws Show Now dimmed while the line is empty (as the real menu does), "
-                        + "and still draws Launch at Login, Settings…, Show Files In and Show Clothesline available",
-                        !emptyDrawn && fullDrawn && others.count == 4 && others.allSatisfy { MenuSnapshotView.isDrawnEnabled($0, in: menu) },
-                        "empty \(emptyDrawn), full \(fullDrawn), others \(others.map { "\($0.title) \(MenuSnapshotView.isDrawnEnabled($0, in: menu))" })")
-                sub.performActionForItem(at: sub.index(of: item))
-                c.check("choosing it drops the line", reveals == 1, "\(reveals) reveals")
-            }
+            let others = menu.items.filter { ["Launch at Login", "Settings…", ResultsMenu.title, ClotheslineMenuTarget.title].contains($0.title) }
+            c.check("the menu-bar menu has Show Clothesline with its submenu; the menu snapshot draws it, Launch at Login, Settings… and Show Files In available",
+                    sub?.items.count == 2 && others.count == 4 && others.allSatisfy { MenuSnapshotView.isDrawnEnabled($0, in: menu) },
+                    menu.items.map(\.title).joined(separator: " | "))
             lineFiles = [a]
             Settings.resultsDestination = .clothesline
             ClotheslineMenuTarget.settingsChanged()
@@ -310,44 +287,21 @@ enum ResultsShelfTests {
         if screenshots { ClotheslineScreenshots.shared.stop() }
         c.check("in a self-test the launch hook doesn't start watching screenshots (the real Desktop and clipboard stay untouched)",
                 !screenshots && !ClotheslineScreenshots.shared.isWatching)
-        guard let item = AppDelegate.makeMenu(target: nil).items.first(where: { $0.title == ClotheslineMenuTarget.title })?.submenu?.items.last else {
-            c.check("Show Clothesline › Show Now is in the menu", false)
-            return
-        }
         let p = file("line-p.png"), q = file("line-q.txt")
         Settings.resultsDestination = .clothesline
         JobRunner.report(saved: [p, q])
-        c.check("On the Clothesline a job's files reach the real line, and Show Clothesline is available",
-                line.files == [p, q] && surface.isShown && ClotheslineMenuTarget.shared.validateMenuItem(item),
+        c.check("On the Clothesline a job's files reach the real line",
+                line.files == [p, q] && surface.isShown,
                 "line \(line.files.map(\.lastPathComponent)), shown \(surface.isShown)")
         frames(4.5)
-        let hidden = engine.state == .hidden
-        ClotheslineMenuTarget.shared.showLine()
-        c.check("choosing Show Clothesline drops the real line and tells VoiceOver how many files it holds",
-                hidden && engine.state == .revealing && surface.view.lastAnnouncement == "Clothesline, 2 files",
-                "hidden before \(hidden), now \(engine.state.rawValue), heard \(surface.view.lastAnnouncement ?? "nothing")")
-        frames(1)
         Settings.resultsDestination = .finder       // posts Settings.didChange; the observer runs at once
-        c.check("choosing In Finder turns the real line off through the observer (empty, ordered out, Show Clothesline dimmed)",
-                line.files.isEmpty && !surface.isShown && !ClotheslineMenuTarget.shared.validateMenuItem(item)
-                && ClotheslineMenuTarget.parked == [p, q], "line \(line.files.count), shown \(surface.isShown)")
+        c.check("choosing In Finder turns the real line off through the observer (empty, ordered out)",
+                line.files.isEmpty && !surface.isShown && ClotheslineMenuTarget.parked == [p, q], "line \(line.files.count), shown \(surface.isShown)")
         Settings.resultsDestination = .clothesline
         c.check("choosing On the Clothesline again hangs the same files back on the real line, in order",
                 line.files == [p, q] && surface.isShown && ClotheslineMenuTarget.parked.isEmpty,
                 "\(line.files.map(\.lastPathComponent))")
         frames(4.5)
-        // Deleted files stay on the line until it next drops (that takes them off), so the item asks the disk.
-        try? FileManager.default.removeItem(at: p)
-        try? FileManager.default.removeItem(at: q)
-        let available = ClotheslineMenuTarget.shared.validateMenuItem(item)
-        c.check("every file on the line deleted: Show Clothesline is dimmed, and asking takes nothing off the line",
-                !available && engine.items.count == 2 && engine.state == .hidden, "available \(available), \(engine.items.count) on the line")
-        let r = file("line-r.txt")
-        JobRunner.report(saved: [r])
-        frames(4.5)
-        try? FileManager.default.moveItem(at: r, to: dir.appendingPathComponent("line-r renamed.txt"))
-        c.check("a file renamed after it was hung is followed: Show Clothesline stays available",
-                ClotheslineMenuTarget.shared.validateMenuItem(item) && engine.items.count == 1)
         line.turnOff()
     }
 

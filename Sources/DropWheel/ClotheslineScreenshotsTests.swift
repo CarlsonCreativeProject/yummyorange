@@ -428,6 +428,7 @@ enum ClotheslineScreenshotsTests {
         // the pointer.
         hung = []
         capturing = true
+        co.processStarted()   // the kernel says so
         RunLoop.current.run(until: Date().addingTimeInterval(0.4))
         spy.put(png(), .png)
         capturing = false
@@ -500,6 +501,7 @@ enum ClotheslineScreenshotsTests {
         defer { NotificationCenter.default.removeObserver(token) }
         // A Control screenshot whose read the user declines (the system's paste prompt).
         capturing = true
+        co.processStarted()   // the kernel says so
         co.tick()
         spy.declining = true
         spy.put(png(), .png)
@@ -813,7 +815,7 @@ enum ClotheslineScreenshotsTests {
             Settings.resultsDestination = d
             c.check(look() == ["Clothesline (dimmed)", "macOS Screenshot Preview (dimmed)"], "\(d.title): both dimmed", "\(look())")
         }
-        c.check(sub.items.allSatisfy { !($0.toolTip ?? "").isEmpty && $0.target != nil }, "every item has a target and an explanation")
+        c.check(sub.items.allSatisfy { !($0.explanation ?? "").isEmpty && $0.target != nil }, "every item has a target and an explanation")
     }
 
     /// The words under the switch and on the cards.

@@ -131,7 +131,7 @@ enum FounderMail {
     static func menuItem() -> NSMenuItem {
         let item = NSMenuItem(title: title, action: #selector(FounderMailTarget.contact), keyEquivalent: "")
         item.target = FounderMailTarget.shared
-        item.toolTip = toolTip
+        item.explanation = toolTip
         return item
     }
 }
