@@ -1,5 +1,5 @@
 #if DEBUG
-// Self-tests: built into debug builds only (./test.sh); the shipped app leaves them out.
+// Self-tests: built into debug builds only (Tests/test.sh); the shipped app leaves them out.
 import AppKit
 
 /// Checks for the line's area under a drag and for moving cards along the string (part of `--selftest clothesline`):

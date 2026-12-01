@@ -1,6 +1,6 @@
 import AppKit
 
-/// Crop…, Redact… and Snapshot… for video: the frame tools, built on the media editor kit (MEDIA_EDITOR_KIT.md).
+/// Crop…, Redact… and Snapshot… for video: the frame tools, built on the media editor kit (MediaEditorKit.swift).
 /// Each opens an editor window in the app and runs from options alone on the command line:
 ///
 ///     --tool crop-video   --opt x=280 --opt y=0 --opt w=720 --opt h=720 clip.mp4      → "clip cropped.mp4"

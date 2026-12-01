@@ -1,5 +1,5 @@
 #if DEBUG
-// Self-tests: built into debug builds only (./test.sh); the shipped app leaves them out.
+// Self-tests: built into debug builds only (Tests/test.sh); the shipped app leaves them out.
 import AppKit
 
 /// Checks for dropping files on the line (part of `--selftest clothesline`): the drag watch, the reveal for a file

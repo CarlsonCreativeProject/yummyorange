@@ -3,7 +3,7 @@
 
 Each guide answers one job people search for (edit a PDF, HEIC to JPG, save an Instagram video...) the way YummyOrange
 does it, with steps, what else it can do and a short FAQ, plus JSON-LD (breadcrumbs, FAQ) that search engines and AI
-assistants read. Every claim comes from the app's README; change both together. Run after editing:
+assistants read. Every claim must be true of the app. Run after editing:
 
     python3 Website/tools/make-guides.py
 """

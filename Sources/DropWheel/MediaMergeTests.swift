@@ -1,5 +1,5 @@
 #if DEBUG
-// Self-tests: built into debug builds only (./test.sh); the shipped app leaves them out.
+// Self-tests: built into debug builds only (Tests/test.sh); the shipped app leaves them out.
 import AppKit
 
 /// `--selftest media-merge`: Merge on clips made here with ffmpeg and on the fixtures, measured with ffmpeg.

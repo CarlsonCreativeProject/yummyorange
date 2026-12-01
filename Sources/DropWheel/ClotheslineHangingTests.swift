@@ -1,5 +1,5 @@
 #if DEBUG
-// Self-tests: built into debug builds only (./test.sh); the shipped app leaves them out.
+// Self-tests: built into debug builds only (Tests/test.sh); the shipped app leaves them out.
 import AppKit
 
 /// `--selftest clothesline-hanging`: the Clothesline that always hangs (Show Clothesline › Keep Always Hanging), and the

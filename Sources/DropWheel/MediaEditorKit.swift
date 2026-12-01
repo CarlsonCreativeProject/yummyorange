@@ -3,7 +3,7 @@ import AVFoundation
 import CryptoKit
 
 // The media editor kit: what the audio and video editors (Trim, and the tools built on it) share.
-// See MEDIA_EDITOR_KIT.md for how to build a new editor on it. The pieces live in files that start with "Media":
+// The pieces live in files that start with "Media":
 // - MediaEditorKit.swift: the source probe (MediaSource), ranges, time text, the re-encode rules (MediaEncode),
 //   ffmpeg helpers for the editors (key frames, stills, film strip, waveform peaks, preview proxies) and the
 //   measurements the self-tests use (MediaMeasure).

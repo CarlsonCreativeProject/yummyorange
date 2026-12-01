@@ -1,5 +1,5 @@
 #if DEBUG
-// Debug builds only; the shipped app leaves it out. Not part of ./test.sh, because it needs the website served.
+// Debug builds only; the shipped app leaves it out. Not part of Tests/test.sh, because it needs the website served.
 import Foundation
 
 /// `--selftest helper-live`: the real helper ZIP, end to end, through the app's own code. The app's helper

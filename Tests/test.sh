@@ -8,7 +8,7 @@
 # DW_TEST_BIN=<debug binary> tests that binary instead of building one here (a build kept outside the project).
 set -u
 setopt pipefail
-cd "${0:A:h}"
+cd "${0:A:h:h}"
 if [[ -n "${DW_TEST_BIN:-}" ]]; then
   BIN="$DW_TEST_BIN"
   echo "Testing $BIN"
