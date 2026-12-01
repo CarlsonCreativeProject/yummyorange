@@ -1,12 +1,12 @@
 {
-  "build" : "14",
-  "length" : 4556810,
+  "build" : "15",
+  "length" : 4555031,
   "minimumSystemVersion" : "13.0",
-  "published" : "2026-12-01T17:13:44Z",
-  "releaseNotes" : "Show Clothesline › Keep Always Hanging leaves the Clothesline out all the time. Edit PDF keeps a longer number lined up inside its cell, and you can now move text: drag the handle beside a line or use the arrow keys.",
+  "published" : "2026-12-01T17:47:08Z",
+  "releaseNotes" : "Rest the pointer on the notch and the Clothesline drops, even with nothing hanging. The menu is lighter: no tooltips over its rows, and YummyOrange does less while it’s open.",
   "releaseNotesURL" : "../release-notes.html",
-  "sha256" : "b2fd942651d47264e678f5428ffb4726543a042e460b17a734f07f9fc8a23dc3",
-  "signature" : "0WrCyk03359lZuYpewiFvSrJZJxEe1KxNj6YNT7hm73nMgU8irzOK5rZDlvSAAi1SG0S/ApzOLYWa9mqhkXsCQ==",
-  "url" : "../downloads/YummyOrange-1.0.13-14.zip",
-  "version" : "1.0.13"
+  "sha256" : "f1b3e8118c755ff6aa2c43137baac7f3b109c6815a67de04b7a3e0b933bfad02",
+  "signature" : "eEqATrOQTAy9rcNARRfee0KvY86UcZVsX6mwOeU8YpBE18nbw+Nc/JgLg5iAXa+B4+7001dXbUUbPCWewb/0Cw==",
+  "url" : "../downloads/YummyOrange-1.0.14-15.zip",
+  "version" : "1.0.14"
 }
