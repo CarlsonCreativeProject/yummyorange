@@ -2,6 +2,7 @@
 <h1 align="center">YummyOrange</h1>
 <p align="center"><b>Drag a file. Tap a key. Drop it on the wheel.</b></p>
 <p align="center"><a href="https://github.com/furqan4545/yummyorange/releases/latest/download/YummyOrange.dmg"><img src="https://img.shields.io/badge/Download_for_Mac-E2669C?style=for-the-badge&logo=apple&logoColor=white" alt="Download for Mac"></a></p>
+<h2 align="center">⚡ Only a 4.8 MB download. 8 MB on your Mac.</h2>
 
 <p align="center"><img src="docs/media/convert.gif" width="800" alt="A file is dragged, Shift opens the wheel, and dropping it on PDF converts it"></p>
 
