@@ -203,6 +203,7 @@ enum AppShell: FeatureModule {
         }
         // results=shelf|clothesline|finder|none; reveal=on|off still works (on: In Finder, off: Don't Show).
         if let results = ResultsDestination.parse(options) { values["resultsDestination"] = results.rawValue }
+        if let hanging = options["hanging"].flatMap({ ClotheslineHanging(rawValue: $0.lowercased()) }) { values["clotheslineHanging"] = hanging.rawValue }
         Settings.defaults = SettingsMemoryStore(values)
     }
 

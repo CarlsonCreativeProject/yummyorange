@@ -14,11 +14,12 @@ struct PDFLineID: Hashable, Codable, CustomStringConvertible {
 
 /// How the rest of a line behaves when an edit changes its length.
 enum PDFSpacing: String, CaseIterable, Codable {
-    /// Later glyphs of the same show operator move, as when typing. Text placed on its own never moves.
+    /// The rest of the line moves along, as when typing, and the line stays set as it was (its right edge or its
+    /// middle stays where it was set to the right or centred). Text across a wide gap stays, unless it would be run into.
     case flow
     /// A kerning number after the new text keeps everything after it where it was.
     case keep
-    /// Horizontal scaling (70–130 %) makes the edited string as wide as it was.
+    /// Horizontal scaling (70–130 %) makes the line as wide as it was.
     case fit
 
     var title: String {
@@ -86,19 +87,24 @@ enum PDFEdit: Equatable {
     case add(id: UUID, page: Int, origin: CGPoint, text: String, style: PDFTextStyle)
     /// A line redrawn in another font, size or colour (bold, italic): its text is removed and `text` drawn in `style`.
     case styled(line: PDFLineID, text: String, style: PDFTextStyle, scope: PDFEditScope)
+    /// A line moved from where it would be, in page points. Beside whatever else is done to the line.
+    case move(line: PDFLineID, offset: CGVector, scope: PDFEditScope)
     case mark(id: UUID, page: Int, kind: PDFMarkKind)
 
     var line: PDFLineID? {
         switch self {
-        case .text(let l, _, _, _), .delete(let l, _), .styled(let l, _, _, _): return l
+        case .text(let l, _, _, _), .delete(let l, _), .styled(let l, _, _, _), .move(let l, _, _): return l
         case .add, .mark: return nil
         }
     }
+    /// The line this changes the text (or look) of; nil for a move.
+    var textLine: PDFLineID? { if case .move = self { return nil }; return line }
+    var movedLine: PDFLineID? { if case .move(let l, _, _) = self { return l }; return nil }
     var addID: UUID? { if case .add(let id, _, _, _, _) = self { return id }; return nil }
     var markID: UUID? { if case .mark(let id, _, _) = self { return id }; return nil }
     var page: Int {
         switch self {
-        case .text(let l, _, _, _), .delete(let l, _), .styled(let l, _, _, _): return l.page
+        case .text(let l, _, _, _), .delete(let l, _), .styled(let l, _, _, _), .move(let l, _, _): return l.page
         case .add(_, let p, _, _, _), .mark(_, let p, _): return p
         }
     }
@@ -156,12 +162,18 @@ struct PDFLineInfo {
     let id: PDFLineID
     let originalText: String
     let text: String
+    /// Its text, look or position changed.
     let isEdited: Bool
     let isDeleted: Bool
+    /// Its text or look changed (it isn't only moved).
+    let hasTextChange: Bool
+    /// How far it was moved, page points.
+    let offset: CGVector
     /// The current outline in page space (bottom-left, bottom-right, top-right, top-left).
     let quad: [CGPoint]
     let originalQuad: [CGPoint]
-    /// Baseline start in page space, the baseline direction, and its angle in degrees (counter-clockwise).
+    /// Baseline start in page space (where the line starts now), the baseline direction, and its angle in degrees
+    /// (counter-clockwise).
     let origin: CGPoint
     let direction: CGVector
     let angle: Double
@@ -182,6 +194,8 @@ struct PDFLineInfo {
     let overflow: Double
     /// Horizontal scale Fit Width used (1 = none).
     let fitScale: Double
+
+    var isMoved: Bool { offset != .zero }
 
     var overflowMessage: String? {
         guard overflow >= 0.05 else { return nil }
@@ -434,34 +448,34 @@ final class PDFEditSession {
             // A restyled line keeps its style while its text changes.
             if t == text { return }
             if text.trimmingCharacters(in: .whitespaces).isEmpty { try deleteLine(id, scope: scope ?? sc); return }
-            try replaceEdits(edits.map { $0.line == id ? .styled(line: id, text: text, style: style, scope: scope ?? sc) : $0 },
+            try replaceEdits(edits.map { $0.textLine == id ? .styled(line: id, text: text, style: style, scope: scope ?? sc) : $0 },
                              actionName: "Edit Text", lines: [id])
             return
         }
         if text.precomposedStringWithCanonicalMapping == l.text.precomposedStringWithCanonicalMapping {
-            if old != nil { try replaceEdits(edits.filter { $0.line != id }, actionName: "Edit Text", lines: [id]) }
+            if old != nil { try replaceEdits(edits.filter { $0.textLine != id }, actionName: "Edit Text", lines: [id]) }
             return
         }
         let sp = spacing ?? old?.spacingValue ?? .flow
-        let sc = scope ?? old?.scopeValue ?? .thisPage
+        let sc = scope ?? old?.scopeValue ?? moveScope(id) ?? .thisPage
         let entry = PDFEdit.text(line: id, text: text, spacing: sp, scope: sc)
         if entry == old { return }
         var new = edits
-        if let i = new.firstIndex(where: { $0.line == id }) { new[i] = entry } else { new.append(entry) }
+        if let i = new.firstIndex(where: { $0.textLine == id }) { new[i] = entry } else { new.append(entry) }
         try replaceEdits(new, actionName: "Edit Text", lines: [id])
     }
 
     /// Removes a line's text with a spacer, so nothing else moves.
     func deleteLine(_ id: PDFLineID, scope: PDFEditScope? = nil) throws {
         if case .readOnly(let why) = availability(id) { throw ConversionError.unsupported(why) }
-        let sc = scope ?? edit(for: id)?.scopeValue ?? .thisPage
+        let sc = scope ?? edit(for: id)?.scopeValue ?? moveScope(id) ?? .thisPage
         var new = edits
         let entry = PDFEdit.delete(line: id, scope: sc)
-        if let i = new.firstIndex(where: { $0.line == id }) { new[i] = entry } else { new.append(entry) }
+        if let i = new.firstIndex(where: { $0.textLine == id }) { new[i] = entry } else { new.append(entry) }
         try replaceEdits(new, actionName: "Delete Text", lines: [id])
     }
 
-    /// Back to the original text.
+    /// Back to the original text, where it was.
     func revert(_ id: PDFLineID) {
         guard edits.contains(where: { $0.line == id }) else { return }
         try? replaceEdits(edits.filter { $0.line != id }, actionName: "Revert Text", lines: [id])
@@ -469,20 +483,22 @@ final class PDFEditSession {
 
     func setSpacing(_ spacing: PDFSpacing, for id: PDFLineID) throws {
         guard let e = edit(for: id), case .text(_, let t, let sp, let sc) = e, sp != spacing else { return }
-        try replaceEdits(edits.map { $0.line == id ? .text(line: id, text: t, spacing: spacing, scope: sc) : $0 },
+        try replaceEdits(edits.map { $0.textLine == id ? .text(line: id, text: t, spacing: spacing, scope: sc) : $0 },
                          actionName: "Change Spacing", lines: [id])
     }
 
     func setScope(_ scope: PDFEditScope, for id: PDFLineID) throws {
-        guard let e = edit(for: id) else { return }
-        let changed: PDFEdit
-        switch e {
-        case .text(let l, let t, let sp, _): changed = .text(line: l, text: t, spacing: sp, scope: scope)
-        case .delete(let l, _): changed = .delete(line: l, scope: scope)
-        case .styled(let l, let t, let st, _): changed = .styled(line: l, text: t, style: st, scope: scope)
-        case .add, .mark: return
+        guard edits.contains(where: { $0.line == id }) else { return }
+        func changed(_ e: PDFEdit) -> PDFEdit {
+            switch e {
+            case .text(let l, let t, let sp, _): return .text(line: l, text: t, spacing: sp, scope: scope)
+            case .delete(let l, _): return .delete(line: l, scope: scope)
+            case .styled(let l, let t, let st, _): return .styled(line: l, text: t, style: st, scope: scope)
+            case .move(let l, let o, _): return .move(line: l, offset: o, scope: scope)
+            case .add, .mark: return e
+            }
         }
-        try replaceEdits(edits.map { $0.line == id ? changed : $0 }, actionName: scope == .allPages ? "Edit All Pages" : "Edit This Page", lines: [id])
+        try replaceEdits(edits.map { $0.line == id ? changed($0) : $0 }, actionName: scope == .allPages ? "Edit All Pages" : "Edit This Page", lines: [id])
     }
 
     /// New text at a baseline origin in page space (upright for the page's rotation).
@@ -507,6 +523,57 @@ final class PDFEditSession {
     func removeAddedText(_ id: UUID) {
         guard edits.contains(where: { $0.addID == id }) else { return }
         try? replaceEdits(edits.filter { $0.addID != id }, actionName: "Delete Text", added: [id])
+    }
+
+    // MARK: Moving a line
+
+    /// How far a line was moved, page points.
+    func offset(of id: PDFLineID) -> CGVector {
+        for e in edits { if case .move(id, let o, _) = e { return o } }
+        return .zero
+    }
+
+    /// Moves a line to `offset` from where its text would be, kept on the page. Zero puts it back.
+    func setOffset(_ offset: CGVector, for id: PDFLineID, scope: PDFEditScope? = nil) throws {
+        guard line(id) != nil else { throw ConversionError.unsupported("That line doesn’t exist.") }
+        if case .readOnly(let why) = availability(id) { throw ConversionError.unsupported(why) }
+        if case .delete? = edit(for: id) { throw ConversionError.unsupported("The line is deleted. Revert it first.") }
+        let old = self.offset(of: id)
+        let o = clampedOffset(offset, for: id)
+        if o == old { return }
+        let sc = scope ?? edit(for: id)?.scopeValue ?? moveScope(id) ?? .thisPage
+        var new = edits.filter { $0.movedLine != id }
+        if o != .zero { new.append(.move(line: id, offset: o, scope: sc)) }
+        try replaceEdits(new, actionName: "Move Text", lines: [id])
+    }
+
+    /// An offset that keeps the line's text on the page (text past the edge would never show), to a hundredth of a
+    /// point. Text that was partly off the page to begin with may stay as far off as it was.
+    func clampedOffset(_ offset: CGVector, for id: PDFLineID) -> CGVector {
+        guard offset.dx.isFinite, offset.dy.isFinite, let l = line(id) else { return self.offset(of: id) }
+        let old = self.offset(of: id)
+        let quad = info(id)?.quad ?? l.quad
+        let home = PDFEditGeometry.bounds(quad.isEmpty ? l.quad : quad).offsetBy(dx: -old.dx, dy: -old.dy)
+        let crop = pages[id.page].cropBox
+        func clamp(_ v: CGFloat, _ lo: CGFloat, _ hi: CGFloat) -> CGFloat {
+            let a = min(0, lo), b = max(0, hi)
+            return (min(max(v, a), b) * 100).rounded() / 100
+        }
+        var out = CGVector(dx: clamp(offset.dx, crop.minX - home.minX, crop.maxX - home.maxX),
+                           dy: clamp(offset.dy, crop.minY - home.minY, crop.maxY - home.maxY))
+        // Text that can't be drawn outside the box it's clipped to stays in it.
+        let c = content(page: id.page)
+        let runs = l.runs.map { c.runs[$0] }
+        if let clip = runs.compactMap(\.clip).reduce(nil, { (a: CGRect?, b) in a.map { PDFPageContent.intersect($0, b) } ?? b }), scanLook(id) == nil, !c.canRedraw(l) {
+            let ink = runs.reduce(CGRect.null) { box, r in
+                guard let a = r.glyphs.first, let b = r.glyphs.last(where: { !$0.isSpace }) else { return box }
+                return box.union(PDFEditAnalysis.inkBox(r, a.x0, b.x0 + b.width, rise: r.rise))
+            }
+            if !ink.isNull {
+                out = CGVector(dx: clamp(out.dx, clip.minX - ink.minX, clip.maxX - ink.maxX), dy: clamp(out.dy, clip.minY - ink.minY, clip.maxY - ink.maxY))
+            }
+        }
+        return out
     }
 
     // MARK: Style of a line
@@ -541,7 +608,7 @@ final class PDFEditSession {
         let entry = PDFEdit.styled(line: id, text: text, style: style, scope: old?.scopeValue ?? .thisPage)
         if entry == old { return }
         var new = edits
-        if let i = new.firstIndex(where: { $0.line == id }) { new[i] = entry } else { new.append(entry) }
+        if let i = new.firstIndex(where: { $0.textLine == id }) { new[i] = entry } else { new.append(entry) }
         try replaceEdits(new, actionName: "Change Style", lines: [id])
     }
 
@@ -593,7 +660,18 @@ final class PDFEditSession {
         onChange?(PDFEditChange(lines: lines, added: added, actionName: actionName))
     }
 
-    private func edit(for id: PDFLineID) -> PDFEdit? { edits.first { $0.line == id } }
+    private func edit(for id: PDFLineID) -> PDFEdit? { edits.first { $0.textLine == id } }
+
+    private func moveScope(_ id: PDFLineID) -> PDFEditScope? { edits.first { $0.movedLine == id }?.scopeValue }
+
+    /// Where the line is set, and where its text starts for a given width (page points): the engine's own answer, for
+    /// the inline editor. Left for text drawn over a scan, whose edges are the picture's.
+    func placement(_ id: PDFLineID) -> PDFLinePlacement? {
+        guard let l = line(id), scanLook(id) == nil else { return nil }
+        let c = content(page: id.page)
+        // A line with parts set apart is laid out part by part.
+        return c.hasWideGaps(l) ? nil : c.placement(of: l)
+    }
 
     var addedTexts: [PDFAddedText] {
         let a = currentAnalysis()
@@ -657,7 +735,9 @@ final class PDFEditSession {
         guard let l = line(id) else { return nil }
         let c = content(page: id.page)
         let e = edit(for: id)
-        let a = e == nil ? nil : currentAnalysis()
+        let moved = offset(of: id)
+        let changed = e != nil || moved != .zero
+        let a = changed ? currentAnalysis() : nil
         let st = a?.lines[id]
         let firstRun = l.runs.first.map { c.runs[$0] }
         let font = firstRun.flatMap { c.font(of: $0) }
@@ -671,11 +751,14 @@ final class PDFEditSession {
         default: break
         }
         // The picture is read when the line is edited or opened for typing (editorFont), not for every line listed.
-        let scan = e != nil ? scanLook(id) : cachedScanLook(id)
+        let scan = changed ? scanLook(id) : cachedScanLook(id)
         let quad = st?.quad ?? l.quad
         let styledName = styled.map { NSFont(name: $0.fontName, size: 12)?.displayName ?? $0.fontName }
-        return PDFLineInfo(id: id, originalText: l.text, text: text, isEdited: e != nil, isDeleted: deleted,
-                           quad: quad, originalQuad: l.quad, origin: scan?.origin ?? l.origin, direction: l.direction, angle: l.angle,
+        let home = scan?.origin ?? l.origin
+        return PDFLineInfo(id: id, originalText: l.text, text: text, isEdited: changed, isDeleted: deleted, hasTextChange: e != nil, offset: moved,
+                           quad: quad, originalQuad: l.quad,
+                           origin: (scan == nil ? st?.origin : nil) ?? CGPoint(x: home.x + moved.dx, y: home.y + moved.dy),
+                           direction: l.direction, angle: l.angle,
                            pointSize: styled?.size ?? scan?.style.size ?? l.pointSize,
                            color: styled?.color ?? scan?.style.color ?? PDFEditSession.color(firstRun?.fill ?? [0]), availability: availability(id),
                            notes: notes(id),
@@ -683,7 +766,7 @@ final class PDFEditSession {
                                ?? scan.map { "Scanned text, drawn in \($0.fontDisplayName) (closest match on this Mac)" }
                                ?? font?.sourceDescription ?? "Unknown font",
                            substitutions: build?.lineSubstitutions[id] ?? [], spacing: e?.spacingValue ?? .flow,
-                           scope: e?.scopeValue ?? .thisPage, sharedPages: sharedPages(id), overflow: st?.overflow ?? 0,
+                           scope: e?.scopeValue ?? moveScope(id) ?? .thisPage, sharedPages: sharedPages(id), overflow: st?.overflow ?? 0,
                            fitScale: build?.fitScales[id] ?? 1)
     }
 
@@ -710,12 +793,13 @@ final class PDFEditSession {
     /// "3 changes on 2 pages · 1 font substituted · Replaced text stays in the file’s history".
     var statusText: String {
         guard !edits.isEmpty else { return "No changes" }
-        let n = edits.count
+        // A line that is edited and moved is one change.
+        let n = edits.filter { $0.line == nil }.count + Set(edits.compactMap(\.line)).count
         let p = Set(edits.map(\.page)).count
         var parts = ["\(n) \(n == 1 ? "change" : "changes") on \(p) \(p == 1 ? "page" : "pages")"]
         let subs = build?.substitutedFonts.count ?? 0
         if subs > 0 { parts.append("\(subs) \(subs == 1 ? "font" : "fonts") substituted") }
-        if !removeReplacedText && edits.contains(where: { $0.line != nil }) { parts.append("Replaced text stays in the file’s history") }
+        if !removeReplacedText && edits.contains(where: { $0.textLine != nil }) { parts.append("Replaced text stays in the file’s history") }
         return parts.joined(separator: " · ")
     }
 
@@ -778,7 +862,7 @@ private extension PDFEdit {
     var spacingValue: PDFSpacing? { if case .text(_, _, let s, _) = self { return s }; return nil }
     var scopeValue: PDFEditScope? {
         switch self {
-        case .text(_, _, _, let s), .delete(_, let s), .styled(_, _, _, let s): return s
+        case .text(_, _, _, let s), .delete(_, let s), .styled(_, _, _, let s), .move(_, _, let s): return s
         case .add, .mark: return nil
         }
     }
@@ -826,6 +910,8 @@ final class PDFEditBuilder {
         let range: Range<Int>
         let bytes: [UInt8]
         let order: Int
+        /// The line it belongs to: a form's line is laid out once, so a later plan for it replaces all of an earlier one.
+        var plan = 0
     }
 
     /// A piece of new text: in the run's own font, or a transplant.
@@ -846,6 +932,9 @@ final class PDFEditBuilder {
     private let update: PDFIncrementalUpdate
     private var splices: [Splice] = []
     private var order = 0
+    private var currentPlan = 0
+    /// The plan that owns each operator of a target.
+    private var owners: [Target: [Int: Int]] = [:]
     private var requests: [PDFTransplant.Request] = []
     private var transplant: PDFTransplant.Result?
     private var copiedFonts: [Int: Int] = [:]
@@ -861,6 +950,8 @@ final class PDFEditBuilder {
     private var expected: [PDFLineID: String] = [:]
     private var contentRefCount: [Int: Int] = [:]
     private var editedPages = Set<Int>()
+    /// Lines whose new text leaves the box they are clipped to: drawn at the end of the page instead, unclipped.
+    private var lifted: [(id: PDFLineID, drawing: [UInt8])] = []
 
     init(session: PDFEditSession, edits: [PDFEdit]) {
         self.session = session
@@ -872,6 +963,18 @@ final class PDFEditBuilder {
 
     // MARK: Plans
 
+    /// Glyphs [g0, g1) of a run go; the host run also gets the new pieces there.
+    private struct Cut {
+        let run: Int
+        var g0: Int
+        var g1: Int
+        /// The kerning gap just before, or just after, goes too (it was shown as a space, which the edit removed).
+        var dropBefore = false
+        var dropAfter = false
+        /// An insertion right after glyph g0 − 1, before any kerning that follows it.
+        var afterPrevious = false
+    }
+
     private struct LinePlan {
         let id: PDFLineID
         let content: PDFPageContent
@@ -879,12 +982,40 @@ final class PDFEditBuilder {
         let spacing: PDFSpacing
         let scope: PDFEditScope
         let delete: Bool
-        /// Per affected run: glyph cut [g0, g1); the host also gets the new pieces.
-        var cuts: [(run: Int, g0: Int, g1: Int)]
+        var cuts: [Cut]
         var host: Int?
         var middle: String
         var pieces: [Piece] = []
         var newText: String
+        /// Runs placed after a gap that was shown as a space, which the edit removed.
+        var closedGaps: Set<Int> = []
+        /// Nothing of the line comes before the new text, and something visible comes after it.
+        var changesStart = false
+        /// How far the line is moved, page space.
+        var offset = CGVector.zero
+
+        var cutsByRun: [Int: Cut] { Dictionary(cuts.map { ($0.run, $0) }, uniquingKeysWith: { a, _ in a }) }
+    }
+
+    /// What an edit does to one run's widths, in text space.
+    private struct RunChange {
+        var oldAdvance = 0.0
+        var newAdvance = 0.0
+        /// The end of the last visible character, from the run's start.
+        var visibleEnd: Double?
+        var delta: Double { newAdvance - oldAdvance }
+    }
+
+    /// How a run's drawing is placed: its start moved along the baseline and across it (text space), and squeezed.
+    private struct Placing {
+        var x = 0.0
+        var rise = 0.0
+        var scale = 1.0
+        /// Parts of the run set apart by wide kerning: the part that starts at a glyph moves this much more than what's
+        /// before it (and follows it, where that grew).
+        var inner: [(glyph: Int, x: Double)] = []
+        /// What the inner moves add up to.
+        var innerSum: Double { inner.reduce(0) { $0 + $1.x } }
     }
 
     /// An OCR line over a scan: its invisible text is deleted, the old ink covered and the new text drawn visibly.
@@ -897,6 +1028,8 @@ final class PDFEditBuilder {
         let request: Int?
         /// Baseline direction, page space (restyled lines keep theirs).
         var direction = CGVector(dx: 1, dy: 0)
+        /// The line a restyle redraws: it stays set to the left, centred or to the right, as it was.
+        var line: PDFTextLine? = nil
         /// Unchanged words before the edit: left as they are in the picture and written as invisible text, so the
         /// line still reads whole.
         var keptText: String? = nil
@@ -946,16 +1079,35 @@ final class PDFEditBuilder {
         var adds: [AddPlan] = []
         var scans: [ScanPlan] = []
         var marks: [(id: UUID, page: Int, kind: PDFMarkKind)] = []
+        var offsets: [PDFLineID: CGVector] = [:]
+        for case .move(let id, let offset, _) in edits { offsets[id] = offset }
+        let changedLines = Set(edits.compactMap(\.textLine))
         for e in edits {
             switch e {
+            case .move(let id, let offset, let scope):
+                // Moved and changed: the line's other entry carries the offset.
+                if changedLines.contains(id) { continue }
+                guard let l = session.line(id) else { throw ConversionError.unsupported("\(id) doesn’t exist.") }
+                if let look = session.scanLook(id) {
+                    // Words in a picture can't move: they are covered, and drawn again where they go.
+                    let shown = String(l.text.reversed().drop(while: { $0 == " " }).reversed())
+                    plans.append(try plan(id, newText: "", spacing: .keep, scope: scope, delete: true))
+                    requests.append(PDFTransplant.Request(text: shown, font: CTFontCreateWithName(look.style.fontName as CFString, 100, nil)))
+                    scans.append(ScanPlan(id: id, look: look.moved(offset), text: shown, spacing: .fit, request: requests.count - 1))
+                } else {
+                    if case .readOnly(let why) = session.availability(id) { throw ConversionError.unsupported(why) }
+                    plans.append(LinePlan(id: id, content: session.content(page: id.page), line: l, spacing: .flow, scope: scope, delete: false,
+                                          cuts: [], host: nil, middle: "", newText: l.text, offset: offset))
+                }
             case .text(let id, let text, let spacing, let scope):
                 if let look = session.scanLook(id) {
+                    let offset = offsets[id] ?? .zero
                     let shown = String(text.reversed().drop(while: { $0 == " " }).reversed())
                     if PDFTransplant.isEmoji(shown) { throw ConversionError.unsupported("Emoji can’t be added as PDF text.") }
                     plans.append(try plan(id, newText: "", spacing: .keep, scope: scope, delete: true))
                     if shown.trimmingCharacters(in: .whitespaces).isEmpty {
                         scans.append(ScanPlan(id: id, look: look, text: nil, spacing: spacing, request: nil))
-                    } else if let old = session.line(id)?.text, let nw = narrowed(look, old: old, new: shown) {
+                    } else if offset == .zero, let old = session.line(id)?.text, let nw = narrowed(look, old: old, new: shown) {
                         let f = CTFontCreateWithName(look.style.fontName as CFString, 100, nil)
                         requests.append(PDFTransplant.Request(text: nw.kept + " ", font: f))
                         let keptReq = requests.count - 1
@@ -967,10 +1119,12 @@ final class PDFEditBuilder {
                         scans.append(sp)
                     } else {
                         requests.append(PDFTransplant.Request(text: shown, font: CTFontCreateWithName(look.style.fontName as CFString, 100, nil)))
-                        scans.append(ScanPlan(id: id, look: look, text: shown, spacing: spacing, request: requests.count - 1))
+                        scans.append(ScanPlan(id: id, look: look.moved(offset), text: shown, spacing: spacing, request: requests.count - 1))
                     }
                 } else {
-                    plans.append(try plan(id, newText: text, spacing: spacing, scope: scope, delete: false))
+                    var p = try plan(id, newText: text, spacing: spacing, scope: scope, delete: false)
+                    p.offset = offsets[id] ?? .zero
+                    plans.append(p)
                 }
             case .delete(let id, let scope):
                 plans.append(try plan(id, newText: "", spacing: .keep, scope: scope, delete: true))
@@ -984,12 +1138,13 @@ final class PDFEditBuilder {
                 let scan = session.scanLook(id)
                 let look = PDFScanLook(cover: scan?.cover ?? .null, paper: scan?.paper ?? [], ink: scan?.ink ?? [], style: style,
                                        origin: scan?.origin ?? l.origin, inkWidth: scan?.inkWidth ?? Double(l.bounds.width))
+                    .moved(offsets[id] ?? .zero)
                 if shown.trimmingCharacters(in: .whitespaces).isEmpty {
                     if scan != nil { scans.append(ScanPlan(id: id, look: look, text: nil, spacing: .flow, request: nil)) }
                 } else {
                     requests.append(PDFTransplant.Request(text: shown, font: CTFontCreateWithName(style.fontName as CFString, 100, nil)))
                     var sp = ScanPlan(id: id, look: look, text: shown, spacing: .flow, request: requests.count - 1)
-                    if scan == nil { sp.direction = l.direction }
+                    if scan == nil { sp.direction = l.direction; sp.line = l }
                     scans.append(sp)
                 }
             case .mark(let id, let page, let kind):
@@ -1012,13 +1167,14 @@ final class PDFEditBuilder {
         var addIDs: [Int: [UUID]] = [:]
         var scanLines: [Int: [PDFLineID]] = [:]
         var scanCovers: [Int: [CGRect]] = [:]
-        for page in Set(adds.map(\.page) + scans.map(\.id.page) + marks.map(\.page)).sorted() {
+        for page in Set(adds.map(\.page) + scans.map(\.id.page) + marks.map(\.page) + lifted.map(\.id.page)).sorted() {
             let list = adds.filter { $0.page == page }
             let pageScans = scans.filter { $0.id.page == page }
             let pageMarks = marks.filter { $0.page == page }.map(\.kind)
-            addedStreams[page] = try emitAdds(list, scans: pageScans, marks: pageMarks, page: page)
+            let pageLifted = lifted.filter { $0.id.page == page }
+            addedStreams[page] = try emitAdds(list, scans: pageScans, lifted: pageLifted.map(\.drawing), marks: pageMarks, page: page)
             addIDs[page] = list.map(\.id)
-            scanLines[page] = pageScans.filter { $0.text != nil }.map(\.id)
+            scanLines[page] = pageScans.filter { $0.text != nil }.map(\.id) + pageLifted.map(\.id)
             scanCovers[page] = pageScans.map(\.look.cover).filter { !$0.isNull } + pageMarks.map { $0.bounds.insetBy(dx: -1, dy: -1) }
         }
         let renames = try writeTargets()
@@ -1056,36 +1212,68 @@ final class PDFEditBuilder {
                 guard !t.isEmpty, sc + t.count <= new.count - pc, Array(new[(new.count - sc - t.count)..<(new.count - sc)]) == t else { break }
                 sc += t.count; ub -= 1
             }
-            let middle = String(new[pc..<(new.count - sc)])
-            var cuts: [(Int, Int, Int)] = []
+            var middle = String(new[pc..<(new.count - sc)])
+            // An insertion that lands just after a gap shown as a space, and ends in one, is the same text before the gap:
+            // there it goes on from the word it was typed after.
+            if ua == ub, ua > 1, units[ua - 1].run == nil, middle.count > 1, middle.last == " ", units[ua - 1].text == " " {
+                middle = " " + middle.dropLast()
+                ua -= 1
+                ub -= 1
+            }
+            var cuts: [Cut] = []
             var host: Int?
-            for u in units[ua..<ub] {
-                guard let r = u.run, let g = u.glyph else { continue }
-                if let k = cuts.firstIndex(where: { $0.0 == r }) { cuts[k].2 = g + 1 } else { cuts.append((r, g, g + 1)) }
-                if host == nil { host = r }
+            var closed = Set<Int>()
+            for k in ua..<ub {
+                let u = units[k]
+                if let r = u.run, let g = u.glyph {
+                    if let i = cuts.indices.last, cuts[i].run == r { cuts[i].g1 = g + 1 } else { cuts.append(Cut(run: r, g0: g, g1: g + 1)) }
+                    if host == nil { host = r }
+                    continue
+                }
+                // A gap shown as a space: between two runs, or a kerning gap inside one.
+                guard k > 0, k + 1 < units.count, let a = units[k - 1].run, let b = units[k + 1].run, let gb = units[k + 1].glyph else { continue }
+                if a != b { closed.insert(b); continue }           // (a wide gap stays: see layout)
+                // So does wide kerning: it sets the parts of a row apart.
+                let run = content.runs[b], prior = run.glyphs[gb - 1]
+                if (run.glyphs[gb].x0 - prior.x0 - prior.advance) * hypot(run.trm.a, run.trm.b) > content.wideGap(line) { continue }
+                let before = k > ua, after = k + 1 < ub
+                if before && after { continue }              // inside the cut: goes with it
+                if before, let i = cuts.indices.last, cuts[i].run == a { cuts[i].dropAfter = true }
+                else {
+                    cuts.append(Cut(run: b, g0: gb, g1: gb, dropBefore: true))
+                    if host == nil { host = b }
+                }
             }
             if host == nil {
                 // An insertion: after the glyph before it, unless a gap separates them (then before the next glyph).
                 var placed = false
-                if ua > 0, let r = units[ua - 1].run, let g = units[ua - 1].glyph { cuts = [(r, g + 1, g + 1)]; host = r; placed = true }
+                // Typed at the start of a word that is placed on its own, after a space: it belongs to that word.
+                if ua > 0, ua < units.count, let a = units[ua - 1].run, let b = units[ua].run, let g = units[ua].glyph,
+                   a != b || (g > 0 && content.runs[b].glyphs[g].element != content.runs[b].glyphs[g - 1].element),
+                   units[ua - 1].text.allSatisfy(\.isWhitespace), !units[ua].text.allSatisfy(\.isWhitespace),
+                   middle.first.map({ !$0.isWhitespace }) == true {
+                    cuts = [Cut(run: b, g0: g, g1: g)]; host = b; placed = true
+                }
+                if !placed, ua > 0, let r = units[ua - 1].run, let g = units[ua - 1].glyph { cuts = [Cut(run: r, g0: g + 1, g1: g + 1, afterPrevious: true)]; host = r; placed = true }
                 if !placed {
                     for u in units[ua...] {
-                        if let r = u.run, let g = u.glyph { cuts = [(r, g, g)]; host = r; placed = true; break }
+                        if let r = u.run, let g = u.glyph { cuts = [Cut(run: r, g0: g, g1: g)]; host = r; placed = true; break }
                     }
                 }
                 if !placed {
                     for u in units[..<ua].reversed() {
-                        if let r = u.run, let g = u.glyph { cuts = [(r, g + 1, g + 1)]; host = r; placed = true; break }
+                        if let r = u.run, let g = u.glyph { cuts = [Cut(run: r, g0: g + 1, g1: g + 1, afterPrevious: true)]; host = r; placed = true; break }
                     }
                 }
                 guard placed else { throw ConversionError.unsupported("\(id) can’t be edited.") }
             }
             // A cut that starts in the middle of a later run with nothing removed before it: still fine.
-            return LinePlan(id: id, content: content, line: line, spacing: spacing, scope: scope, delete: false,
-                            cuts: cuts.map { (run: $0.0, g0: $0.1, g1: $0.2) }, host: host, middle: middle, newText: newText)
+            return LinePlan(id: id, content: content, line: line, spacing: spacing, scope: scope, delete: false, cuts: cuts, host: host,
+                            middle: middle, newText: newText, closedGaps: closed,
+                            changesStart: ua == 0 && units[ub...].contains { !$0.text.allSatisfy(\.isWhitespace) })
         }
-        var cuts: [(run: Int, g0: Int, g1: Int)] = []
-        for r in line.runs where !content.runs[r].glyphs.isEmpty { cuts.append((r, 0, content.runs[r].glyphs.count)) }
+        var cuts: [Cut] = []
+        for r in line.runs where !content.runs[r].glyphs.isEmpty { cuts.append(Cut(run: r, g0: 0, g1: content.runs[r].glyphs.count)) }
         return LinePlan(id: id, content: content, line: line, spacing: .keep, scope: scope, delete: true, cuts: cuts, host: nil,
                         middle: "", newText: "")
     }
@@ -1155,17 +1343,71 @@ final class PDFEditBuilder {
         let c = p.content
         let t = target(for: c, stream: p.line.stream, scope: p.scope)
         markEdited(t, page: c.page.index, form: c.streams[p.line.stream].isForm)
+        own(p, t)
         if !p.delete { expected[p.id] = p.newText }
-        for cut in p.cuts {
-            let run = c.runs[cut.run]
-            let isHost = cut.run == p.host
-            let bytes = try rewrite(run, in: c, g0: cut.g0, g1: cut.g1, pieces: isHost ? p.pieces : [],
-                                    spacing: p.spacing, line: p.id, target: t, isHost: isHost)
+        let cuts = p.cutsByRun, runs = Set(p.line.runs)
+        var changes: [Int: RunChange] = [:]
+        for r in p.line.runs { changes[r] = change(c.runs[r], in: c, cut: cuts[r], pieces: r == p.host ? p.pieces : []) }
+        let growth = keepGrowth(p, changes)
+        let placed = p.delete ? [:] : layout(p, changes)
+        let lift = !p.delete && leavesClip(p, changes, placed)
+        var drawing: [UInt8] = []
+        /// The run whose start the operator before it already moves (they follow one another with no positioning
+        /// between), and by how much.
+        var arriving: (run: Int, x: Double)?
+        for r in p.line.runs {
+            let run = c.runs[r]
+            let cut = cuts[r]
+            let at = placed[r] ?? Placing()
+            let change = changes[r] ?? RunChange()
+            let pieces = r == p.host ? p.pieces : []
+            let keeps = p.spacing == .keep && !(r == p.host && growth > 0)
+            if lift {
+                drawing += try lifted(run, in: c, cut: cut, pieces: pieces, keeps: keeps, at: at, target: t)
+                let spacer = Cut(run: r, g0: 0, g1: run.glyphs.count)
+                let bytes = try rewrite(run, in: c, cut: spacer, pieces: [], spacing: .keep, target: t)
+                add(Splice(target: t, range: run.opRange, bytes: PDFEditBuilder.separated(bytes, at: run.opRange, in: c.streams[run.stream].data), order: order))
+                order += 1
+                continue
+            }
+            let lead = at.x - (arriving?.run == r ? arriving!.x : 0)
+            let after = at.x + at.innerSum + at.scale * (run.endX + (keeps ? 0 : change.delta)) - run.endX
+            var trail = 0.0
+            arriving = nil
+            if !p.delete, let next = chainedText(after: r, in: c) {
+                // Text that follows on without a position of its own starts where it should: along with its line; what reads
+                // on from it (a superscript, which is a line of its own here) as far as the text before it grew; anything
+                // set apart where it was.
+                let want = runs.contains(next) ? (placed[next]?.x ?? 0) : readsOn(r, in: c, line: p.line) ? after - textSpace(p.offset, run).x : 0
+                trail = want - after
+                arriving = (next, want)
+            }
+            let unit = max(1e-9, hypot(run.trm.a, run.trm.b))
+            func moves(_ v: Double) -> Bool { abs(v) * unit > 0.003 }
+            guard cut != nil || moves(lead) || moves(trail) || moves(at.rise) || at.scale != 1 || !at.inner.isEmpty else { continue }
+            let bytes = try rewrite(run, in: c, cut: cut, pieces: pieces, spacing: keeps ? .keep : .flow, target: t,
+                                    lead: moves(lead) ? lead : 0, trail: moves(trail) ? trail : 0, rise: moves(at.rise) ? at.rise : 0, scale: at.scale, inner: at.inner)
             add(Splice(target: t, range: run.opRange, bytes: PDFEditBuilder.separated(bytes, at: run.opRange, in: c.streams[run.stream].data),
                        order: order)); order += 1
         }
-        // ActualText around the run: rewrite it with the same change.
-        if let host = p.host ?? p.cuts.first?.run, let at = c.runs[host].actualText {
+        if lift { lifted.append((p.id, drawing)) }
+        // ActualText around the run: rewrite it with the same change. Text drawn elsewhere goes from every span it was in.
+        if lift {
+            var spans: [(at: PDFTextRun.ActualText, text: String)] = []
+            for r in p.line.runs {
+                guard let at = c.runs[r].actualText else { continue }
+                if let i = spans.firstIndex(where: { $0.at.range == at.range && $0.at.stream == at.stream }) { spans[i].text += c.runs[r].text }
+                else { spans.append((at, c.runs[r].text)) }
+            }
+            for span in spans {
+                let old = PDFEditBuilder.decodeTextString(span.at.bytes), own = span.text.trimmingCharacters(in: .whitespaces)
+                // It stands for more than this line: only the line's own part goes.
+                let new = old.trimmingCharacters(in: .whitespaces) == own ? ""
+                    : !own.isEmpty && old.components(separatedBy: own).count == 2 ? old.replacingOccurrences(of: own, with: "") : old
+                if new == old { continue }
+                add(Splice(target: t, range: span.at.range, bytes: PDFEditBuilder.encodeTextString(new).serialized(), order: order)); order += 1
+            }
+        } else if let host = p.host ?? p.cuts.first?.run, let at = c.runs[host].actualText {
             let oldText = PDFEditBuilder.decodeTextString(at.bytes)
             let old = p.line.text
             var newAT = p.newText
@@ -1180,13 +1422,358 @@ final class PDFEditBuilder {
         }
     }
 
+    // MARK: Laying a line out
+
+    /// Keep Position with nothing before the new text: what comes after stays, so longer text grows the other way.
+    /// By how much: all the change adds, over the runs it touches.
+    private func keepGrowth(_ p: LinePlan, _ changes: [Int: RunChange]) -> Double {
+        guard p.spacing == .keep, p.changesStart, !p.delete, p.host == p.line.runs.first, runsForward(p) else { return 0 }
+        return max(0, p.cuts.reduce(0) { $0 + (changes[$1.run]?.delta ?? 0) * hypot(p.content.runs[$1.run].trm.a, p.content.runs[$1.run].trm.b) })
+    }
+
+    /// The line's runs draw their characters along its direction (not mirrored by a negative size or scale).
+    private func runsForward(_ p: LinePlan) -> Bool {
+        p.line.runs.allSatisfy { r in
+            let run = p.content.runs[r]
+            return hypot(run.trm.a, run.trm.b) > 1e-9 && run.fontSize * run.hScale > 0
+        }
+    }
+
+    /// The run after `r` when it starts where `r` ends, with no positioning operator between them.
+    private func chained(after r: Int, in c: PDFPageContent) -> Int? {
+        guard r + 1 < c.runs.count else { return nil }
+        let a = c.runs[r], b = c.runs[r + 1]
+        // A text object can go on in the page's next content stream.
+        let together = a.stream == b.stream || (!c.streams[a.stream].isForm && !c.streams[b.stream].isForm)
+        return b.followsOn && together && a.textObject == b.textObject ? r + 1 : nil
+    }
+
+    /// The same, past operators that show nothing.
+    private func chainedText(after r: Int, in c: PDFPageContent) -> Int? {
+        var k = r
+        while let n = chained(after: k, in: c) {
+            if !c.runs[n].glyphs.isEmpty { return n }
+            k = n
+        }
+        return nil
+    }
+
+    /// What follows run `r` with no position of its own is read on from it: beside its end, about on its baseline.
+    private func readsOn(_ r: Int, in c: PDFPageContent, line: PDFTextLine) -> Bool {
+        let a = c.runs[r]
+        if let n = chainedText(after: r, in: c) {
+            let b = c.runs[n]
+            guard let first = b.glyphs.first, a.trm.a * b.trm.a + a.trm.b * b.trm.b > 0.999 * hypot(a.trm.a, a.trm.b) * hypot(b.trm.a, b.trm.b) else { return false }
+            let d = line.direction, size = max(0.1, line.pointSize)
+            func at(_ run: PDFTextRun, _ x: Double) -> (s: Double, t: Double) {
+                let p = CGPoint(x: x, y: run.rise).applying(run.trm)
+                return (p.x * d.dx + p.y * d.dy, -p.x * d.dy + p.y * d.dx)
+            }
+            let end = at(a, a.glyphs.last { Self.visible($0) }.map { $0.x0 + $0.width } ?? a.glyphs.first?.x0 ?? 0), start = at(b, first.x0)
+            let gap = start.s - end.s
+            guard gap < c.wideGap(line), gap > -0.6 * size, abs(start.t - end.t) < 0.9 * size else { return false }
+            return !(gap > 0.1 * size && c.rules.crosses(direction: d, baseline: end.t, size: size, from: end.s, to: start.s))
+        }
+        return false
+    }
+
+    /// A page-space vector in a run's text space.
+    private func textSpace(_ v: CGVector, _ run: PDFTextRun) -> (x: Double, y: Double) {
+        let m = run.trm
+        let det = m.a * m.d - m.b * m.c
+        guard abs(det) > 1e-12, v != .zero else { return (0, 0) }
+        return (Double((v.dx * m.d - v.dy * m.c) / det), Double((v.dy * m.a - v.dx * m.b) / det))
+    }
+
+    private static func visible(_ g: PDFGlyph) -> Bool { !g.isSpace && !g.text.allSatisfy(\.isWhitespace) }
+
+    /// Where a cut begins: after the glyph before it, or at its first glyph.
+    private func cutStart(_ run: PDFTextRun, _ cut: Cut) -> Double {
+        let g = run.glyphs
+        if cut.afterPrevious, cut.g0 > 0, cut.g0 <= g.count { return g[cut.g0 - 1].x0 + g[cut.g0 - 1].advance }
+        return cut.g0 < g.count ? g[cut.g0].x0 : g.last.map { $0.x0 + $0.advance } ?? run.endX
+    }
+
+    /// The widths of a run with its cut and the new pieces; only glyphs of `part` count for what is visible.
+    private func change(_ run: PDFTextRun, in c: PDFPageContent, cut: Cut?, pieces: [Piece], part: Range<Int>? = nil) -> RunChange {
+        let glyphs = run.glyphs
+        let part = part ?? 0..<glyphs.count
+        func end(_ k: Int) -> Double { glyphs[k].x0 + glyphs[k].width }
+        func lastVisible(_ range: Range<Int>) -> Int? { range.clamped(to: glyphs.indices).last { Self.visible(glyphs[$0]) } }
+        guard let cut else { return RunChange(visibleEnd: lastVisible(part).map(end)) }
+        let gaps = kerning(run, beside: cut)
+        let start = cutStart(run, cut) - gaps.before
+        let stop = cut.g1 > cut.g0 ? glyphs[cut.g1 - 1].x0 + glyphs[cut.g1 - 1].advance : start + gaps.before
+        var out = RunChange(oldAdvance: stop + gaps.after - start)
+        if part.lowerBound < cut.g0, let k = lastVisible(part.lowerBound..<cut.g0) { out.visibleEnd = end(k) }
+        let font = c.font(of: run)
+        var x = start
+        for piece in pieces {
+            if piece.own != nil, let font {
+                for code in piece.codes {
+                    let isSpace = !font.isComposite && code == 32
+                    let w = font.advance(of: code) * run.fontSize
+                    if !isSpace, !font.text(of: code).allSatisfy(\.isWhitespace) { out.visibleEnd = x + w * run.hScale }
+                    x += (w + run.charSpacing + (isSpace ? run.wordSpacing : 0)) * run.hScale
+                }
+            } else {
+                let count = piece.text.count, blank = piece.text.reversed().prefix(while: \.isWhitespace).count
+                // Word spacing applies to a one-byte code 32, whatever font it is in.
+                let simple = piece.transplant.flatMap { transplant?.fonts.font(key: "#\($0)") }.map { !$0.isComposite } ?? false
+                let codes = simple ? piece.foreignBytes.count : count
+                let spaces = simple ? piece.foreignBytes.filter { $0 == 32 }.count : 0
+                let w = (piece.width * run.fontSize * transplantScale(font) + run.charSpacing * Double(codes) + run.wordSpacing * Double(spaces)) * run.hScale
+                if count > blank { out.visibleEnd = x + w * Double(count - blank) / Double(count) - (blank == 0 ? run.charSpacing * run.hScale : 0) }
+                x += w
+            }
+        }
+        out.newAdvance = x - start
+        if cut.g1 < part.upperBound, let k = lastVisible(max(cut.g1, part.lowerBound)..<part.upperBound) { out.visibleEnd = end(k) + out.delta }
+        return out
+    }
+
+    /// The kerning gaps a cut takes with it, in text space.
+    private func kerning(_ run: PDFTextRun, beside cut: Cut) -> (before: Double, after: Double) {
+        let unit = run.fontSize * run.hScale
+        func gap(_ k: Int, _ step: Int) -> Double {
+            var v = 0.0, i = k
+            while i >= 0, i < run.elements.count, let d = run.elements[i].value.double { v += -d / 1000 * unit; i += step }
+            return v
+        }
+        var out = (before: 0.0, after: 0.0)
+        if cut.dropBefore, cut.g0 < run.glyphs.count, run.glyphs[cut.g0].index == 0 { out.before = gap(run.glyphs[cut.g0].element - 1, -1) }
+        if cut.dropAfter, cut.g1 > 0, cut.g1 < run.glyphs.count, run.glyphs[cut.g1].index == 0 { out.after = gap(run.glyphs[cut.g1].element - 1, -1) }
+        return out
+    }
+
+    /// Where each run of the line goes: the rest of the line moves along with a change (a wide gap takes it up
+    /// first), the line stays set to the left, centred or to the right inside its cell, Fit Width squeezes it, and then
+    /// the whole line moves by the offset.
+    private func layout(_ p: LinePlan, _ changes: [Int: RunChange]) -> [Int: Placing] {
+        let c = p.content, line = p.line
+        let dir = line.direction
+        func along(_ run: PDFTextRun, _ x: Double) -> Double {
+            let q = CGPoint(x: x, y: run.rise).applying(run.trm)
+            return q.x * dir.dx + q.y * dir.dy
+        }
+        struct Item {
+            let run: PDFTextRun
+            /// The run's glyphs it stands for (all of them, unless wide kerning sets parts of the run apart).
+            let glyphs: Range<Int>
+            let unit: Double
+            let pen: Double
+            let start: Double
+            /// The end of its visible text and of its last advance, before and after the change.
+            let end: Double
+            let advance: Double
+            let newEnd: Double
+            let delta: Double
+            var shift = 0.0
+            var scale = 1.0
+        }
+        let size = max(0.1, line.pointSize)
+        let wide = c.wideGap(line)
+        let cuts = p.cutsByRun
+        var items: [Item] = []
+        for r in line.runs {
+            let run = c.runs[r]
+            let g = run.glyphs
+            guard !g.isEmpty else { continue }
+            let unit = hypot(run.trm.a, run.trm.b)
+            let cut = cuts[r]
+            let pieces = r == p.host ? p.pieces : []
+            // Where the run's parts start (Fit Width squeezes a run whole).
+            var starts = [0]
+            if p.spacing == .flow, unit > 1e-9 {
+                var across = false
+                for k in g.indices.dropFirst() where g[k].element != g[k - 1].element && (g[k].x0 - g[k - 1].x0 - g[k - 1].advance) * unit > wide {
+                    if let cut, (cut.dropBefore && k == cut.g0) || (cut.dropAfter && k == cut.g1) { continue }
+                    if let cut, k > cut.g0 && k < cut.g1 { across = true; continue }
+                    starts.append(k)
+                }
+                // A cut that takes a wide gap with it: what's left of the part after the gap stays where it is.
+                if across, let cut, cut.g1 < g.count, !starts.contains(cut.g1) { starts.append(cut.g1); starts.sort() }
+            }
+            for (i, first) in starts.enumerated() {
+                let part = first..<(i + 1 < starts.count ? starts[i + 1] : g.count)
+                // The part the cut begins in (an insertion between two parts belongs to the one before, when it follows it).
+                let at = cut.map { $0.afterPrevious ? $0.g0 - 1 : min($0.g0, g.count - 1) }
+                let mine = at.map(part.contains) ?? false
+                let ch = change(run, in: c, cut: mine ? cut : nil, pieces: mine ? pieces : [], part: part)
+                let start = along(run, g[first].x0)
+                let end = part.last { Self.visible(g[$0]) }.map { along(run, g[$0].x0 + g[$0].width) } ?? start
+                items.append(Item(run: run, glyphs: part, unit: unit, pen: along(run, i == 0 ? 0 : g[first].x0), start: start, end: end,
+                                  advance: along(run, g[part.upperBound - 1].x0 + g[part.upperBound - 1].advance),
+                                  newEnd: ch.visibleEnd.map { along(run, $0) } ?? start, delta: mine ? ch.delta * unit : 0))
+            }
+        }
+        /// The gap before an item, shown as a space, was removed. A wide one stays: it sets parts of the line apart.
+        func opensGap(_ i: Int) -> Bool {
+            items[i].glyphs.lowerBound == 0 && p.closedGaps.contains(items[i].run.index) && i > 0 && items[i].start - items[..<i].map(\.end).max()! <= wide
+        }
+        let changed = items.indices.filter { items[$0].delta != 0 || opensGap($0) }
+        let regular = runsForward(p)
+        if p.spacing == .keep {
+            let growth = keepGrowth(p, changes)
+            if growth > 0 { items[0].shift = -growth }
+        } else if regular, !changed.isEmpty {
+            /// The gap before each run, and the parts of the line wide gaps (or the dots that lead to a page number)
+            /// divide it into.
+            var gaps = [0.0], part = [0]
+            // Runs of spaces before the first word are its indent. Further on, spaces count where the text just goes on;
+            // where it's placed, the gap is from the last word.
+            let word = items.firstIndex { $0.end > $0.start } ?? 0
+            func edge(_ i: Int) -> Double { i < word ? max(items[i].end, items[i].advance) : items[i].end }
+            var reach = edge(0)
+            func follows(_ i: Int) -> Bool { items[i].glyphs.lowerBound > 0 || items[i].run.followsOn }
+            func leads(_ i: Int) -> Bool { !items[i].run.followsOn && PDFPageContent.isLeader(items[i].run.text) }
+            for i in items.indices.dropFirst() {
+                gaps.append(items[i].start - (follows(i) ? max(reach, items[i - 1].advance) : reach))
+                let apart = gaps[i] > wide || (items[i].glyphs.lowerBound == 0 && (leads(i) || leads(i - 1)))
+                part.append(part[i - 1] + (apart ? 1 : 0))
+                reach = max(reach, edge(i))
+            }
+            let touched = Set(changed.map { part[$0] })
+            /// How far the ink of the parts before reaches, once something changed.
+            var ink = -Double.infinity
+            for k in 0...(part.last ?? 0) {
+                let mine = items.indices.filter { part[$0] == k }
+                guard let i0 = mine.first, let i1 = mine.last else { continue }
+                let s0 = items[i0].start, s1 = mine.map { items[$0].end }.max()!
+                // A part after a wide gap stays where it is, unless what's before it runs into it. The dots that lead to a
+                // page number stay whatever the title does.
+                let pushed = ink > -.infinity && i0 > 0 ? max(0, ink + min(max(0, gaps[i0]), 0.3 * size) - s0) : 0
+                guard touched.contains(k) else {
+                    if leads(i0) { continue }
+                    for i in mine { items[i].shift = pushed }
+                    if ink > -.infinity { ink = max(ink, s1 + pushed) }
+                    continue
+                }
+                // The changed part, its left edge kept for now.
+                for (a, b) in zip(mine, mine.dropFirst()) {
+                    items[b].shift = items[a].shift + items[a].delta
+                    if opensGap(b) { items[b].shift -= max(0, items[b].start - items[a].advance) }
+                }
+                var width = mine.map { items[$0].newEnd + items[$0].shift }.max()! - s0
+                guard width > 0.0001 else { ink = max(ink, i0 > 0 ? items[..<i0].map { $0.end + $0.shift }.max()! : -.infinity); continue }
+                if p.spacing == .fit, s1 - s0 > 0.0001, abs(width - (s1 - s0)) > 0.0001 {
+                    let scale = min(1.3, max(0.7, (s1 - s0) / width))
+                    for i in mine {
+                        items[i].shift = (items[i].pen + items[i].shift - s0) * scale + s0 - items[i].pen
+                        items[i].scale = scale
+                    }
+                    width *= scale
+                    fitScales[p.id] = scale
+                }
+                let before = i0 > 0 ? items[..<i0].map { $0.end + $0.shift }.max() : nil
+                let after = i1 + 1 < items.count ? items[i1 + 1].start : nil
+                let place: PDFLinePlacement
+                if before == nil && after == nil { place = c.placement(of: line) }
+                else {
+                    place = c.placement(of: line, from: s0, to: s1, text: mine.map { i in items[i].run.glyphs[items[i].glyphs].map(\.text).joined() }.joined(), before: before, after: after)
+                }
+                let slide = max(place.start(forWidth: width) - s0, pushed)
+                let from = pushed > 0 ? slide : place.start(forWidth: width) - s0
+                for i in mine { items[i].shift += from }
+                ink = max(ink, s0 + from + width)
+            }
+        }
+        var out: [Int: Placing] = [:]
+        var last: Item?
+        for i in items {
+            if let before = last, before.run.index == i.run.index {
+                // A later part of the same run: how much further it goes than the part before it and its growth.
+                let by = i.shift - before.shift - before.delta
+                let x = textSpace(CGVector(dx: dir.dx * by, dy: dir.dy * by), i.run).x
+                if abs(x) * i.unit > 0.003 { out[i.run.index, default: Placing()].inner.append((i.glyphs.lowerBound, x)) }
+            } else {
+                let v = textSpace(CGVector(dx: dir.dx * i.shift + p.offset.dx, dy: dir.dy * i.shift + p.offset.dy), i.run)
+                if v.x != 0 || v.y != 0 || i.scale != 1 { out[i.run.index] = Placing(x: v.x, rise: v.y, scale: i.scale) }
+            }
+            last = i
+        }
+        // Mirrored text isn't laid out again: what follows on from a change moves along with it, as it would.
+        if !regular, p.spacing == .flow {
+            for (r, next) in zip(line.runs, line.runs.dropFirst()) where chainedText(after: r, in: c) == next {
+                let x = (out[r]?.x ?? 0) + (changes[r]?.delta ?? 0)
+                if x != 0 || out[next] != nil { out[next, default: Placing()].x = x }
+            }
+        }
+        return out
+    }
+
+    /// The new text leaves the box the line is clipped to, further than it already did: there it wouldn't show.
+    private func leavesClip(_ p: LinePlan, _ changes: [Int: RunChange], _ placed: [Int: Placing]) -> Bool {
+        let c = p.content
+        guard p.line.runs.contains(where: { c.runs[$0].clip != nil }), c.canRedraw(p.line) else { return false }
+        // Text that was cut off at its box to begin with stays cut off there when it's edited. Moved, what showed must show.
+        let cutOff = p.line.runs.contains { PDFEditAnalysis.hiddenGlyphs(c.runs[$0]).contains(true) }
+        if cutOff && p.offset == .zero { return false }
+        var leaves = false
+        for r in p.line.runs {
+            let run = c.runs[r]
+            guard let clip = run.clip, let first = run.glyphs.first else { continue }
+            let at = placed[r] ?? Placing()
+            func box(_ x0: Double, _ x1: Double, _ rise: Double) -> CGRect { PDFEditAnalysis.inkBox(run, x0, x1, rise: rise) }
+            if cutOff {
+                // Any letter that showed and wouldn't.
+                let was = PDFEditAnalysis.hiddenGlyphs(run)
+                for (k, g) in run.glyphs.enumerated() where Self.visible(g) && !was[k] {
+                    if PDFEditAnalysis.isHidden(box(g.x0 + at.x, g.x0 + g.width + at.x, run.rise + at.rise), by: clip) { leaves = true }
+                }
+                continue
+            }
+            guard let newEnd = changes[r]?.visibleEnd else { continue }
+            let oldEnd = run.glyphs.last(where: Self.visible).map { $0.x0 + $0.width } ?? first.x0
+            let a = box(first.x0, oldEnd, run.rise), b = box(first.x0 + at.x, first.x0 + at.x + at.innerSum + (newEnd - first.x0) * at.scale, run.rise + at.rise)
+            func out(_ r: CGRect) -> [CGFloat] { [clip.minX - r.minX, r.maxX - clip.maxX, clip.minY - r.minY, r.maxY - clip.maxY] }
+            for (was, now) in zip(out(a), out(b)) where now > 0.5 && now > max(0, was) + 0.25 { leaves = true }
+        }
+        return leaves
+    }
+
+    /// One run drawn on its own in page space, for the stream at the end of the page (inside BT … ET).
+    private func lifted(_ run: PDFTextRun, in c: PDFPageContent, cut: Cut?, pieces: [Piece], keeps: Bool, at: Placing, target: Target) throws -> [UInt8] {
+        func f(_ d: Double) -> String { PDFNumber.format(d) }
+        /// With digits enough for a font set at 250,000 points in a tiny coordinate system.
+        func exact(_ d: CGFloat) -> String {
+            guard d.isFinite else { return "0" }
+            var t = String(format: "%.12f", Double(d))
+            while t.hasSuffix("0") { t.removeLast() }
+            if t.hasSuffix(".") { t.removeLast() }
+            return t == "-0" ? "0" : t
+        }
+        let m = CGAffineTransform(translationX: at.x, y: at.rise).concatenating(run.trm)
+        let color = run.fill.map(f).joined(separator: " ") + (run.fill.count == 1 ? " g" : run.fill.count == 3 ? " rg" : " k")
+        var out = run.states.map { String(decoding: PDFWriterBytes.name($0), as: UTF8.self) + " gs " }.joined()
+        out += "\(f(run.charSpacing)) Tc \(f(run.wordSpacing)) Tw \(f(run.hScale * 100)) Tz \(f(run.rise)) Ts 0 Tr \(color) "
+        out += String(decoding: PDFWriterBytes.name(run.fontName), as: UTF8.self) + " \(run.fontSizeText) Tf "
+        out += "\(exact(m.a)) \(exact(m.b)) \(exact(m.c)) \(exact(m.d)) \(f(m.tx)) \(f(m.ty)) Tm "
+        let bytes = try rewrite(run, in: c, cut: cut, pieces: pieces, spacing: keeps ? .keep : .flow, target: target, scale: at.scale, inner: at.inner, positioned: false)
+        return Array(out.utf8) + bytes + [32]
+    }
+
     /// A form edited for all pages changes every page that draws it.
     private func markEdited(_ t: Target, page: Int, form: Bool) {
         editedPages.insert(page)
         if form, case .object(let n) = t, let users = session.formPages()[n] { editedPages.formUnion(users) }
     }
 
-    private func add(_ s: Splice) { splices.append(s) }
+    private func add(_ s: Splice) {
+        var s = s
+        s.plan = currentPlan
+        splices.append(s)
+    }
+
+    /// A line of a form that is drawn more than once (on several pages, or twice on one) is planned once per drawing, and
+    /// each may lay it out differently: the last one stands, whole.
+    private func own(_ p: LinePlan, _ t: Target) {
+        currentPlan += 1
+        let starts = p.line.runs.map { p.content.runs[$0].opRange.lowerBound }
+        let before = Set(starts.compactMap { owners[t]?[$0] })
+        if !before.isEmpty { splices.removeAll { $0.target == t && before.contains($0.plan) } }
+        for x in starts { owners[t, default: [:]][x] = currentPlan }
+    }
 
     /// Adds a space where the new bytes would otherwise run into the token before or after them.
     static func separated(_ bytes: [UInt8], at r: Range<Int>, in data: [UInt8]) -> [UInt8] {
@@ -1203,72 +1790,67 @@ final class PDFEditBuilder {
         return out
     }
 
-    /// The bytes that replace one show operator.
-    private func rewrite(_ run: PDFTextRun, in c: PDFPageContent, g0: Int, g1: Int, pieces: [Piece], spacing: PDFSpacing,
-                         line: PDFLineID, target: Target, isHost: Bool) throws -> [UInt8] {
+    /// The bytes that replace one show operator: its glyphs without the cut, with the new pieces there. `lead` and
+    /// `trail` move the text position before and after it (text space), `rise` lifts it off its baseline, `scale`
+    /// squeezes it. Nothing that comes after it is affected beyond `trail`. `positioned` is false where the position
+    /// is already set (the line move of ' and " is left out).
+    private func rewrite(_ run: PDFTextRun, in c: PDFPageContent, cut: Cut?, pieces: [Piece], spacing: PDFSpacing, target: Target,
+                         lead: Double = 0, trail: Double = 0, rise: Double = 0, scale: Double = 1, inner: [(glyph: Int, x: Double)] = [],
+                         positioned: Bool = true) throws -> [UInt8] {
         let data = c.streams[run.stream].data
         let glyphs = run.glyphs
-        let hex = run.elements.first { $0.value.bytes != nil }.map { data[$0.range.lowerBound] == 60 } ?? false
-        enum Item { case raw([UInt8]), codes([UInt8]), number(Double) }
+        // The stream at the end of the page is put together as text, so its strings are written in hex.
+        let hex = !positioned || run.elements.first { $0.value.bytes != nil }.map { data[$0.range.lowerBound] == 60 } ?? false
+        enum Item { case raw([UInt8], number: Bool), codes([UInt8]), number(Double) }
         var before: [Item] = [], after: [Item] = []
         let n = glyphs.count
-        let startEl = g0 < n ? glyphs[g0].element : (glyphs.last?.element ?? 0)
-        let startIdx = g0 < n ? glyphs[g0].index : (glyphs.last.map { $0.index + 1 } ?? 0)
-        let endEl = g1 > g0 ? glyphs[g1 - 1].element : startEl
-        let endIdx = g1 > g0 ? glyphs[g1 - 1].index + 1 : startIdx
-        for (ei, el) in run.elements.enumerated() {
-            if ei < startEl { before.append(.raw(Array(data[el.range]))); continue }
-            if ei > endEl { after.append(.raw(Array(data[el.range]))); continue }
-            guard el.value.bytes != nil else { continue }           // kerning inside the replaced span goes
-            let codes = glyphs.filter { $0.element == ei }
-            if ei == startEl {
-                let head = codes.filter { $0.index < startIdx }.flatMap(\.bytes)
-                if !head.isEmpty { before.append(.codes(head)) }
-            }
-            if ei == endEl {
-                let tail = codes.filter { $0.index >= endIdx }.flatMap(\.bytes)
-                if !tail.isEmpty { after.append(.codes(tail)) }
-            }
+        let unit = run.fontSize * run.hScale * scale
+        /// The TJ number that moves the text position by `x`.
+        func number(_ x: Double) -> Item? { unit == 0 || x == 0 ? nil : .number(-x * 1000 / unit) }
+        /// Moves before the string a part of the run starts with.
+        var innerMoves: [Int: Double] = [:]
+        for i in inner where i.glyph < n && glyphs[i.glyph].index == 0 { innerMoves[glyphs[i.glyph].element, default: 0] += i.x }
+        func whole(_ el: (value: PDFValue, range: Range<Int>)) -> Item {
+            if !positioned, let b = el.value.bytes { return .codes(b) }
+            return .raw(Array(data[el.range]), number: el.value.double != nil)
         }
-        // Old advance of the cut (glyphs plus any kerning between them), new advance of the pieces.
-        let cutStart = g0 < n ? glyphs[g0].x0 : run.endX
-        let cutEnd: Double
-        if g1 > g0 { cutEnd = g1 < n ? glyphs[g1].x0 : glyphs[g1 - 1].x0 + glyphs[g1 - 1].advance } else { cutEnd = cutStart }
-        let oldAdvance = cutEnd - cutStart
-        let font = c.font(of: run)
-        var newAdvance = 0.0
-        for piece in pieces {
-            if piece.own != nil, let font {
-                for code in piece.codes {
-                    let isSpace = !font.isComposite && code == 32
-                    newAdvance += (font.advance(of: code) * run.fontSize + run.charSpacing + (isSpace ? run.wordSpacing : 0)) * run.hScale
+        if let cut {
+            let g0 = cut.g0, g1 = cut.g1
+            let follows = cut.afterPrevious && g0 > 0 && g0 == g1
+            let startEl = follows ? glyphs[g0 - 1].element : g0 < n ? glyphs[g0].element : (glyphs.last?.element ?? 0)
+            let startIdx = follows ? glyphs[g0 - 1].index + 1 : g0 < n ? glyphs[g0].index : (glyphs.last.map { $0.index + 1 } ?? 0)
+            let endEl = g1 > g0 ? glyphs[g1 - 1].element : startEl
+            let endIdx = g1 > g0 ? glyphs[g1 - 1].index + 1 : startIdx
+            for (ei, el) in run.elements.enumerated() {
+                if let x = innerMoves[ei], let m = number(x) { if ei <= startEl { before.append(m) } else if ei >= endEl { after.append(m) } }
+                if ei < startEl { before.append(whole(el)); continue }
+                if ei > endEl { after.append(whole(el)); continue }
+                guard el.value.bytes != nil else { continue }           // kerning inside the replaced span goes
+                let codes = glyphs.filter { $0.element == ei }
+                if ei == startEl {
+                    let head = codes.filter { $0.index < startIdx }.flatMap(\.bytes)
+                    if !head.isEmpty { before.append(.codes(head)) }
                 }
-            } else {
-                let count = Double(piece.text.count)
-                newAdvance += (piece.width * run.fontSize * transplantScale(font) + run.charSpacing * count) * run.hScale
+                if ei == endEl {
+                    let tail = codes.filter { $0.index >= endIdx }.flatMap(\.bytes)
+                    if endIdx > 0, g1 < n, let i = inner.first(where: { $0.glyph == g1 && glyphs[g1].element == ei }), let m = number(i.x) { after.append(m) }
+                    if !tail.isEmpty { after.append(.codes(tail)) }
+                }
+            }
+            func isNumber(_ i: Item?) -> Bool { if case .raw(_, true)? = i { return true }; return false }
+            if cut.dropBefore { while isNumber(before.last) { before.removeLast() } }
+            if cut.dropAfter { while isNumber(after.first) { after.removeFirst() } }
+        } else {
+            for (ei, el) in run.elements.enumerated() {
+                if let x = innerMoves[ei], let m = number(x) { before.append(m) }
+                before.append(whole(el))
             }
         }
-        let unit = run.fontSize * run.hScale
-        var keepNumber: Double?
+        let font = c.font(of: run)
+        var keepNumber: Item?
         if spacing == .keep && unit != 0 {
-            let k = (newAdvance - oldAdvance) * 1000 / unit
-            if abs(k) > 0.0005 { keepNumber = k }
-        }
-        var tz: Double?
-        var fitTail: Double?
-        if spacing == .fit && isHost, let lastVisible = glyphs.lastIndex(where: { !$0.isSpace && !$0.text.allSatisfy(\.isWhitespace) }) {
-            // The visible text keeps its width (padding spaces don't count); a kerning number at the end keeps the
-            // operator's total advance, so text chained after it stays where it was.
-            let oldVisible = glyphs[lastVisible].x0 + glyphs[lastVisible].width
-            let newVisible = g1 <= lastVisible ? oldVisible - oldAdvance + newAdvance : cutStart + newAdvance
-            let newRun = run.endX - oldAdvance + newAdvance
-            if newVisible > 0.0001, oldVisible > 0.0001, abs(newVisible - oldVisible) > 0.0001, unit != 0 {
-                let s = min(1.3, max(0.7, oldVisible / newVisible))
-                tz = run.hScale * 100 * s
-                fitScales[line] = s
-                let extra = run.endX - s * newRun
-                if abs(extra) > 0.0001 { fitTail = -extra * 1000 / (unit * s) }
-            }
+            let k = change(run, in: c, cut: cut, pieces: pieces).delta * 1000 / unit
+            if abs(k) > 0.0005 { keepNumber = .number(k) }
         }
 
         // Groups: own-font items (one TJ or Tj) and transplanted strings.
@@ -1277,6 +1859,7 @@ final class PDFEditBuilder {
         func appendOwn(_ i: Item) {
             if case .own(var items)? = groups.last { items.append(i); groups[groups.count - 1] = .own(items) } else { groups.append(.own([i])) }
         }
+        if let m = number(lead) { appendOwn(m) }
         before.forEach(appendOwn)
         for piece in pieces {
             if let b = piece.own { appendOwn(.codes(b)) }
@@ -1285,15 +1868,16 @@ final class PDFEditBuilder {
                 groups.append(.foreign(name: name, bytes: piece.foreignBytes))
             }
         }
-        if let k = keepNumber { appendOwn(.number(k)) }
+        if let k = keepNumber { appendOwn(k) }
         after.forEach(appendOwn)
-        if let n = fitTail { appendOwn(.number(n)) }
+        if let m = number(trail) { appendOwn(m) }
 
         var out: [UInt8] = []
         func add(_ s: String) { out += Array(s.utf8) }
-        if let tz { add("\(PDFNumber.format(tz)) Tz ") }
-        if run.op == "'" { add("T* ") }
-        if run.op == "\"", run.operands.count >= 3 {
+        if scale != 1 { add("\(PDFNumber.format(run.hScale * 100 * scale)) Tz ") }
+        if rise != 0 { add("\(PDFNumber.format(run.rise + rise)) Ts ") }
+        if positioned, run.op == "'" { add("T* ") }
+        if positioned, run.op == "\"", run.operands.count >= 3 {
             out += Array(data[run.operands[0].range]); add(" Tw ")
             out += Array(data[run.operands[1].range]); add(" Tc T* ")
         }
@@ -1312,13 +1896,13 @@ final class PDFEditBuilder {
                 if merged.isEmpty { continue }
                 let single = merged.count == 1 && run.op != "TJ"
                 if single, case .codes(let b) = merged[0] { out += str(b); add(" Tj ") }
-                else if single, case .raw(let r) = merged[0] { out += r; add(" Tj ") }
+                else if single, case .raw(let r, _) = merged[0] { out += r; add(" Tj ") }
                 else {
                     add("[")
                     for (k, i) in merged.enumerated() {
                         if k > 0 { add(" ") }
                         switch i {
-                        case .raw(let r): out += r
+                        case .raw(let r, _): out += r
                         case .codes(let b): out += str(b)
                         case .number(let d): add(PDFNumber.format(d))
                         }
@@ -1333,7 +1917,8 @@ final class PDFEditBuilder {
                 if gi == groups.count - 1 { out += PDFWriterBytes.name(run.fontName); add(" \(sizeText) Tf "); switched = false }
             }
         }
-        if let tz { _ = tz; add("\(PDFNumber.format(run.hScale * 100)) Tz ") }
+        if rise != 0 { add("\(PDFNumber.format(run.rise)) Ts ") }
+        if scale != 1 { add("\(PDFNumber.format(run.hScale * 100)) Tz ") }
         while out.last == 32 { out.removeLast() }
         return out
     }
@@ -1519,7 +2104,7 @@ final class PDFEditBuilder {
 
     /// q … Q around the page's own content (plus Q for any q it leaves open), then the new text in its own
     /// q … Q. Returns the appended stream's object number.
-    private func emitAdds(_ list: [AddPlan], scans: [ScanPlan] = [], marks: [PDFMarkKind] = [], page pi: Int) throws -> Int {
+    private func emitAdds(_ list: [AddPlan], scans: [ScanPlan] = [], lifted: [[UInt8]] = [], marks: [PDFMarkKind] = [], page pi: Int) throws -> Int {
         let t = transplant
         if t == nil && (!list.isEmpty || scans.contains { $0.request != nil }) {
             throw ConversionError.toolFailed("Couldn’t prepare the text to add.")
@@ -1588,9 +2173,15 @@ final class PDFEditBuilder {
                 }
             }
             let dv = sp.direction
+            var origin = sp.look.origin
+            if let l = sp.line {
+                // A restyled line keeps its right edge or its middle where it was set to the right or centred.
+                let shift = c.placement(of: l).start(forWidth: width) - c.placement(of: l).start
+                origin.x += dv.dx * shift; origin.y += dv.dy * shift
+            }
             let slant = st.syntheticItalic ? 0.21 : 0
             body += st.syntheticBold ? "2 Tr \(f(st.red)) \(f(st.green)) \(f(st.blue)) RG \(f(st.size * 0.035)) w " : "0 Tr "
-            body += "\(f(100 * scale)) Tz \(f(dv.dx)) \(f(dv.dy)) \(f(slant * dv.dx - dv.dy)) \(f(slant * dv.dy + dv.dx)) \(f(sp.look.origin.x)) \(f(sp.look.origin.y)) Tm "
+            body += "\(f(100 * scale)) Tz \(f(dv.dx)) \(f(dv.dy)) \(f(slant * dv.dx - dv.dy)) \(f(slant * dv.dy + dv.dx)) \(f(origin.x)) \(f(origin.y)) Tm "
             for seg in segs {
                 let number = try copiedFont(seg.scratchFont)
                 let key = "page:\(pi)|\(number)"
@@ -1601,6 +2192,8 @@ final class PDFEditBuilder {
             }
             body += "ET Q\n"
         }
+        // Lines that outgrew the box they were clipped to, one text object each.
+        for l in lifted { body += "q BT " + String(decoding: l, as: UTF8.self) + "ET Q\n" }
         for a in list {
             let st = a.style
             let slant = st.syntheticItalic ? 0.21 : 0
@@ -1775,6 +2368,12 @@ final class PDFEditAnalysis {
     struct LineState {
         var quad: [CGPoint]
         var overflow: Double
+        /// Where its baseline starts now (nil when nothing is drawn).
+        var origin: CGPoint?
+        /// Its text as the candidate shows it, character by character.
+        var text = ""
+        /// Where it was moved to: PDFKit may read text it now lies on top of in between.
+        var moved = false
     }
 
     private(set) var lines: [PDFLineID: LineState] = [:]
@@ -1782,7 +2381,13 @@ final class PDFEditAnalysis {
     /// Per page: old ∪ new areas that may change.
     private(set) var dirty: [Int: [CGRect]] = [:]
     /// Per page: new visible glyphs that must have ink.
-    private(set) var newGlyphs: [Int: [CGRect]] = [:]
+    private(set) var newGlyphs: [Int: [NewGlyph]] = [:]
+
+    struct NewGlyph {
+        let box: CGRect
+        /// Where the same glyph was, when it is one of the original's: one that had no ink there (white on white) needs none now.
+        var was: CGRect? = nil
+    }
     private(set) var candidateFile: PDFObjectFile?
 
     init(session: PDFEditSession, build: PDFEditBuild) {
@@ -1812,26 +2417,51 @@ final class PDFEditAnalysis {
         // Candidate runs by (object, start) and occurrence.
         var candRuns: [String: [PDFTextRun]] = [:]
         for r in cand.runs { candRuns["\(cand.streams[r.stream].objectNumber)@\(r.opRange.lowerBound)", default: []].append(r) }
-        var candByObject: [Int: [PDFTextRun]] = [:]
-        for r in cand.runs { candByObject[cand.streams[r.stream].objectNumber, default: []].append(r) }
-
-        func newPosition(_ obj: Int, _ x: Int) -> Int {
+        // Each drawing of an object (a form can be drawn more than once), its runs in order.
+        var drawings: [Int: [Int]] = [:]
+        var candByStream: [Int: [PDFTextRun]] = [:]
+        for r in cand.runs {
+            if candByStream[r.stream] == nil { drawings[cand.streams[r.stream].objectNumber, default: []].append(r.stream) }
+            candByStream[r.stream, default: []].append(r)
+        }
+        for k in candByStream.keys { candByStream[k]!.sort { $0.opRange.lowerBound < $1.opRange.lowerBound } }
+        // Splices in order, with how far everything after each has moved.
+        var edits: [Int: (list: [(range: Range<Int>, length: Int)], shifts: [Int])] = [:]
+        for (obj, list) in splicesFor {
+            let sorted = list.sorted { $0.range.lowerBound < $1.range.lowerBound }
             var shift = 0
-            for s in splicesFor[obj] ?? [] where s.range.upperBound <= x { shift += s.length - s.range.count }
-            return x + shift
+            edits[obj] = (sorted, [0] + sorted.map { shift += $0.length - $0.range.count; return shift })
+        }
+        func firstIndex(_ n: Int, _ test: (Int) -> Bool) -> Int {
+            var lo = 0, hi = n
+            while lo < hi { let m = (lo + hi) / 2; if test(m) { hi = m } else { lo = m + 1 } }
+            return lo
+        }
+        func newPosition(_ obj: Int, _ x: Int) -> Int {
+            guard let e = edits[obj] else { return x }
+            return x + e.shifts[firstIndex(e.list.count) { e.list[$0].range.upperBound > x }]
         }
         func spliceContaining(_ obj: Int, _ r: Range<Int>) -> Range<Int>? {
-            for s in splicesFor[obj] ?? [] where s.range.lowerBound <= r.lowerBound && r.upperBound <= s.range.upperBound {
-                let start = newPosition(obj, s.range.lowerBound)
-                return start..<(start + s.length)
-            }
-            return nil
+            guard let e = edits[obj] else { return nil }
+            let i = firstIndex(e.list.count) { e.list[$0].range.upperBound >= r.upperBound }
+            guard i < e.list.count, e.list[i].range.lowerBound <= r.lowerBound else { return nil }
+            let start = newPosition(obj, e.list[i].range.lowerBound)
+            return start..<(start + e.list[i].length)
+        }
+        func runs(_ obj: Int, drawing: Int, in r: Range<Int>) -> [PDFTextRun] {
+            guard let streams = drawings[obj], let list = candByStream[streams[min(drawing, streams.count - 1)]] else { return [] }
+            var i = firstIndex(list.count) { list[$0].opRange.lowerBound >= r.lowerBound }
+            var out: [PDFTextRun] = []
+            while i < list.count, list[i].opRange.upperBound <= r.upperBound { out.append(list[i]); i += 1 }
+            return out
         }
         var dirtyRects: [CGRect] = []
-        var glyphRects: [CGRect] = []
+        var glyphRects: [NewGlyph] = []
         var mapped: [Int: [PDFTextRun]] = [:]
         var overlayRuns: [PDFLineID: [PDFTextRun]] = [:]
         var occurrence: [String: Int] = [:]
+        var chainChanged = false
+        let movedRuns = Set(session.edits.compactMap(\.movedLine).filter { $0.page == pi }.compactMap { session.line($0) }.flatMap(\.runs))
         for r in orig.runs {
             let obj = orig.streams[r.stream].objectNumber
             let newObj = renames[obj] ?? obj
@@ -1839,15 +2469,30 @@ final class PDFEditAnalysis {
             let occ = occurrence[k, default: 0]
             occurrence[k] = occ + 1
             if let sr = spliceContaining(obj, r.opRange) {
-                let news = (candByObject[newObj] ?? []).filter { $0.opRange.lowerBound >= sr.lowerBound && $0.opRange.upperBound <= sr.upperBound + 0 }
+                chainChanged = true
+                let news = runs(newObj, drawing: occ, in: sr)
                 mapped[r.index] = news
                 dirtyRects.append(PDFEditAnalysis.generous(orig, r))
+                // Letters that were cut off at the box they're clipped to needn't show now; those typed and those that
+                // showed must.
+                let hidden = PDFEditAnalysis.hiddenGlyphs(r)
+                let cutOff = hidden.contains(true)
+                let same = PDFEditAnalysis.kept(r, news.flatMap { $0.glyphs.map(\.code) })
+                let moved = cutOff && movedRuns.contains(r.index)
+                var position = 0
                 for n in news {
                     dirtyRects.append(PDFEditAnalysis.generous(cand, n))
-                    if n.renderMode != 3 && n.renderMode != 7 {
-                        for (gi, g) in n.glyphs.enumerated() where !g.isSpace && !g.text.allSatisfy(\.isWhitespace) && g.width > 0 {
-                            glyphRects.append(PDFEditGeometry.bounds(cand.quad(n, from: gi, to: gi + 1)))
+                    for (gi, g) in n.glyphs.enumerated() {
+                        defer { position += 1 }
+                        guard n.renderMode != 3, n.renderMode != 7, !g.isSpace, !g.text.allSatisfy(\.isWhitespace), g.width > 0 else { continue }
+                        let box = PDFEditGeometry.bounds(cand.quad(n, from: gi, to: gi + 1))
+                        if let clip = n.clip, PDFEditAnalysis.isHidden(PDFEditAnalysis.inkBox(n, g.x0, g.x0 + g.width, rise: n.rise), by: clip) {
+                            if cutOff, let k = same[position], hidden[k] || !moved { continue }
+                            // Cut off now: whatever else is drawn there isn't its ink.
+                            glyphRects.append(NewGlyph(box: .infinite))
+                            continue
                         }
+                        glyphRects.append(NewGlyph(box: box, was: same[position].map { PDFEditGeometry.bounds(orig.quad(r, from: $0, to: $0 + 1)) }))
                     }
                 }
             } else {
@@ -1855,10 +2500,13 @@ final class PDFEditAnalysis {
                 let list = candRuns["\(newObj)@\(start)"] ?? []
                 let n = occ < list.count ? list[occ] : list.first
                 mapped[r.index] = n.map { [$0] } ?? []
-                if let n, !PDFEditAnalysis.samePlace(r, n) {
+                // Text that follows on from a changed operator is put back where it was by a number worked out from this
+                // Mac's widths; the last hundredths of a point may show.
+                if let n, !PDFEditAnalysis.samePlace(r, n) || (r.followsOn && chainChanged) {
                     dirtyRects.append(PDFEditAnalysis.generous(orig, r))
                     dirtyRects.append(PDFEditAnalysis.generous(cand, n))
                 }
+                if !r.followsOn { chainChanged = false }
             }
         }
         // Added text: everything drawn by the appended stream.
@@ -1868,7 +2516,7 @@ final class PDFEditAnalysis {
                 dirtyRects.append(PDFEditAnalysis.generous(cand, n))
                 if n.renderMode == 3 || n.renderMode == 7 { continue }
                 for (gi, g) in n.glyphs.enumerated() where !g.text.allSatisfy(\.isWhitespace) && g.width > 0 {
-                    glyphRects.append(PDFEditGeometry.bounds(cand.quad(n, from: gi, to: gi + 1)))
+                    glyphRects.append(NewGlyph(box: PDFEditGeometry.bounds(cand.quad(n, from: gi, to: gi + 1))))
                 }
             }
             // One text object per scanned line's new text, then one per added text, in edit order.
@@ -1885,18 +2533,21 @@ final class PDFEditAnalysis {
         }
         dirtyRects += build.scanCovers[pi] ?? []
         dirty[pi] = dirtyRects.filter { !$0.isNull }
-        newGlyphs[pi] = glyphRects.filter { !$0.isNull && $0.width > 0 && $0.height > 0 }
+        newGlyphs[pi] = glyphRects.filter { !$0.box.isNull && $0.box.width > 0 && $0.box.height > 0 }
 
-        // Lines of this page that were edited.
+        // Lines of this page that were edited or moved.
         let crop = cand.page.cropBox
-        for e in session.edits where e.line?.page == pi {
-            guard let id = e.line, let line = session.line(id) else { continue }
+        for id in Set(session.edits.compactMap(\.line)) where id.page == pi {
+            guard let line = session.line(id) else { continue }
             var pts: [CGPoint] = []
             var spans: [(Double, Double)] = []
-            let dir = line.direction
+            var origin: CGPoint?
+            let dir = line.direction, up = CGVector(dx: -dir.dy, dy: dir.dx)
             func along(_ p: CGPoint) -> Double { p.x * dir.dx + p.y * dir.dy }
-            for n in overlayRuns[id] ?? line.runs.flatMap({ mapped[$0] ?? [] }) {
+            let shown = overlayRuns[id] ?? line.runs.flatMap({ mapped[$0] ?? [] })
+            for n in shown {
                 do {
+                    if origin == nil, let g = n.glyphs.first { origin = CGPoint(x: g.x0, y: n.rise).applying(n.trm) }
                     guard let lastVisible = n.glyphs.lastIndex(where: { !$0.isSpace && !$0.text.allSatisfy(\.isWhitespace) }) else { continue }
                     pts += cand.quad(n, from: 0, to: lastVisible + 1)
                     for (gi, g) in n.glyphs.enumerated() where !g.isSpace && !g.text.allSatisfy(\.isWhitespace) {
@@ -1906,20 +2557,43 @@ final class PDFEditAnalysis {
                 }
             }
             let quad = pts.isEmpty ? [] : PDFEditAnalysis.boxQuad(pts, direction: dir)
-            // Room: up to the next text on the same baseline, or the crop box edge, never less than the line had.
-            var limit = Double.infinity
-            let corners = [CGPoint(x: crop.minX, y: crop.minY), CGPoint(x: crop.maxX, y: crop.minY), CGPoint(x: crop.maxX, y: crop.maxY), CGPoint(x: crop.minX, y: crop.maxY)]
-            limit = corners.map(along).max() ?? limit
+            // Room: between the table borders and the text beside it on the same baseline, or the crop box edges, never
+            // less than the line had. For a line that was moved, the room where it is now: only text too wide for it
+            // counts (where it sits in it is what you chose).
             let lineStart = along(line.quad[0]), lineEnd = along(line.quad[1])
+            let newStart = spans.map(\.0).min() ?? lineStart, newEnd = spans.map(\.1).max() ?? lineStart
+            let offset = session.offset(of: id)
+            let moved = offset != .zero
+            let base = line.origin.x * up.dx + line.origin.y * up.dy + (moved ? offset.dx * up.dx + offset.dy * up.dy : 0)
+            let middle = (newStart + newEnd) / 2
+            let corners = [CGPoint(x: crop.minX, y: crop.minY), CGPoint(x: crop.maxX, y: crop.minY), CGPoint(x: crop.maxX, y: crop.maxY), CGPoint(x: crop.minX, y: crop.maxY)]
+            var limit = corners.map(along).max() ?? .infinity, floor = corners.map(along).min() ?? -.infinity
             for other in orig.lines where other.index != line.index {
-                let sameBaseline = abs(other.direction.dx * dir.dx + other.direction.dy * dir.dy) > 0.999
-                    && abs((other.origin.x - line.origin.x) * -dir.dy + (other.origin.y - line.origin.y) * dir.dx) < 0.35 * line.pointSize
-                let s = along(other.quad[0])
-                if sameBaseline && s > lineStart + 0.5 { limit = min(limit, s) }
+                guard abs(other.direction.dx * dir.dx + other.direction.dy * dir.dy) > 0.999,
+                      abs(other.origin.x * up.dx + other.origin.y * up.dy - base) < 0.35 * line.pointSize else { continue }
+                let s = min(along(other.quad[0]), along(other.quad[1])), z = max(along(other.quad[0]), along(other.quad[1]))
+                if moved {
+                    // What it was put on top of isn't beside it.
+                    if s > middle { limit = min(limit, s) } else if z < middle { floor = max(floor, z) }
+                } else {
+                    if s > lineStart + 0.5 { limit = min(limit, s) }
+                    if z < lineEnd - 0.5 { floor = max(floor, z) }
+                }
             }
-            limit = max(limit, lineEnd)
-            let newEnd = spans.map(\.1).max() ?? lineStart
-            var overflow = max(0, newEnd - limit)
+            var cell = orig.rules.cell(direction: dir, baseline: line.origin.x * up.dx + line.origin.y * up.dy, size: line.pointSize, from: lineStart, to: lineEnd)
+            if moved, cell.lo != nil || cell.hi != nil { cell = orig.rules.cell(direction: dir, baseline: base, size: line.pointSize, from: middle, to: middle) }
+            if let hi = cell.hi { limit = min(limit, hi) }
+            if let lo = cell.lo { floor = max(floor, lo) }
+            var overflow: Double
+            if moved {
+                let edges = corners.map(along)
+                overflow = max(0, (newEnd - newStart) - (limit - floor), newEnd - edges.max()!, edges.min()! - newStart)
+            } else {
+                limit = max(limit, lineEnd)
+                floor = min(floor, lineStart)
+                overflow = max(0, newEnd - limit, floor - newStart)
+            }
+            if spans.isEmpty { overflow = 0 }
             // Glyphs that now overlap the next glyph (Keep Position with longer text).
             let sorted = spans.sorted { $0.0 < $1.0 }
             var overlap = 0.0
@@ -1934,7 +2608,7 @@ final class PDFEditAnalysis {
             }.sorted { $0.0 < $1.0 }
             for k in 1..<max(1, ospans.count) { origOverlap = max(origOverlap, ospans[k - 1].1 - ospans[k].0) }
             if overlap - origOverlap > 0.25 { overflow = max(overflow, overlap - origOverlap) }
-            lines[id] = LineState(quad: quad, overflow: overflow)
+            lines[id] = LineState(quad: quad, overflow: overflow, origin: origin, text: shown.map(\.text).joined(), moved: moved)
         }
     }
 
@@ -1944,12 +2618,40 @@ final class PDFEditAnalysis {
         return CGVector(dx: m.a / len, dy: m.b / len)
     }
 
+    /// Where the letters between two points of a run's text space have ink, about: baseline to cap height and a little under.
+    static func inkBox(_ r: PDFTextRun, _ x0: Double, _ x1: Double, rise: Double) -> CGRect {
+        PDFEditGeometry.bounds(PDFTextRun.corners(x0: x0, x1: x1, lo: rise, hi: rise + 0.6 * r.fontSize, m: r.trm))
+    }
+
+    /// Most of a letter's box is outside the box it is clipped to.
+    static func isHidden(_ box: CGRect, by clip: CGRect) -> Bool {
+        let seen = box.intersection(clip)
+        return seen.isNull || seen.width * seen.height < 0.6 * box.width * box.height
+    }
+
+    /// Per glyph of a run: it has ink that its clip hides.
+    static func hiddenGlyphs(_ r: PDFTextRun) -> [Bool] {
+        guard let clip = r.clip else { return Array(repeating: false, count: r.glyphs.count) }
+        return r.glyphs.map { g in
+            !g.isSpace && !g.text.allSatisfy(\.isWhitespace) && g.width > 0 && isHidden(inkBox(r, g.x0, g.x0 + g.width, rise: r.rise), by: clip)
+        }
+    }
+
+    /// For each new glyph of a run, the original glyph it is (the same beginning and end), or nil for one that is new.
+    static func kept(_ r: PDFTextRun, _ codes: [UInt32]) -> [Int?] {
+        let old = r.glyphs.map(\.code)
+        var a = 0, b = 0
+        while a < old.count, a < codes.count, old[a] == codes[a] { a += 1 }
+        while b < old.count - a, b < codes.count - a, old[old.count - 1 - b] == codes[codes.count - 1 - b] { b += 1 }
+        return codes.indices.map { i in i < a ? i : i >= codes.count - b ? old.count - (codes.count - i) : nil }
+    }
+
     /// The run's whole box with room for any glyph of its size (the gate allows changes inside it).
     static func generous(_ c: PDFPageContent, _ r: PDFTextRun) -> CGRect {
         let f = c.font(of: r)
         let lo = r.rise + min(f?.descent ?? -0.3, -0.35) * r.fontSize, hi = r.rise + max(f?.ascent ?? 1, 1.05) * r.fontSize
-        let x1 = max(r.endX, (r.glyphs.last.map { $0.x0 + $0.width } ?? 0))
-        let pts = PDFTextRun.corners(x0: min(0, r.glyphs.first?.x0 ?? 0) - abs(r.fontSize) * 0.1, x1: x1 + abs(r.fontSize) * 0.1, lo: lo, hi: hi, m: r.trm)
+        let x1 = r.glyphs.reduce(max(0, r.endX)) { max($0, $1.x0 + $1.width) }
+        let pts = PDFTextRun.corners(x0: r.glyphs.reduce(min(0, r.endX)) { min($0, $1.x0) } - abs(r.fontSize) * 0.1, x1: x1 + abs(r.fontSize) * 0.1, lo: lo, hi: hi, m: r.trm)
         return PDFEditGeometry.bounds(pts)
     }
 

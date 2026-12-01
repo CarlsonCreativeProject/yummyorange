@@ -26,6 +26,12 @@ struct PDFScanLook: Equatable {
     var inkRight: CGFloat = 0
     /// The font is a guess from the picture (always: a scan carries no font).
     var fontDisplayName: String { PDFFontMatch.displayName(NSFont(name: style.fontName, size: 12) ?? .systemFont(ofSize: 12)) }
+
+    /// The new text drawn elsewhere (the old words stay covered where they are).
+    func moved(_ o: CGVector) -> PDFScanLook {
+        PDFScanLook(cover: cover, paper: paper, ink: ink, style: style, origin: CGPoint(x: origin.x + o.dx, y: origin.y + o.dy),
+                    inkWidth: inkWidth, wordStarts: wordStarts, inkRight: inkRight + o.dx)
+    }
 }
 
 enum PDFScanText {

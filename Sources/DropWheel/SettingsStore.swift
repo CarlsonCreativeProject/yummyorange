@@ -195,6 +195,7 @@ enum Settings {
         static let holdKey = "holdKeyFirst"
         static let screenshots = "hangScreenshots"
         static let screenshotPreview = "screenshotPreview"
+        static let hanging = "clotheslineHanging"
         static let macPreviewWas = "macPreviewWas"
         static let screenshotFolder = "screenshotFolderRead"
         static let screenshotFolderRefused = "screenshotFolderRefused"
@@ -231,6 +232,12 @@ enum Settings {
     static var screenshotPreview: ScreenshotPreview {
         get { defaults.string(forKey: Key.screenshotPreview).flatMap(ScreenshotPreview.init(rawValue:)) ?? .clothesline }
         set { store(newValue.rawValue, Key.screenshotPreview) }
+    }
+
+    /// When the Clothesline hangs: always, or while the pointer rests on the notch (the menu's Show Clothesline).
+    static var clotheslineHanging: ClotheslineHanging {
+        get { defaults.string(forKey: Key.hanging).flatMap(ClotheslineHanging.init(rawValue:)) ?? .hover }
+        set { store(newValue.rawValue, Key.hanging) }
     }
 
     /// The screenshot folder that couldn't be read when last looked at (the person refused the Desktop); nil otherwise.

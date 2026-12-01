@@ -191,26 +191,27 @@ enum ResultsShelfTests {
                 Settings.resultsDestination = .shelf
             }
             let menu = AppDelegate.makeMenu(target: nil)
-            let item = menu.items.first { $0.title == ClotheslineMenuTarget.title }
-            c.check("the menu-bar menu has Show Clothesline, with a target and an explanation",
-                    item?.target === ClotheslineMenuTarget.shared && item?.action != nil && !(item?.toolTip ?? "").isEmpty,
-                    menu.items.map(\.title).joined(separator: " | "))
-            if let item {
+            let sub = menu.items.first { $0.title == ClotheslineMenuTarget.title }?.submenu
+            let item = sub?.items.last
+            c.check("the menu-bar menu has Show Clothesline › Show Now, with a target and an explanation",
+                    item?.title == ClotheslineMenu.showNow && item?.target === ClotheslineMenuTarget.shared && item?.action != nil
+                    && !(item?.toolTip ?? "").isEmpty, menu.items.map(\.title).joined(separator: " | "))
+            if let item, let sub {
                 Settings.resultsDestination = .clothesline
                 let emptyEnabled = ClotheslineMenuTarget.shared.validateMenuItem(item)
-                let emptyDrawn = MenuSnapshotView.isDrawnEnabled(item, in: menu)
+                let emptyDrawn = MenuSnapshotView.isDrawnEnabled(item, in: sub)
                 lineFiles = [a]
                 let fullEnabled = ClotheslineMenuTarget.shared.validateMenuItem(item)
-                let fullDrawn = MenuSnapshotView.isDrawnEnabled(item, in: menu)
-                c.check("Show Clothesline is dimmed while the line is empty, and available once it holds files",
+                let fullDrawn = MenuSnapshotView.isDrawnEnabled(item, in: sub)
+                c.check("Show Now is dimmed while the line is empty, and available once it holds files",
                         !emptyEnabled && fullEnabled)
                 // `--snapshot menu` draws what the live menu shows (AppKit asks the target before opening it).
-                let others = menu.items.filter { ["Launch at Login", "Settings…", ResultsMenu.title].contains($0.title) }
-                c.check("the menu snapshot draws Show Clothesline dimmed while the line is empty (as the real menu does), "
-                        + "and still draws Launch at Login, Settings… and Show Files In available",
-                        !emptyDrawn && fullDrawn && others.count == 3 && others.allSatisfy { MenuSnapshotView.isDrawnEnabled($0, in: menu) },
+                let others = menu.items.filter { ["Launch at Login", "Settings…", ResultsMenu.title, ClotheslineMenuTarget.title].contains($0.title) }
+                c.check("the menu snapshot draws Show Now dimmed while the line is empty (as the real menu does), "
+                        + "and still draws Launch at Login, Settings…, Show Files In and Show Clothesline available",
+                        !emptyDrawn && fullDrawn && others.count == 4 && others.allSatisfy { MenuSnapshotView.isDrawnEnabled($0, in: menu) },
                         "empty \(emptyDrawn), full \(fullDrawn), others \(others.map { "\($0.title) \(MenuSnapshotView.isDrawnEnabled($0, in: menu))" })")
-                menu.performActionForItem(at: menu.index(of: item))
+                sub.performActionForItem(at: sub.index(of: item))
                 c.check("choosing it drops the line", reveals == 1, "\(reveals) reveals")
             }
             lineFiles = [a]
@@ -309,8 +310,8 @@ enum ResultsShelfTests {
         if screenshots { ClotheslineScreenshots.shared.stop() }
         c.check("in a self-test the launch hook doesn't start watching screenshots (the real Desktop and clipboard stay untouched)",
                 !screenshots && !ClotheslineScreenshots.shared.isWatching)
-        guard let item = AppDelegate.makeMenu(target: nil).items.first(where: { $0.title == ClotheslineMenuTarget.title }) else {
-            c.check("Show Clothesline is in the menu", false)
+        guard let item = AppDelegate.makeMenu(target: nil).items.first(where: { $0.title == ClotheslineMenuTarget.title })?.submenu?.items.last else {
+            c.check("Show Clothesline › Show Now is in the menu", false)
             return
         }
         let p = file("line-p.png"), q = file("line-q.txt")

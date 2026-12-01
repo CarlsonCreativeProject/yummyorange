@@ -32,6 +32,7 @@ enum PDFEditUITests {
             try bannersAndSnapshot(c, report, dir)
             try reviewRegressions(c, report, dir)
             try markupTools(c, report, dir)
+            try movingLines(c, dir)
             c.lines.append("time \(Int(Date().timeIntervalSince(t0) * 1000)) ms")
         } catch {
             c.check(false, "error: \(error.localizedDescription)")
@@ -393,7 +394,7 @@ enum PDFEditUITests {
 
         // Inspector for a selected line, then Revert.
         canvas.select(.line(l1))
-        c.check(ctl.inspector.sections == ["Text", "Style", "Spacing", "Saving"], "a selected line: inspector shows \(ctl.inspector.sections)")
+        c.check(ctl.inspector.sections == ["Text", "Style", "Position", "Spacing", "Saving"], "a selected line: inspector shows \(ctl.inspector.sections)")
         c.check(ctl.inspector.revertButton?.isEnabled == false && ctl.inspector.spacingButtons[.flow]?.isEnabled == false,
                 "Revert and Spacing wait until the line changes")
         _ = ctl.perform("") { try session.setText("Line 1: The quick red fox.", for: l1) }

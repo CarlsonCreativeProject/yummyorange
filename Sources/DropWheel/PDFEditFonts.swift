@@ -257,7 +257,8 @@ final class PDFEditFont {
                 if CTFontGetGlyphsForCharacters(measure, chars, &glyphs, chars.count) {
                     var advance = CGSize.zero
                     CTFontGetAdvancesForGlyphs(measure, .horizontal, [glyphs[0]], &advance, 1)
-                    w = Double(advance.width) / 1000
+                    // Whole thousandths, as the standard fonts' own widths are (and Core Graphics uses them).
+                    w = Double(advance.width).rounded() / 1000
                 }
             }
             measured[code] = w

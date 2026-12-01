@@ -12,7 +12,7 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
                                      NSTableViewDelegate, PDFEditCanvasDelegate {
     private static var openControllers: [PDFEditWindowController] = []
     /// Open windows with edits that haven't been saved (the updater asks before a restart would lose them).
-    static var unsavedCount: Int { openControllers.filter { !$0.isSnapshot && ($0.session.hasChanges || $0.isTyping) }.count }
+    static var unsavedCount: Int { openControllers.filter { !$0.isSnapshot && ($0.session.hasChanges || $0.hasUnapplied) }.count }
     static let autosaveName = "DropWheelPDFEdit"
 
     let session: PDFEditSession
@@ -175,6 +175,7 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
     private func sessionChanged(_ change: PDFEditChange) {
         lastChange = change
         let fromUndo = undo.isUndoing || undo.isRedoing
+        if fromUndo { mergeKey = nil }
         let now = session.pagesWithChanges
         var touched = now.union(changedPages)
         for id in change.lines { touched.insert(id.page) }
@@ -213,15 +214,18 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
     /// The inline editor holds typing that hasn't been applied yet (Return, Tab or Save applies it).
     var isTyping: Bool { canvas.editor.map { $0.textView.string != $0.startText } ?? false }
 
+    /// That, or a position typed in the inspector that hasn't been applied.
+    private var hasUnapplied: Bool { isTyping || inspector.hasTypedPosition }
+
     /// Undo, Redo and Save, and the status line: on every change, and on every keystroke while typing.
-    private func refreshToolbarAndStatus() {
+    func refreshToolbarAndStatus() {
         let typingUndo = canvas.editor?.typingUndo
         let canUndoTyping = typingUndo?.canUndo ?? false, canRedoTyping = typingUndo?.canRedo ?? false
         undoItem?.isEnabled = undo.canUndo || canUndoTyping
         redoItem?.isEnabled = undo.canRedo || canRedoTyping
         undoItem?.toolTip = canUndoTyping ? "\(typingUndo!.undoMenuItemTitle) (⌘Z)" : undo.canUndo ? "\(undo.undoMenuItemTitle) (⌘Z)" : "Undo (⌘Z)"
         redoItem?.toolTip = canRedoTyping ? "\(typingUndo!.redoMenuItemTitle) (⇧⌘Z)" : undo.canRedo ? "\(undo.redoMenuItemTitle) (⇧⌘Z)" : "Redo (⇧⌘Z)"
-        let canSave = session.hasChanges || isTyping
+        let canSave = session.hasChanges || hasUnapplied
         saveItem?.isEnabled = canSave
         (saveItem?.view as? NSControl)?.isEnabled = canSave
         status.update(left: statusText,
@@ -270,6 +274,17 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
     /// change runs with the session's undo manager detached and the step is registered here, the way the session
     /// registers its own: undo puts the old edit list back, and redo is registered by the session while undoing.)
     func canvas(_ canvas: PDFEditCanvas, perform failure: String, _ body: () throws -> Void) -> Bool {
+        perform(failure, mergeKey: nil, body)
+    }
+
+    func canvas(_ canvas: PDFEditCanvas, perform failure: String, merging key: String, _ body: () throws -> Void) -> Bool {
+        perform(failure, mergeKey: key, body)
+    }
+
+    /// The key of the last undo step, while it is the last thing that happened (nothing undone or changed since).
+    private var mergeKey: String?
+
+    private func perform(_ failure: String, mergeKey key: String?, _ body: () throws -> Void) -> Bool {
         let old = session.edits
         lastChange = nil
         session.undoManager = nil
@@ -280,12 +295,17 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
         }
         session.undoManager = undo
         if let change = lastChange, session.edits != old {
-            undo.beginUndoGrouping()
-            undo.registerUndo(withTarget: session) { s in
-                try? s.replaceEdits(old, actionName: change.actionName, lines: change.lines, added: change.added)
+            // A change that goes on with the step before it (the same burst of nudges) needs no step of its own: undoing
+            // that one puts back the edits from before both.
+            if key == nil || key != mergeKey || !undo.canUndo {
+                undo.beginUndoGrouping()
+                undo.registerUndo(withTarget: session) { s in
+                    try? s.replaceEdits(old, actionName: change.actionName, lines: change.lines, added: change.added)
+                }
+                undo.setActionName(change.actionName)
+                undo.endUndoGrouping()
             }
-            undo.setActionName(change.actionName)
-            undo.endUndoGrouping()
+            mergeKey = key
         }
         refreshChrome()
         return ok
@@ -307,7 +327,11 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
         alert.beginSheetModal(for: window)
     }
 
-    @objc private func scrolled() { canvas.window?.invalidateCursorRects(for: canvas) }
+    @objc private func scrolled() {
+        canvas.window?.invalidateCursorRects(for: canvas)
+        canvas.layoutCallout()
+        canvas.layoutMoveHandle()
+    }
 
     // MARK: Actions
 
@@ -393,6 +417,7 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
     }
 
     func setMode(_ mode: PDFEditCanvas.Mode) {
+        inspector.applyTypedPosition()
         if mode != .editText && session.isReadOnly { NSSound.beep(); refreshChrome(); return }
         canvas.mode = mode
         refreshChrome()
@@ -416,22 +441,29 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
 
     /// ⌘Z: typing first (while a line is being edited), then committed changes.
     @objc func undoAction() {
+        canvas.cancelLineDrag()
         if let ed = canvas.editor {
             if ed.typingUndo.canUndo { ed.typingUndo.undo(); canvas.layoutEditor(); refreshChrome(); return }
             canvas.cancelEditing()
         }
         guard undo.canUndo else { NSSound.beep(); return }
+        // A burst of nudges that ended where it began is a step with nothing in it: on to the one before.
+        let before = session.edits
         undo.undo()
+        if session.edits == before, undo.canUndo { undo.undo() }
         refreshChrome()
     }
 
     @objc func redoAction() {
+        canvas.cancelLineDrag()
         if let ed = canvas.editor {
             if ed.typingUndo.canRedo { ed.typingUndo.redo(); canvas.layoutEditor(); refreshChrome(); return }
             canvas.cancelEditing()
         }
         guard undo.canRedo else { NSSound.beep(); return }
+        let before = session.edits
         undo.redo()
+        if session.edits == before, undo.canRedo { undo.redo() }
         refreshChrome()
     }
 
@@ -462,6 +494,7 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
     private(set) var savedURL: URL?
 
     @objc func save() {
+        inspector.applyTypedPosition()
         if canvas.editor != nil, !canvas.commitEditing() { return }
         guard session.hasChanges else { NSSound.beep(); return }
         session.removeReplacedText = inspector.removeReplacedText && session.canRemoveReplacedText
@@ -475,7 +508,7 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
             var message = error.localizedDescription
             if let bad = lineOffThePage() {
                 canvas.select(.line(bad), reveal: true)
-                message += " “\(Self.excerpt(session.info(bad)?.text ?? ""))” on page \(bad.page + 1) runs past its room. Choose Fit Width or Keep Position, or shorten it."
+                message += " “\(Self.excerpt(session.info(bad)?.text ?? ""))” on page \(bad.page + 1) runs past its room. Choose Fit Width or Keep Position, shorten it or move it."
             }
             showError(ConversionError.toolFailed(message), title: "Couldn’t save the PDF")
         }
@@ -492,7 +525,7 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
     /// reason, such as a folder that can't be written to, it isn't to blame.)
     private func lineOffThePage() -> PDFLineID? {
         session.edits.compactMap(\.line).first { id in
-            guard let info = session.info(id), !info.isDeleted, info.overflowMessage != nil else { return false }
+            guard let info = session.info(id), !info.isDeleted, info.overflowMessage != nil || info.isMoved else { return false }
             let crop = session.pages[id.page].cropBox.insetBy(dx: -0.5, dy: -0.5)
             return info.quad.contains { !crop.contains($0) }
         }
@@ -502,7 +535,7 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
     var discardPromptPending = false
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        guard session.hasChanges || isTyping, !isSnapshot else { forceClose(); return false }
+        guard session.hasChanges || hasUnapplied, !isSnapshot else { forceClose(); return false }
         guard sender.isVisible else { discardPromptPending = true; return false }
         let alert = NSAlert()
         alert.messageText = "Discard your changes?"
@@ -529,6 +562,7 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
     private func tearDown() {
         guard !closing else { return }
         closing = true
+        canvas.dropLineDrag()
         canvas.cancelEditing()
         canvas.anglePopover?.close()
         NotificationCenter.default.removeObserver(self)
@@ -782,6 +816,11 @@ final class PDFEditWindowController: NSObject, NSWindowDelegate, NSToolbarDelega
                 if let sp = try? PDFEditTool.spacing(options["spacing"]), sp != .flow {
                     perform("Couldn’t change the spacing") { try session.setSpacing(sp, for: id) }
                 }
+                canvas.select(.line(id))
+            }
+            // dx, dy: the selected line moved by so many points (right and down, as shown).
+            if options["dx"] != nil || options["dy"] != nil {
+                canvas.moveLine(id, toShown: CGVector(dx: options.double("dx", 0), dy: options.double("dy", 0)))
                 canvas.select(.line(id))
             }
             // style=bold,italic,red,<size>: the selected line restyled.

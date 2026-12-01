@@ -34,6 +34,7 @@ enum PDFEditTool: FeatureModule {
         case "pdf-edit", "pdfedit": return PDFEditTests.run()
         case "pdf-edit-ui": return PDFEditUITests.run()
         case "pdf-edit-hostile": return PDFEditTests.runHostile()
+        case "pdf-edit-table": return PDFEditTableTests.run()
         default: return nil
         }
         #else
@@ -53,7 +54,8 @@ enum PDFEditTool: FeatureModule {
     /// - `find`, `replace`: replace text (the first match, or every match with `all=true`); `page=N` limits it to page N.
     /// - `spacing=flow|keep|fit` (default flow), `clean=true` (remove replaced text from the file; default false).
     /// - `edits=[…]`: a JSON array of `{"page":1,"find":"…","replace":"…"}`, `{"page":1,"delete":"…"}` (removes that text,
-    ///   keeping everything else in place) and `{"page":1,"add":"…","x":72,"y":700,"size":12,"font":"Helvetica","color":"#RRGGBB"}`
+    ///   keeping everything else in place), `{"page":1,"move":"…","dx":4,"dy":0}` (the line with that text, right and down
+    ///   as shown, in points; `dx` and `dy` also move a line that `find` changes) and `{"page":1,"add":"…","x":72,"y":700,"size":12,"font":"Helvetica","color":"#RRGGBB"}`
     ///   (x and y in PDF points from the page's bottom-left corner, before any page rotation). Each may also set "spacing" and "all".
     /// Writes "<name> edited.pdf" next to the original.
     static func run(_ url: URL, options: ToolOptions, progress: @escaping (Double) -> Void) throws -> URL {
@@ -110,7 +112,13 @@ enum PDFEditTool: FeatureModule {
         let sp = try spacing((e["spacing"] as? String) ?? defaults["spacing"])
         let all = (e["all"] as? Bool) ?? defaults.bool("all", false)
         if let find = e["find"] as? String {
-            try replace(find, with: (e["replace"] as? String) ?? "", page: page, all: all, spacing: sp, session: session)
+            let changed = try replace(find, with: (e["replace"] as? String) ?? "", page: page, all: all, spacing: sp, session: session)
+            if let by = try offset(double("dx"), double("dy")) { for id in changed { try move(id, by: by, session: session) } }
+        } else if let text = e["move"] as? String {
+            let needle = text.precomposedStringWithCanonicalMapping
+            guard let (id, _) = currentMatches(needle, page: page, session: session).first else { throw notFound(text, page: page, session: session) }
+            guard let by = try offset(double("dx"), double("dy")) else { throw ConversionError.unsupported("Say how far to move with dx and dy, in points.") }
+            try move(id, by: by, session: session)
         } else if let text = e["delete"] as? String {
             try delete(text, page: page, session: session)
         } else if let text = e["add"] as? String {
@@ -132,12 +140,30 @@ enum PDFEditTool: FeatureModule {
             }
             try session.addText(text, page: p, at: at, style: style)
         } else {
-            throw ConversionError.unsupported("Each edit needs find, delete or add.")
+            throw ConversionError.unsupported("Each edit needs find, move, delete or add.")
         }
     }
 
-    /// Replaces `find` in the current text of the matching lines.
-    static func replace(_ find: String, with replacement: String, page: Int?, all: Bool, spacing: PDFSpacing, session: PDFEditSession) throws {
+    /// Right and down as shown, in points; nil when neither is given.
+    private static func offset(_ dx: Double?, _ dy: Double?) throws -> CGVector? {
+        guard dx != nil || dy != nil else { return nil }
+        let v = CGVector(dx: dx ?? 0, dy: dy ?? 0)
+        guard v.dx.isFinite, v.dy.isFinite, abs(v.dx) < 1e5, abs(v.dy) < 1e5 else { throw ConversionError.unsupported("dx and dy must be numbers of points.") }
+        return v
+    }
+
+    /// Moves a line by `v` as shown (the page's rotation applied), kept on the page.
+    private static func move(_ id: PDFLineID, by v: CGVector, session: PDFEditSession) throws {
+        let page = session.pages[id.page]
+        let back = PDFEditGeometry.uprightTransform(crop: page.cropBox, rotate: page.rotate).inverted()
+        let a = CGPoint.zero.applying(back), b = CGPoint(x: v.dx, y: -v.dy).applying(back)
+        let old = session.offset(of: id)
+        try session.setOffset(CGVector(dx: old.dx + b.x - a.x, dy: old.dy + b.y - a.y), for: id)
+    }
+
+    /// Replaces `find` in the current text of the matching lines, and returns those lines.
+    @discardableResult
+    static func replace(_ find: String, with replacement: String, page: Int?, all: Bool, spacing: PDFSpacing, session: PDFEditSession) throws -> [PDFLineID] {
         let needle = find.precomposedStringWithCanonicalMapping
         let matches = currentMatches(needle, page: page, session: session)
         guard !matches.isEmpty else { throw notFound(find, page: page, session: session) }
@@ -148,6 +174,7 @@ enum PDFEditTool: FeatureModule {
             else { continue }
             try session.setText(new, for: id, spacing: spacing, scope: all ? .allPages : .thisPage)
         }
+        return (all ? matches : [matches[0]]).map(\.0)
     }
 
     static func delete(_ text: String, page: Int?, session: PDFEditSession) throws {

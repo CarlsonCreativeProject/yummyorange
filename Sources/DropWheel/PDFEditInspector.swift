@@ -1,8 +1,8 @@
 import AppKit
 
 /// The Edit PDF inspector (trailing, 264 pt): the selected line (original text with Revert, where its font comes
-/// from, size, colour, notes), its spacing (Flow, Keep Position, Fit Width), the Add Text style (font, size, colour)
-/// and the file option "Remove replaced text from the file".
+/// from, size, colour, notes), its style and position, its spacing (Flow, Keep Position, Fit Width), the Add Text style
+/// (font, size, colour) and the file option "Remove replaced text from the file".
 final class PDFEditInspector: NSView, NSTextFieldDelegate {
     weak var controller: PDFEditWindowController?
     static let padding: CGFloat = 16
@@ -24,6 +24,10 @@ final class PDFEditInspector: NSView, NSTextFieldDelegate {
     private(set) var lineSize: NSTextField?
     private(set) var lineColor: NSColorWell?
     private(set) var highlightSwatches: NSSegmentedControl?
+    /// How far the selected line was moved: right and down, as shown, in points.
+    let positionX = NSTextField(), positionY = NSTextField()
+    let stepperX = NSStepper(), stepperY = NSStepper()
+    private(set) var resetButton: NSButton?
     private(set) var revertButton: NSButton?
     private(set) var spacingButtons: [PDFSpacing: NSButton] = [:]
     /// Section titles shown now (the self-test reads them).
@@ -93,6 +97,32 @@ final class PDFEditInspector: NSView, NSTextFieldDelegate {
         sizeStepper.action = #selector(stepped(_:))
         sizeStepper.setAccessibilityLabel("Size")
 
+        for (field, stepper, name) in [(positionX, stepperX, "right"), (positionY, stepperY, "down")] {
+            let n = NumberFormatter()
+            n.numberStyle = .decimal
+            n.usesGroupingSeparator = false
+            n.minimum = -10_000
+            n.maximum = 10_000
+            n.maximumFractionDigits = 2
+            field.formatter = n
+            field.alignment = .right
+            field.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
+            field.delegate = self
+            field.target = self
+            field.action = #selector(positionChanged(_:))
+            (field.cell as? NSTextFieldCell)?.allowsUndo = false
+            (field.cell as? NSTextFieldCell)?.sendsActionOnEndEditing = true
+            field.setAccessibilityLabel("Moved \(name), in points")
+            field.widthAnchor.constraint(equalToConstant: 64).isActive = true
+            stepper.minValue = -10_000
+            stepper.maxValue = 10_000
+            stepper.increment = 1
+            stepper.valueWraps = false
+            stepper.target = self
+            stepper.action = #selector(positionStepped(_:))
+            stepper.setAccessibilityLabel("Move \(name)")
+        }
+
         Self.configureTraits(addTraits, label: "added text")
         addTraits.target = self
         addTraits.action = #selector(styleChanged(_:))
@@ -159,7 +189,15 @@ final class PDFEditInspector: NSView, NSTextFieldDelegate {
            field.isDescendant(of: self) {
             field.validateEditing()
             let typed = field === sizeField ? sizeField.doubleValue : nil
+            let position = field === positionX || field === positionY ? (field, field.doubleValue) : nil
             field.abortEditing()
+            // The same for a position typed but not yet applied, while its line is still the one shown.
+            if let (f, v) = position, let shown = shownPosition, shown.line == movableLine(c), v.isFinite,
+               abs(v - Double(f === positionX ? shown.offset.dx : shown.offset.dy)) > 0.004,
+               c.session.undoManager === c.undo, !c.undo.isUndoing, !c.undo.isRedoing {
+                f.doubleValue = v
+                positionChanged(f)
+            }
             // A size typed but not yet applied (the mode, the checkbox or ⌘+ rebuilt this before Return) applies now,
             // as leaving the field would have, instead of being put back. Not while undoing, nor in the middle of
             // another change (the session's undo manager is detached then), where it would add an undo step.
@@ -172,7 +210,9 @@ final class PDFEditInspector: NSView, NSTextFieldDelegate {
         stack.arrangedSubviews.forEach { stack.removeArrangedSubview($0); $0.removeFromSuperview() }
         sections = []
         revertButton = nil
+        resetButton = nil
         spacingButtons = [:]
+        shownPosition = nil
 
         var lineID: PDFLineID?
         if case .line(let id)? = canvas.selection { lineID = id }
@@ -202,7 +242,7 @@ final class PDFEditInspector: NSView, NSTextFieldDelegate {
         }
         if let id = lineID, let info = session.info(id) {
             lineSection(info, canvas: canvas)
-            if info.availability.isEditable && !info.isDeleted { lineStyleSection(id) }
+            if info.availability.isEditable && !info.isDeleted { lineStyleSection(id); positionSection(info) }
             if info.availability.isEditable && !session.isRestyled(id) { spacingSection(info) }
         } else if canvas.mode == .editText, addedID == nil {
             add(header("Text"))
@@ -251,7 +291,7 @@ final class PDFEditInspector: NSView, NSTextFieldDelegate {
     private func spacingSection(_ info: PDFLineInfo) {
         add(separator())
         add(header("Spacing"))
-        let enabled = info.isEdited && !info.isDeleted
+        let enabled = info.hasTextChange && !info.isDeleted
         let details: [PDFSpacing: String] = [
             .flow: "Text after the change moves along, as when typing.",
             .keep: "Text after the change stays where it was.",
@@ -341,12 +381,14 @@ final class PDFEditInspector: NSView, NSTextFieldDelegate {
     private enum Focus { case view(NSView), spacing(Int), revert }
 
     /// The inspector control that has the keyboard (a field being typed in counts as the field).
+    private var keptControls: [NSView] { [removeReplaced, fontPopUp, sizeField, sizeStepper, colorWell, positionX, positionY, stepperX, stepperY] }
+
     private func focusedControl() -> Focus? {
         guard let responder = window?.firstResponder else { return nil }
         let text = responder as? NSText
         guard let view = (text?.isFieldEditor == true ? text?.delegate as? NSView : nil) ?? responder as? NSView,
               view.isDescendant(of: self) else { return nil }
-        if [removeReplaced, fontPopUp, sizeField, sizeStepper, colorWell].contains(where: { $0 === view }) { return .view(view) }
+        if keptControls.contains(where: { $0 === view }) { return .view(view) }
         if let b = view as? NSButton, spacingButtons.values.contains(where: { $0 === b }) { return .spacing(b.tag) }
         if let b = view as? NSButton, b === revertButton { return .revert }
         return nil
@@ -544,6 +586,7 @@ final class PDFEditInspector: NSView, NSTextFieldDelegate {
 
     @objc private func lineStyleChanged(_ sender: Any?) {
         guard let c = controller, let font = lineFont, let traits = lineTraits, let sizeField = lineSize, let well = lineColor else { return }
+        applyTypedPosition()
         let id: PDFLineID
         if let e = c.canvas.editor?.lineID { id = e } else if case .line(let s)? = c.canvas.selection { id = s } else { return }
         if c.canvas.editor != nil { guard c.canvas.commitEditing() else { return } }
@@ -553,6 +596,99 @@ final class PDFEditInspector: NSView, NSTextFieldDelegate {
         let style = Self.textStyle(family: font.titleOfSelectedItem ?? "Helvetica", bold: traits.isSelected(forSegment: 0),
                                    italic: traits.isSelected(forSegment: 1), size: size, color: chosen)
         c.perform("Couldn’t change the style") { try c.session.setStyle(style, for: id) }
+        c.canvas.select(.line(id))
+    }
+
+    // MARK: Position
+
+    /// The line whose position the fields show, and what they show.
+    private var shownPosition: (line: PDFLineID, offset: CGVector)?
+
+    private func movableLine(_ c: PDFEditWindowController) -> PDFLineID? {
+        if let id = c.canvas.editor?.lineID { return id }
+        if case .line(let id)? = c.canvas.selection { return id }
+        return nil
+    }
+
+    /// How far the line was moved, right and down, with Reset.
+    private func positionSection(_ info: PDFLineInfo) {
+        guard let c = controller else { return }
+        let v = c.canvas.shownVector(page: info.offset)
+        func tidy(_ x: CGFloat) -> Double { let r = (Double(x) * 100).rounded() / 100; return r == 0 ? 0 : r }
+        let shown = CGVector(dx: tidy(v.dx), dy: tidy(v.dy))
+        shownPosition = (info.id, shown)
+        add(separator())
+        let reset = Self.smallButton("Reset", target: self, action: #selector(resetPosition(_:)))
+        reset.isEnabled = info.isMoved
+        reset.toolTip = "Put the text back where it was"
+        reset.setAccessibilityLabel("Reset position")
+        resetButton = reset
+        add(header("Position", trailing: reset))
+        func row(_ field: NSTextField, _ stepper: NSStepper, _ value: CGFloat) -> NSView {
+            field.doubleValue = Double(value)
+            stepper.doubleValue = Double(value)
+            let r = NSStackView(views: [field, stepper, self.value("pt", secondary: true)])
+            r.orientation = .horizontal
+            r.alignment = .firstBaseline
+            r.spacing = 4
+            return r
+        }
+        add(grid([("X", row(positionX, stepperX, shown.dx)), ("Y", row(positionY, stepperY, shown.dy))]))
+    }
+
+    /// The position field being typed in, when what's typed differs from where the line is.
+    private var typedPosition: (field: NSTextField, value: Double)? {
+        guard let text = window?.firstResponder as? NSText, text.isFieldEditor, let field = text.delegate as? NSTextField,
+              field === positionX || field === positionY, let shown = shownPosition,
+              let n = (field.formatter as? NumberFormatter)?.number(from: text.string.trimmingCharacters(in: .whitespaces))
+                ?? Double(text.string.trimmingCharacters(in: .whitespaces)).map({ NSNumber(value: $0) }) else { return nil }
+        let v = n.doubleValue
+        return abs(v - Double(field === positionX ? shown.offset.dx : shown.offset.dy)) > 0.004 ? (field, v) : nil
+    }
+
+    var hasTypedPosition: Bool { typedPosition != nil }
+
+    /// Applies a position typed but not yet applied, before something else is done (Save, a stepper, another mode).
+    func applyTypedPosition() {
+        guard let c = controller, hasTypedPosition else { return }
+        // Leaving the field sends its action.
+        c.window.makeFirstResponder(c.canvas)
+    }
+
+    /// The fields' line, once any typing in it is applied.
+    private func lineToMove() -> PDFLineID? {
+        guard let c = controller, let shown = shownPosition, movableLine(c) == shown.line else { return nil }
+        if c.canvas.editor != nil { guard c.canvas.commitEditing() else { return nil } }
+        return c.session.info(shown.line)?.isDeleted == false ? shown.line : nil
+    }
+
+    @objc private func positionChanged(_ sender: Any?) {
+        guard let c = controller, let shown = shownPosition else { return }
+        let to = CGVector(dx: positionX.doubleValue, dy: positionY.doubleValue)
+        guard abs(to.dx - shown.offset.dx) > 0.004 || abs(to.dy - shown.offset.dy) > 0.004, let id = lineToMove() else { return }
+        c.canvas.moveLine(id, toShown: to)
+        c.canvas.select(.line(id))
+    }
+
+    /// The steppers move by 1 point (⇧: 10).
+    @objc private func positionStepped(_ sender: NSStepper) {
+        guard let c = controller, let before = shownPosition else { return }
+        let large = NSApp.currentEvent?.modifierFlags.contains(.shift) == true ? 10.0 : 1
+        let old = sender === stepperX ? before.offset.dx : before.offset.dy
+        let by = (sender.doubleValue - Double(old)) * large
+        // From what's typed, if it wasn't applied yet.
+        applyTypedPosition()
+        guard let id = lineToMove(), let shown = shownPosition else { return }
+        var to = shown.offset
+        if sender === stepperX { to.dx += by } else { to.dy += by }
+        c.canvas.moveLine(id, toShown: to)
+        c.canvas.select(.line(id))
+    }
+
+    @objc private func resetPosition(_ sender: Any?) {
+        applyTypedPosition()
+        guard let c = controller, let id = lineToMove() else { return }
+        c.perform("Couldn’t move the text") { try c.session.setOffset(.zero, for: id) }
         c.canvas.select(.line(id))
     }
 
@@ -703,6 +839,7 @@ final class PDFEditInspector: NSView, NSTextFieldDelegate {
 
     /// The stepper steps from what's typed in the Size field, not from the size before typing.
     func controlTextDidChange(_ obj: Notification) {
+        if let f = obj.object as? NSTextField, f === positionX || f === positionY { controller?.refreshToolbarAndStatus(); return }
         guard (obj.object as? NSTextField) === sizeField, let editor = obj.userInfo?["NSFieldEditor"] as? NSText,
               let v = Double(editor.string.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")),
               v.isFinite else { return }

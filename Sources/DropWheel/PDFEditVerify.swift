@@ -65,7 +65,15 @@ enum PDFEditVerify {
         // Ink under every new visible glyph.
         for (pi, rects) in analysis.newGlyphs.sorted(by: { $0.key < $1.key }) where !rects.isEmpty {
             guard let page = doc.page(at: pi)?.pageRef else { continue }
-            let missing = glyphsWithoutInk(page, rects)
+            var missing = 0
+            let blank = withoutInk(page, rects.map(\.box))
+            // A glyph of the original that had no ink there (white on white, a tag for signing) needs none here.
+            let were = rects.indices.filter { blank[$0] && rects[$0].was != nil }
+            if blank.contains(true) {
+                let wereBlank = were.isEmpty ? [] : before.page(at: pi)?.pageRef.map { withoutInk($0, were.map { rects[$0].was! }) } ?? []
+                let excused = Set(zip(were, wereBlank).filter(\.1).map(\.0))
+                missing = rects.indices.filter { blank[$0] && !excused.contains($0) }.count
+            }
             r.glyphsChecked += rects.count
             if missing > 0 { r.failures.append("\(missing) new \(missing == 1 ? "character doesn’t" : "characters don’t") show on page \(pi + 1)"); break }
         }
@@ -76,13 +84,30 @@ enum PDFEditVerify {
             // Text PDFKit couldn't read before (a Type 3 font without ToUnicode, say) isn't expected to read now.
             if let old = session.line(id)?.text, !normalized(before.page(at: id.page)?.string ?? "").contains(normalized(old)) { continue }
             let have = normalized(doc.page(at: id.page)?.string ?? "")
-            if !have.contains(want) { r.failures.append("the new text on page \(id.page + 1) doesn’t read back"); break }
+            if have.contains(want) { continue }
+            // Text that now lies on other text, or past it, may be read with that text in between: then what counts is
+            // that the line itself, as drawn, reads right, and that PDFKit reads each of its characters there.
+            if let st = analysis.lines[id], normalized(st.text) == want, let page = doc.page(at: id.page),
+               reads(want, in: page, over: PDFEditGeometry.bounds(st.quad)) { continue }
+            r.failures.append("the new text on page \(id.page + 1) doesn’t read back"); break
         }
         return r
     }
 
     static func normalized(_ s: String) -> String {
         String(s.precomposedStringWithCompatibilityMapping.unicodeScalars.filter { !CharacterSet.whitespacesAndNewlines.contains($0) }.map(Character.init))
+    }
+
+    /// PDFKit reads every character of `want` in an area, in whatever order.
+    static func reads(_ want: String, in page: PDFPage, over area: CGRect) -> Bool {
+        guard !area.isNull, let have = page.selection(for: area.insetBy(dx: -1, dy: -1))?.string else { return false }
+        var counts: [Character: Int] = [:]
+        for ch in normalized(have) { counts[ch, default: 0] += 1 }
+        return normalized(want).allSatisfy { ch in
+            guard let n = counts[ch], n > 0 else { return false }
+            counts[ch] = n - 1
+            return true
+        }
     }
 
     static func catalogKeys(_ doc: CGPDFDocument?) -> [String] {
@@ -146,21 +171,23 @@ enum PDFEditVerify {
     }
 
     /// New glyph boxes whose pixels are all one shade (nothing was drawn).
-    static func glyphsWithoutInk(_ page: CGPDFPage, _ rects: [CGRect]) -> Int {
-        guard let img = render(page, dpi: 288, maxSide: 4000) else { return rects.count }
-        var missing = 0
+    static func glyphsWithoutInk(_ page: CGPDFPage, _ rects: [CGRect]) -> Int { withoutInk(page, rects).filter { $0 }.count }
+
+    static func withoutInk(_ page: CGPDFPage, _ rects: [CGRect]) -> [Bool] {
+        guard let img = render(page, dpi: 288, maxSide: 4000) else { return rects.map { _ in true } }
+        var out: [Bool] = []
         /// Pixel coordinate, clamped first: a glyph box far off the page must not trap in Int(_:).
         func px(_ v: CGFloat, _ limit: Int, up: Bool) -> Int {
             guard v.isFinite else { return v > 0 ? limit : 0 }
             return Int(min(max((up ? v.rounded(.up) : v.rounded(.down)), -1), CGFloat(limit) + 1))
         }
         for r in rects {
-            guard !r.isNull, !r.isInfinite else { missing += 1; continue }
+            guard !r.isNull, !r.isInfinite else { out.append(true); continue }
             let x0 = max(0, px((r.minX - img.origin.x) * img.scale, img.width, up: false))
             let x1 = min(img.width, px((r.maxX - img.origin.x) * img.scale, img.width, up: true))
             let y0 = max(0, img.height - px((r.maxY - img.origin.y) * img.scale, img.height, up: true))
             let y1 = min(img.height, img.height - px((r.minY - img.origin.y) * img.scale, img.height, up: false))
-            guard x1 > x0, y1 > y0 else { missing += 1; continue }
+            guard x1 > x0, y1 > y0 else { out.append(true); continue }
             var lo = 255, hi = 0
             for row in y0..<y1 {
                 for col in x0..<x1 {
@@ -169,8 +196,8 @@ enum PDFEditVerify {
                     lo = min(lo, l); hi = max(hi, l)
                 }
             }
-            if hi - lo < 40 { missing += 1 }
+            out.append(hi - lo < 40)
         }
-        return missing
+        return out
     }
 }

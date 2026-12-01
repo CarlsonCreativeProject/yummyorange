@@ -49,6 +49,7 @@ enum PDFEditTests {
             try realFixtures(c, dir)
             try scannedText(c, dir)
             try markup(c, dir)
+            try PDFEditTableTests.engine(c, dir)
             try hostileFiles(c, dir)
             c.lines.append("time \(Int(Date().timeIntervalSince(t0) * 1000)) ms")
         } catch {
@@ -70,6 +71,33 @@ enum PDFEditTests {
             objects.append((n, .stream(dict: dict, data: Array(data.utf8), flate: flate)))
         }
         mutating func stream(_ n: Int, _ dict: String, bytes: [UInt8], flate: Bool) { objects.append((n, .stream(dict: dict, data: bytes, flate: flate))) }
+
+        /// One page whose content is two streams.
+        static func twoStreams(_ a: String, _ b: String) -> Data {
+            var g = Gen()
+            g.add(1, "<< /Type /Catalog /Pages 2 0 R >>")
+            g.add(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 595 842] >>")
+            g.add(3, "<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 5 0 R >> >> /Contents [4 0 R 6 0 R] >>")
+            g.stream(4, a)
+            g.stream(6, b)
+            g.add(5, PDFEditTests.helvetica)
+            return g.classic()
+        }
+
+        /// Two pages that both draw one form, each with text of its own.
+        static func twoPagesWithForm(_ form: String, first: String, second: String, box: String = "[0 0 595 842]") -> Data {
+            var g = Gen()
+            g.add(1, "<< /Type /Catalog /Pages 2 0 R >>")
+            g.add(2, "<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 /MediaBox [0 0 595 842] >>")
+            let resources = "/Resources << /Font << /F1 5 0 R >> /XObject << /Fm1 7 0 R >> >>"
+            g.add(3, "<< /Type /Page /Parent 2 0 R \(resources) /Contents 4 0 R >>")
+            g.stream(4, first + " q /Fm1 Do Q\n")
+            g.add(6, "<< /Type /Page /Parent 2 0 R \(resources) /Contents 8 0 R >>")
+            g.stream(8, second + " q /Fm1 Do Q\n")
+            g.stream(7, form, dict: "/Type /XObject /Subtype /Form /BBox \(box) /Resources << /Font << /F1 5 0 R >> >>")
+            g.add(5, PDFEditTests.helvetica)
+            return g.classic()
+        }
 
         func body(_ b: Body) -> [UInt8] {
             switch b {
@@ -259,6 +287,20 @@ enum PDFEditTests {
         g.stream(7, "600 0 0 0 500 500 d1 50 0 400 500 re f", flate: false)
         g.stream(8, "600 0 0 0 500 700 d1 50 0 150 700 re f 50 0 400 300 re f", flate: false)
         g.stream(9, "600 0 0 0 500 500 d1 50 0 400 120 re f 50 0 120 500 re f 50 380 400 120 re f", flate: false)
+        return g.classic()
+    }
+
+    /// `content` with the Type 3 font (a, b and c) as /T3.
+    static func type3Words(_ content: String) -> Data {
+        var g = Gen()
+        g.add(1, "<< /Type /Catalog /Pages 2 0 R >>")
+        g.add(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 595 842] >>")
+        g.add(3, "<< /Type /Page /Parent 2 0 R /Resources << /Font << /T3 5 0 R >> >> /Contents 4 0 R >>")
+        g.stream(4, content)
+        g.add(5, "<< /Type /Font /Subtype /Type3 /FontBBox [0 0 600 700] /FontMatrix [0.001 0 0 0.001 0 0] /CharProcs 6 0 R /Encoding << /Type /Encoding /Differences [97 /a /b /c] >> /FirstChar 97 /LastChar 99 /Widths [600 600 600] /Resources << >> /ToUnicode 10 0 R >>")
+        g.stream(10, "/CIDInit /ProcSet findresource begin 12 dict begin begincmap 1 begincodespacerange <00> <FF> endcodespacerange 3 beginbfchar <61> <0061> <62> <0062> <63> <0063> endbfchar endcmap end end")
+        g.add(6, "<< /a 7 0 R /b 7 0 R /c 7 0 R >>")
+        g.stream(7, "600 0 0 0 500 500 d1 50 0 400 500 re f", flate: false)
         return g.classic()
     }
 
@@ -693,8 +735,13 @@ enum PDFEditTests {
             try ss.setText(newText, for: id, spacing: sp)
             let x = betaX(ss.candidateData) ?? -100
             let moved = abs(x - original)
-            c.check(expectMove ? moved > 5 : moved < 0.01, "spacing \(sp.rawValue): next run moved \(PDFNumber.format(moved)) pt")
-            if sp == .fit { c.check(abs((ss.info(id)?.fitScale ?? 1) - 5.0 / 6.0) < 0.05, "spacing fit: scale \(PDFNumber.format(ss.info(id)?.fitScale ?? 1))") }
+            if sp == .fit {
+                // The whole line is squeezed alike, to the width it had.
+                let width = PDFEditGeometry.bounds(ss.info(id)!.quad).width - PDFEditGeometry.bounds(ss.line(id)!.quad).width
+                c.check(abs(width) < 0.01 && abs((ss.info(id)?.fitScale ?? 1) - 9.0 / 10.0) < 0.05, "spacing fit: the line keeps its width (scale \(PDFNumber.format(ss.info(id)?.fitScale ?? 1)))")
+            } else {
+                c.check(expectMove ? moved > 5 : moved < 0.01, "spacing \(sp.rawValue): next run moved \(PDFNumber.format(moved)) pt")
+            }
             _ = try ss.save()
         }
         // Fit Width on a padded line (report: every string ends in spaces): the visible text keeps its width.

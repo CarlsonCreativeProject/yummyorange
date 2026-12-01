@@ -207,6 +207,8 @@ final class ClotheslineView: NSView, NSDraggingSource {
     private func appearanceChanged() {
         applyColors()
         for id in Array(pictures.keys) { refreshPicture(id) }
+        // A line that stays out is redrawn now: nothing else on it may move for hours.
+        host?.clotheslineNeedsUpdate()
     }
 
     var palette: ClotheslineArt.Palette { .current(dark: isDark, contrast: increaseContrast) }
@@ -408,8 +410,12 @@ final class ClotheslineView: NSView, NSDraggingSource {
         return ctx.makeImage().map { ($0, box) }
     }
 
+    /// Times it was drawn (tests).
+    private(set) var renderCount = 0
+
     /// Moves every layer to the engine's current poses.
     func render() {
+        renderCount += 1
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let clipTop = max(0, engine.geometry.menuBarHeight)

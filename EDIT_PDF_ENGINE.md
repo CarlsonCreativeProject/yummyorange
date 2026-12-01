@@ -1,6 +1,6 @@
 # Edit PDF engine: API for the window builder
 
-Everything here is in `Sources/DropWheel/` and is checked by `--selftest pdf-edit` (283 checks; the window: `--selftest pdf-edit-ui`, 162). The engine never
+Everything here is in `Sources/DropWheel/` and is checked by `--selftest pdf-edit` (the window: `--selftest pdf-edit-ui`; tables, alignment and moving alone: `--selftest pdf-edit-table`). The engine never
 writes the input file. Its output is always "<name> edited.pdf", and Save writes nothing unless the result passes the
 verification gate.
 
@@ -9,6 +9,8 @@ verification gate.
 | `PDFEditTool.swift` | `PDFEditTool` (the FeatureModule): the petal, the `present` hook, the command-line `run`, self-test routing |
 | `PDFEditSession.swift` | `PDFEditSession` (the API below), `PDFEditBuilder` (edits → one incremental update), `PDFEditAnalysis` (reads the candidate back) |
 | `PDFContentRuns.swift` | `PDFPageContent`: runs, lines, images, glyph quads, `PDFEditGeometry` |
+| `PDFEditLayout.swift` | `PDFPageRules` (table borders), `PDFLinePlacement` (a line's alignment, cell, and where text of a given width starts) |
+| `PDFEditMove.swift` | Moving a line on the canvas: the handle, dragging, arrow keys |
 | `PDFEditMarks.swift` | Highlights and pictures on the canvas (drag to highlight, place, move, resize), `PDFEditPicture` (picture files, the saved signature), `PDFSignaturePadView` and `PDFSignatureSheet` |
 | `PDFEditScanText.swift` | `PDFScanText`, `PDFScanLook`: OCR lines over a scan (paper and ink colour, baseline, word starts and the closest installed font, read from the picture) |
 | `PDFEditFonts.swift` | `PDFEditFont` (decode, encode, evidence), `PDFFontMatch` (installed or closest font, editor font), `PDFTransplant` |
@@ -89,7 +91,8 @@ and the self-test checks that.
 | Field | Meaning |
 |---|---|
 | `text`, `originalText` | Current text and original text. `text` is "" for a deleted line. |
-| `isEdited`, `isDeleted` | |
+| `isEdited`, `isDeleted` | `isEdited` is also true for a line that is only moved; `hasTextChange` isn't. |
+| `offset`, `isMoved` | How far the line was moved, page points |
 | `quad`, `originalQuad` | `quad` is re-read from the candidate after an edit. The outline grows and shrinks with the new text. |
 | `origin`, `direction`, `angle`, `pointSize`, `color` | Position, angle, size and colour for the inline editor. `color` is sRGB, from the run's fill colour. |
 | `availability` | `.editable` or `.readOnly(reason)` (§4) |
@@ -98,7 +101,7 @@ and the self-test checks that.
 | `substitutions: [PDFFontSubstitution]` | Characters taken from a font on this Mac. `.description` gives "5 characters from Monaco (this Mac)", "… (closest match on this Mac)", or "…, approximate size" for Type 3 fonts. |
 | `spacing`, `scope` | The edit's current spacing and scope |
 | `sharedPages` | Greater than 1 when the line is inside a form drawn on several pages |
-| `overflow` | Points the new text runs past its room: the next text on the same baseline, or the crop-box edge, never less room than the line had. It also counts new glyph overlaps under Keep Position. `overflowMessage` gives "17.5 pt too wide", or nil below 0.05 pt. |
+| `overflow` | Points the new text runs past its room on either side: the table border, the text beside it on the same baseline, or the crop-box edge, never less room than the line had (for a moved line: only text wider than the room where it is now). It also counts new glyph overlaps under Keep Position. `overflowMessage` gives "17.5 pt too wide", or nil below 0.05 pt. |
 | `fitScale` | The horizontal scale Fit Width applied, clamped to 0.7–1.3 (1 = none) |
 
 **Inline editor font.** `session.editorFont(id) -> (font: NSFont, source: PDFEditorFontSource)` is sized in page
@@ -165,18 +168,24 @@ Show the `localizedDescription` in an error sheet and keep the inline editor ope
 | `deleteLine(id, scope:)` | "Delete Text" | ⌫ on a selected line. Equal-advance spacer, so nothing else moves. |
 | `revert(id)` | "Revert Text" | The inspector's Revert |
 | `setSpacing(_ : PDFSpacing, for: id)` | "Change Spacing" | `.flow` (default), `.keep` ("Keep Position"), `.fit` ("Fit Width"). `PDFSpacing.title` gives the label. |
+| `setOffset(_ : CGVector, for: id, scope:)` | "Move Text" | Moves a line, edited or not, by a page-space offset; kept on the page. `.zero` puts it back; `revert` too. |
 | `setScope(.allPages / .thisPage, for: id)` | "Edit All Pages" / "Edit This Page" | The shared-text banner's buttons |
 | `addText(_ text, page:, at: CGPoint, style: PDFTextStyle) -> UUID` | "Add Text" | `at` is the baseline start in page space. The text is drawn upright for the page's /Rotate. |
 | `updateAddedText(id, text:, origin:, style:)` | "Move Text" (origin only) / "Edit Text" | |
 | `removeAddedText(id)` | "Delete Text" | |
 
 **Spacing modes:**
-- **Flow** lets later glyphs of the same show operator move, as when typing. Text that is positioned on its own (Td
-  or Tm) never moves; overflow reports the collision.
-- **Keep Position** appends the kerning number `(A_new − A_old)·1000/(Tfs·Th)`.
-- **Fit Width** wraps the operator in `n Tz … orig Tz`, clamped to 70–130 %. The scale makes the visible text as wide
-  as it was; trailing padding spaces don't count. A final kerning number keeps the operator's total advance, so text
-  chained after it doesn't move. When the clamp is reached, `overflow` reports the rest.
+- **Flow** moves the rest of the line along, as when typing, also where it is placed on its own (Td or Tm: a value
+  drawn as "8 632." and "79" is one value). The line stays set as it was (§5c). A part of the line across a wide gap
+  (between runs, or kerning inside one; at least 1 em and 2.2 × the line's usual gap) stays where it is and is pushed
+  only when the change would run into it; the dots of a contents line, and its page number, stay. Other lines never
+  move: a run that followed an edited one with no position of its own gets a kerning number that puts it back, unless it
+  reads on from it (a superscript, a line of its own here), which moves along as it always has.
+- **Keep Position** appends the kerning number `(A_new − A_old)·1000/(Tfs·Th)`. With nothing before the new text,
+  longer text grows the other way instead of over what follows.
+- **Fit Width** wraps every run of the line (of its part) in `n Tz … orig Tz`, the same scale for all, clamped to
+  70–130 %. The scale makes the visible text as wide as it was; trailing padding spaces don't count. Text chained after
+  it doesn't move. When the clamp is reached, `overflow` reports the rest.
 
 **Undo.** `undoManager` must be set before the first change. Undo and redo call `onChange` with a
 `PDFEditChange(lines:, added:, actionName:)`. Use it to scroll to the line and outline it for 0.6 s
@@ -245,7 +254,8 @@ program is `Contents/MacOS/YummyOrange`.
 ```
 .build/debug/DropWheel --tool editpdf --opt find="Quarterly Report" --opt replace="Quarterly Totals" report.pdf
   [--opt page=N] [--opt all=true] [--opt spacing=flow|keep|fit] [--opt clean=true]
-.build/debug/DropWheel --tool editpdf --opt 'edits=[{"page":1,"find":"Line 1","replace":"Row 1"},
+.build/debug/DropWheel --tool editpdf --opt 'edits=[{"page":1,"find":"Line 1","replace":"Row 1","dx":-4,"dy":0},
+                                                   {"page":1,"move":"Line 2","dx":0,"dy":3},
                                                    {"page":2,"delete":"Line 8: …"},
                                                    {"page":3,"add":"Checked","x":400,"y":60,"size":16,"font":"Helvetica","color":"#CC2200"}]' report.pdf
 ```
@@ -255,6 +265,7 @@ program is `Contents/MacOS/YummyOrange`.
   reading order is replaced.
 - `delete` removes that text and keeps the rest in place, using a spacer for a whole line and Keep Position otherwise.
 - The `x` and `y` of `add` are page-space points.
+- `dx` and `dy` move the line (right and down as shown, in points): with `move`, or beside `find`.
 
 The command prints the output path.
 
@@ -299,3 +310,34 @@ text takes out the old OCR text, not pixels).
   defaults (`PDFEditSignaturePNG`) and placed like any picture: drag to move, the corner to resize (proportions
   kept), Delete removes. The inspector shows Style (font, B/I, size, colour) for a selected line, Highlight (colour)
   and Picture (size, Remove).
+
+## 5c. How a line is set, and moving it
+
+- **Rules.** The interpreter keeps the straight horizontal and vertical sides it paints (strokes, stroked rectangles,
+  filled rectangles up to 4 pt thick) as `PDFPageRules`, pieces joined, at most 40,000 a page, and the bounding box of
+  each run's clip. A vertical rule beside a line's letters is the side of its cell; text on its two sides is two lines.
+  Without rules, a clip box about a cell's size (under 0.6 of the page, not fitted tightly to the text) is the cell.
+- **Alignment.** `PDFPageContent.placement(of:)`. Anything unclear is left, as before: a paragraph wrongly taken for
+  right or centred would slide out of its margin. Numbers go by the other numbers of their column (same cell sides, else
+  the nearest lines above and below): those that share one edge with it, not both. Words with lines right above or below
+  them (up to 1.75 × the size away, no rule between) are a paragraph or wrapped words: left unless every one of those
+  shares the right edge, or the middle, and not the left. Words on their own: the middle of their cell, the edge their
+  column shares, the nearer border; without a cell, over or under a column that ends together, or the middle of the page.
+  Contents lines (dots) are left. A grid the words themselves cross is no cell.
+- **Where new text starts.** `PDFLinePlacement.start(forWidth:)`: the right edge, middle or left edge stays; in a cell
+  it fits in, the text is kept inside (it may use the padding on the other side first), and off the text beside it; text
+  too wide for its room keeps its anchor and `overflow` says by how much. The builder and the inline editor both use it, so typing shows what is
+  applied. A restyled line (§5b) is placed the same way; text over a scan is always left.
+- **How it is written.** Nothing is repositioned with Td or Tm (later text may be relative to them): a run is moved by a
+  kerning number before its string and one after it, and off its baseline by `Ts`, both undone after it. So a moved run
+  keeps its font, colour, clip, marked content and everything that follows it.
+- **Clips.** Text that would leave the box it is clipped to is drawn at the end of the page instead (same font, size,
+  spacing, colour, ExtGStates, matrix), and its operators are emptied as Delete does. Not for text in forms, spot colours,
+  patterns, soft masks, layers or other render modes, nor (unless it is moved so that letters that showed wouldn't) text
+  that was cut off at its box to begin with.
+- **The gate** asks for ink under every new glyph, and under moved ones that had ink; letters of the original that their
+  clip hid may stay hidden, typed ones may not. Text that was moved, or runs into other text, may be read by PDFKit with
+  that text in between: then the line as our parser reads it must match.
+- **Moving.** `PDFEdit.move(line:offset:scope:)` stands beside the line's text edit. A scan's words are covered where
+  they were and drawn again where they go. In the window: the handle beside the selected or edited line, dragging the
+  selected line, the arrow keys (1 pt, ⇧ 10 pt; a burst is one undo step), and X and Y in the inspector.

@@ -16,6 +16,8 @@ protocol PDFEditCanvasDelegate: AnyObject {
     func canvasTypingChanged(_ canvas: PDFEditCanvas)
     /// Runs one change as its own named undo step. A refusal is shown as a sheet titled `failure`; returns false then.
     func canvas(_ canvas: PDFEditCanvas, perform failure: String, _ body: () throws -> Void) -> Bool
+    /// The same; changes with the same key that follow one another are one undo step (a burst of nudges).
+    func canvas(_ canvas: PDFEditCanvas, perform failure: String, merging key: String, _ body: () throws -> Void) -> Bool
 }
 
 /// Colours drawn on the paper. A PDF page is white paper in both appearances, so marks on it resolve in the light
@@ -69,6 +71,13 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         let typingUndo = UndoManager()
         /// Baseline start, page space.
         let origin: CGPoint
+        /// How the line is set: text set to the right or centred grows the way it will when it's applied.
+        var placement: PDFLinePlacement?
+        /// Keep Position: the original text (see `placement`).
+        var keepsEndOf: String?
+        /// Where the line would start for `placement.start`, page space, and its baseline direction.
+        var home: CGPoint = .zero
+        var direction = CGVector(dx: 1, dy: 0)
         /// Font at 100 % (page points).
         let font: NSFont
         /// Degrees, clockwise on screen (0, 90, 180 or 270).
@@ -118,7 +127,11 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
     private(set) var flashView: PDFEditFlashView?
     /// The last outline faded out (false with Reduce Motion on).
     private(set) var flashFades = false
-    private(set) var callout: PDFEditOverflowCallout?
+    var callout: PDFEditOverflowCallout?
+    /// Moving a line (PDFEditMove).
+    var lineDrag: LineDrag?
+    var moveHandle: PDFEditMoveHandle?
+    var lastNudge = (what: "", time: 0.0, burst: 0)
     private(set) var anglePopover: NSPopover?
     /// Reduce Motion, overridable by the self-test.
     static var reduceMotionOverride: Bool?
@@ -128,7 +141,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
     private var document: PDFDocument
     private(set) var pageFrame: CGRect = .zero
     private var editedInfos: [PDFLineID: PDFLineInfo] = [:]
-    private var addedOnPage: [PDFAddedText] = []
+    private(set) var addedOnPage: [PDFAddedText] = []
     private var availability: [PDFLineID: PDFLineAvailability] = [:]
     private var drag: (id: UUID, start: CGPoint, origin: CGPoint, moved: Bool, offset: CGVector)?
     private var elements: [PDFEditLineElement]?
@@ -192,6 +205,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         pageFrame = newFrame
         layoutEditor()
         layoutCallout()
+        layoutMoveHandle()
         elements = nil
         rebuildToolTips()
         window?.invalidateCursorRects(for: self)
@@ -222,6 +236,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
     func setZoom(_ value: CGFloat, anchor: CGPoint? = nil) {
         let z = min(4, max(minZoom, value))
         guard abs(z - zoom) > 0.0001 else { return }
+        cancelLineDrag()
         let visible = visibleRect
         let a = anchor ?? CGPoint(x: visible.midX, y: visible.midY)
         let pagePt = pagePoint(a)
@@ -230,6 +245,8 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         updateLayout()
         let moved = viewPoint(pagePt)
         scroll(CGPoint(x: moved.x - offset.x, y: moved.y - offset.y))
+        layoutCallout()
+        layoutMoveHandle()
         delegate?.canvasZoomChanged(self)
     }
 
@@ -249,6 +266,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         if i == page { return true }
         if editor != nil, !commitEditing() { return false }
         anglePopover?.close()
+        cancelLineDrag()
         page = i
         selection = nil
         hovered = nil
@@ -263,9 +281,11 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
 
     /// After every change to the session: redraw from the new candidate.
     func sessionChanged() {
+        dropLineDrag()
         reloadPageState()
         if let sel = selection, !exists(sel) { selection = nil }
         layoutCallout()
+        layoutMoveHandle()
         elements = nil
         rebuildToolTips()
         window?.invalidateCursorRects(for: self)
@@ -294,6 +314,12 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         addedOnPage = session.addedTexts.filter { $0.page == page }
         marksOnPage = session.marks.filter { $0.page == page }
         if let m = selectedMark, !session.marks.contains(where: { $0.id == m }) { selectedMark = nil }
+    }
+
+    /// Draws another version of the document until the next change (the page without the line being dragged).
+    func showDocument(_ d: PDFDocument) {
+        document = d
+        needsDisplay = true
     }
 
     func lines() -> [PDFTextLine] { session.lines(page: page) }
@@ -407,7 +433,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
     /// tightly that there's no room, the neighbours win, but the quad always reaches from three quarters of the
     /// line's cap height to just under its baseline.
     func banded(_ v: [CGPoint], line id: PDFLineID, inset: CGFloat) -> [CGPoint] {
-        guard v.count == 4, let l = session.line(id) else { return v }
+        guard v.count == 4, let l = session.line(id), !isOffItsBaseline(id) else { return v }
         let b = band(id)
         guard b.above != nil || b.below != nil, let frame = bandFrame(l) else { return v }
         let (o, dv, nv) = frame
@@ -425,7 +451,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
 
     /// The line's band as a clip path (view space), for strokes that would otherwise spill over its edges.
     func bandClip(_ id: PDFLineID) -> NSBezierPath? {
-        guard let l = session.line(id), let (o, dv, nv) = bandFrame(l) else { return nil }
+        guard let l = session.line(id), !isOffItsBaseline(id), let (o, dv, nv) = bandFrame(l) else { return nil }
         let b = band(id)
         guard b.above != nil || b.below != nil else { return nil }
         let far = 4 * max(bounds.width, bounds.height)
@@ -434,6 +460,13 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         let p = NSBezierPath()
         p.move(to: pt(-far, top)); p.line(to: pt(far, top)); p.line(to: pt(far, bottom)); p.line(to: pt(-far, bottom)); p.close()
         return p
+    }
+
+    /// Moved up or down: the lines around where it was say nothing about the room it has now.
+    private func isOffItsBaseline(_ id: PDFLineID) -> Bool {
+        let o = session.offset(of: id)
+        guard o != .zero, let d = session.line(id)?.direction else { return false }
+        return abs(-o.dx * d.dy + o.dy * d.dx) > 0.01
     }
 
     /// A line's baseline start and its reading and next-line directions, in view space (unit vectors).
@@ -543,17 +576,18 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
     }
 
     private func drawMarks() {
+        let dragged = lineDrag?.moved == true ? lineDrag?.id : nil
         // Change bars: the app accent beside every line you changed, and every text you added.
-        for (id, info) in editedInfos { drawChangeBar(info.isDeleted ? info.originalQuad : currentQuad(.line(id))) }
+        for (id, info) in editedInfos where id != dragged { drawChangeBar(info.isDeleted ? info.originalQuad : currentQuad(.line(id))) }
         for a in addedOnPage where drag?.id != a.id { drawChangeBar(a.quad) }
         // Overflow: amber outline and a warning sign at the end of the line.
         for (_, info) in editedInfos where info.overflowMessage != nil && !info.isDeleted {
-            if editor?.lineID == info.id { continue }
+            if editor?.lineID == info.id || dragged == info.id { continue }
             stroke(outlineQuad(.line(info.id), grow: 2, stroke: 2), color: PDFEditPaint.amber, width: 2)
             drawWarning(at: info.quad)
         }
         // Hover.
-        if editor == nil || hovered.map({ !isEditing($0) }) == true, let h = hovered, h != selection {
+        if editor == nil || hovered.map({ !isEditing($0) }) == true, let h = hovered, h != selection, dragged == nil {
             let editable: Bool
             if case .line(let id) = h { editable = availability(id).isEditable } else { editable = true }
             stroke(outlineQuad(h, grow: 2, stroke: 1), color: editable ? PDFEditPaint.accent : PDFEditPaint.readOnly,
@@ -564,7 +598,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
             if i < images.count { stroke(viewQuad(images[i].quad, grow: -2), color: PDFEditPaint.readOnly, width: 1, dash: [4, 3]) }
         }
         // Selection (not editing).
-        if editor == nil, let s = selection {
+        if editor == nil, let s = selection, dragged == nil {
             var editable = true
             if case .line(let id) = s { editable = availability(id).isEditable }
             let color = editable ? PDFEditPaint.accent : PDFEditPaint.readOnly
@@ -575,6 +609,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
             fill(q, color: color.withAlphaComponent(0.08))
             stroke(q, color: overflowing ? PDFEditPaint.amber : color, width: overflowing ? 2 : 1.5)
         }
+        drawLineDrag()
         // Moving an added text: its outline follows the pointer.
         if let d = drag, d.moved, let a = addedOnPage.first(where: { $0.id == d.id }) {
             let q = viewQuad(a.quad, grow: 2).map { CGPoint(x: $0.x + d.offset.dx, y: $0.y + d.offset.dy) }
@@ -730,6 +765,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         }
         if reveal, let t { scrollToVisible(viewBounds(t, grow: 48)) }
         layoutCallout()
+        layoutMoveHandle()
         delegate?.canvasSelectionChanged(self)
     }
 
@@ -768,6 +804,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         }
         window?.makeFirstResponder(self)
         if markMouseDown(at: p) { return }
+        let selected = selection
         let t = target(at: p)
         if case .added(let id)? = t, let a = addedOnPage.first(where: { $0.id == id }) {
             drag = (id, p, a.origin, false, .zero)
@@ -780,16 +817,21 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         }
         guard case .line(let id)? = t else { select(nil); return }
         if availability(id).isEditable {
-            beginEditing(.line(id), caretAt: p, clickCount: clickCount)
+            // The selected line can be dragged; a click (or a press on any other line) starts typing in it.
+            if selected == .line(id), movableLine == id { beginLineDrag(id, at: p, fromHandle: false, clickCount: clickCount) }
+            else { beginEditing(.line(id), caretAt: p, clickCount: clickCount) }
         } else {
             select(.line(id))
         }
     }
 
-    override func mouseDragged(with event: NSEvent) { mouseDragged(to: convert(event.locationInWindow, from: nil)) }
+    override func mouseDragged(with event: NSEvent) {
+        mouseDragged(to: convert(event.locationInWindow, from: nil), straight: event.modifierFlags.contains(.shift))
+    }
 
-    func mouseDragged(to p: CGPoint) {
+    func mouseDragged(to p: CGPoint, straight: Bool = false) {
         if markMouseDragged(to: p) { return }
+        if lineDrag != nil { dragLine(to: p, straight: straight); return }
         guard var d = drag else { return }
         let off = CGVector(dx: p.x - d.start.x, dy: p.y - d.start.y)
         if !d.moved && hypot(off.dx, off.dy) < 3 { return }
@@ -803,6 +845,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
 
     func mouseUp(at p: CGPoint) {
         if markMouseUp(at: p) { return }
+        if lineDrag != nil { endLineDrag(at: p); return }
         guard let d = drag else { return }
         drag = nil
         if d.moved {
@@ -819,6 +862,10 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
 
     override func keyDown(with event: NSEvent) {
         let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
+        // While a line is being dragged only Esc counts.
+        if lineDrag?.moved == true { if event.keyCode == 53 { cancelLineDrag() }; return }
+        // The arrow keys move the selected text (⇧: ten times as far).
+        if flags.isSubset(of: .shift), let v = Self.nudgeVector(keyCode: event.keyCode, large: flags.contains(.shift)), canNudge { nudge(v); return }
         switch event.keyCode {
         case 48 where flags.isSubset(of: .shift):                       // Tab, ⇧Tab
             moveSelection(flags.contains(.shift) ? -1 : 1)
@@ -837,6 +884,12 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         case 119: show(page: session.pageCount - 1)                     // End
         default: super.keyDown(with: event)
         }
+    }
+
+    /// Something is selected that the arrow keys can move; otherwise ↓ and ↑ pick a line.
+    private var canNudge: Bool {
+        if case .added? = selection { return true }
+        return movableLine != nil && editor == nil
     }
 
     func moveSelection(_ step: Int) {
@@ -865,6 +918,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
 
     /// Starts typing in a line or an added text. Lines at an angle that isn't a multiple of 90° open a popover.
     func beginEditing(_ target: Editor.Target, caretAt p: CGPoint? = nil, clickCount: Int = 1) {
+        cancelLineDrag()
         if editor != nil, !commitEditing() { return }
         anglePopover?.close()
         let ed: Editor
@@ -882,6 +936,16 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
             let len = hypot(info.originalQuad[1].x - info.originalQuad[0].x, info.originalQuad[1].y - info.originalQuad[0].y)
             ed = Editor(target: target, text: info.text, origin: info.origin, font: font, color: color,
                         screenAngle: ((angle / 90).rounded() * 90).truncatingRemainder(dividingBy: 360), minLength: len)
+            if let l = session.line(id), var place = session.placement(id) {
+                // Keep Position: only text longer at its very start moves it, to the other side of where it ended.
+                if info.spacing == .keep, info.hasTextChange {
+                    place = PDFLinePlacement(alignment: .left, start: place.start, end: place.end, lo: nil, hi: nil, margin: 0)
+                    ed.keepsEndOf = l.text
+                }
+                ed.placement = place
+                ed.home = CGPoint(x: l.origin.x + info.offset.dx, y: l.origin.y + info.offset.dy)
+                ed.direction = l.direction
+            }
             selection = .line(id)
         case .added(let id):
             guard let a = session.addedTexts.first(where: { $0.id == id }) else { return }
@@ -988,9 +1052,18 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         height = height.rounded(.up)
         ed.baseline = baseline
         let used = lm.usedRect(for: tc).width
-        let width = max(ed.minLength * zoom, used + 3, 4).rounded(.up)
+        var width = max(ed.minLength * zoom, used + 3, 4).rounded(.up)
+        var start = ed.origin
+        if let place = ed.placement {
+            // The text starts where it will when it's applied: text set to the right or centred grows that way.
+            var s = place.start(forWidth: Double(used / zoom)) - place.start
+            if let original = ed.keepsEndOf?.trimmingCharacters(in: .whitespaces), let a = original.first, let b = tv.string.first, a != b,
+               original.last == tv.string.last { s = min(0, place.end - place.start - Double(used / zoom)) }
+            start = CGPoint(x: ed.home.x + ed.direction.dx * s, y: ed.home.y + ed.direction.dy * s)
+            if place.alignment != .left { width = max(used + 3, 4).rounded(.up) }
+        }
         tv.frame = CGRect(x: 0, y: 0, width: width, height: height)
-        let o = viewPoint(ed.origin)
+        let o = viewPoint(start)
         ed.host.frameRotation = 0
         ed.host.frame = CGRect(x: o.x, y: o.y - baseline, width: width, height: height)
         if ed.screenAngle != 0 {
@@ -999,6 +1072,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
             let r = ed.screenAngle * .pi / 180
             ed.host.setFrameOrigin(CGPoint(x: o.x + sin(r) * baseline, y: o.y - cos(r) * baseline))
         }
+        layoutMoveHandle()
         needsDisplay = true
     }
 
@@ -1056,6 +1130,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         if window?.firstResponder === ed.textView || window?.firstResponder == nil { window?.makeFirstResponder(self) }
         reloadPageState()
         layoutCallout()
+        layoutMoveHandle()
         elements = nil
         rebuildToolTips()
         window?.invalidateCursorRects(for: self)
@@ -1157,7 +1232,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
            info.isEdited, !info.isDeleted, info.overflowMessage != nil { show = info }
         guard let info = show else { callout?.removeFromSuperview(); callout = nil; return }
         let c = callout ?? PDFEditOverflowCallout()
-        c.update(info) { [weak self] spacing in
+        c.update(info, spacing: info.hasTextChange && !session.isRestyled(info.id)) { [weak self] spacing in
             guard let self else { return }
             _ = self.delegate?.canvas(self, perform: "Couldn’t change the spacing") { try self.session.setSpacing(spacing, for: info.id) }
         }
@@ -1165,9 +1240,12 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         callout = c
         let size = c.fittingSize
         let b = viewBounds(.line(info.id), grow: 3)
+        // Inside the page, and inside what's visible of it when it's zoomed in.
+        let seen = visibleRect.isEmpty ? pageFrame : pageFrame.intersection(visibleRect)
+        let area = seen.isNull || seen.width < size.width + 16 ? pageFrame : seen
         var x = b.minX
-        x = min(x, pageFrame.maxX - size.width - 8)
-        x = max(x, pageFrame.minX + 8)
+        x = min(x, area.maxX - size.width - 8)
+        x = max(x, area.minX + 8)
         var y = b.maxY + 6
         if y + size.height > pageFrame.maxY - 4 { y = b.minY - 6 - size.height }
         c.frame = CGRect(x: x.rounded(), y: y.rounded(), width: size.width, height: size.height)
@@ -1182,6 +1260,8 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         guard q.count == 4 else { return }
         let b = Self.bounds(q).insetBy(dx: -3, dy: -3)
         scrollToVisible(b.insetBy(dx: -40, dy: -40))
+        layoutCallout()
+        layoutMoveHandle()
         let v = PDFEditFlashView(frame: b, quad: q.map { CGPoint(x: $0.x - b.minX, y: $0.y - b.minY) })
         addSubview(v)
         flashView = v
@@ -1210,6 +1290,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
     private func modeChanged() {
         if editor != nil { _ = commitEditing() }
         if mode == .addText, case .line? = selection { select(nil) }
+        layoutMoveHandle()
         hovered = nil
         hoveredImage = nil
         rebuildToolTips()
@@ -1253,6 +1334,7 @@ final class PDFEditCanvas: NSView, NSTextViewDelegate, NSViewToolTipOwner {
         var children: [Any] = elements ?? []
         if let ed = editor { children.append(ed.textView) }
         if let callout { children.append(callout) }
+        if let moveHandle, !moveHandle.isHidden { children.append(moveHandle) }
         return children
     }
 }
@@ -1392,8 +1474,11 @@ final class PDFEditOverflowCallout: NSView {
 
     override var isFlipped: Bool { true }
 
-    func update(_ info: PDFLineInfo, onSpacing: @escaping (PDFSpacing) -> Void) {
+    /// `spacing`: Fit Width and Keep Position apply (a change of text; not a line that is only moved, or restyled).
+    func update(_ info: PDFLineInfo, spacing: Bool, onSpacing: @escaping (PDFSpacing) -> Void) {
         self.onSpacing = onSpacing
+        fitButton.isHidden = !spacing
+        keepButton.isHidden = !spacing
         label.stringValue = info.overflowMessage ?? ""
         fitButton.isEnabled = info.spacing != .fit
         keepButton.isEnabled = info.spacing != .keep

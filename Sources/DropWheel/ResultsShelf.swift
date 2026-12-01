@@ -40,6 +40,10 @@ enum ResultsDestination: String, CaseIterable, Identifiable {
         switch self {
         case .shelf: return "Each job’s files go on your shelf, ready to drag. Open Shelf in the menu shows it any time."
         case .clothesline:
+            if Settings.clotheslineHanging == .always {
+                return Self.hasNotch() ? "Each job’s files hang under the notch and stay there."
+                    : "Each job’s files hang under the menu bar and stay there."
+            }
             return Self.hasNotch()
                 ? "Each job’s files hang under the notch for a moment. Rest the pointer there to see them again."
                 : "Each job’s files hang under the menu bar for a moment. Rest the pointer on the middle of the menu bar to see them again."
@@ -209,8 +213,8 @@ final class ResultsMenu: NSObject, NSMenuDelegate {
 enum ResultsShelf: FeatureModule {
     static var commands: [WheelCommand] { [] }
 
-    /// `--snapshot menu <out.png> [--opt results=shelf|clothesline|finder|none] [--opt dark=true] [--opt open=screenshots]`: the menu-bar menu as AppDelegate
-    /// builds it, with the Show Files In (or Screenshots) submenu open. Menus are drawn by the window server, which can't render
+    /// `--snapshot menu <out.png> [--opt results=shelf|clothesline|finder|none] [--opt dark=true] [--opt open=clothesline|screenshots] [--opt hanging=always]`: the menu-bar menu as AppDelegate
+    /// builds it, with the Show Files In (or Show Clothesline, or Screenshots) submenu open. Menus are drawn by the window server, which can't render
     /// offscreen, so this draws the real menu's items (titles, checkmarks, submenu, shortcuts, disabled lines) in a
     /// menu-like panel. Settings options apply to this snapshot only; nothing is saved.
     static func snapshot(_ id: String, files: [URL], options: ToolOptions) -> NSView? {
@@ -218,11 +222,10 @@ enum ResultsShelf: FeatureModule {
         guard id == "menu" else { return nil }
         AppShell.useSnapshotSettings(options)
         let menu = AppDelegate.makeMenu(target: nil)
-        let title = options.string("open", "") == "screenshots" ? ScreenshotsMenu.title : ResultsMenu.title
+        let title = ["screenshots": ScreenshotsMenu.title, "clothesline": ClotheslineMenuTarget.title][options.string("open", "")]
+            ?? ResultsMenu.title
         let open = menu.items.first { $0.submenu?.title == title }
-        if let sub = open?.submenu {
-            if title == ScreenshotsMenu.title { ScreenshotsMenu.shared.update(sub) } else { ResultsMenu.shared.update(sub) }
-        }
+        open?.submenu.map { $0.delegate?.menuNeedsUpdate?($0) }
         return MenuSnapshotView(menu: menu, open: open)
     }
 

@@ -245,7 +245,14 @@ final class ClotheslineEngine {
 
     // MARK: State
 
-    var geometry: ClotheslineGeometry { didSet { layout() } }
+    var geometry: ClotheslineGeometry {
+        didSet {
+            layout()
+            if geometry != oldValue && state != .hidden { offString = true }
+        }
+    }
+    /// The string was moved (another display) and the cards haven't been put back on it: a substep does that.
+    private var offString = false
     var reduceMotion: Bool {
         didSet {
             guard reduceMotion != oldValue else { return }
@@ -350,8 +357,11 @@ final class ClotheslineEngine {
         guard !advancing, let now = currentTime?() else { return }
         advance(to: now)
     }
-    /// Keeps the line out regardless of the timing rules (tests and previews; a "pin" later).
+    /// Keeps the line out regardless of the timing rules (tests and previews).
     var holdOpen = false
+    /// Always hanging (Show Clothesline › Keep Always Hanging): the line is out and stays out, empty or not, wherever
+    /// the pointer is.
+    private(set) var alwaysOut = false
     /// The tilt the scroll velocity asks of every card this substep, in degrees (tests).
     private(set) var scrollTilt = 0.0
     /// Counts state transitions into revealing, for tests.
@@ -740,6 +750,7 @@ final class ClotheslineEngine {
         pendingArrivals.removeAll()
         fileDrag = nil; dragReleasedAt = nil; dropSeen = false; lastDragSample = nil; dropRefused = false; promisedUntil = nil
         cardDrag = nil
+        alwaysOut = false
         finishHidden()
         notchEnteredAt = nil; notchAnchor = nil; pointerFresh = false; pointerInBand = false
         layout()
@@ -784,12 +795,13 @@ final class ClotheslineEngine {
     }
 
     /// Follows renamed files and drops files that no longer exist (done whenever the line reveals, and before an
-    /// action on a card).
-    func pruneMissing() {
+    /// action on a card; on a line that hangs for good, as the pointer moves, `nearby` then: a look at another volume
+    /// can take seconds).
+    func pruneMissing(nearby: Bool = false) {
         catchUp()
         var gone: [UUID] = []
         var renamed = false
-        for i in items.indices where !fileExists(items[i].url) {
+        for i in items.indices where !(nearby && Self.isOnOtherVolume(items[i].url)) && !fileExists(items[i].url) {
             if let moved = location(of: items[i]) {
                 items[i].url = moved
                 renamed = true
@@ -946,16 +958,33 @@ final class ClotheslineEngine {
     /// Gathers the line into the notch now. A pointer resting in the notch or on a card has to leave before it can
     /// bring the line back.
     func retract() {
-        guard state == .revealing || state == .shown else { return }
+        guard state == .revealing || state == .shown, !alwaysOut else { return }
         if pointer.map({ geometry.hoverZone.contains($0) }) ?? false { notchNeedsExit = true; notchEnteredAt = nil; notchAnchor = nil }
         if pointerInBand { catchNeedsExit = true }
         beginRetract()
     }
 
-    private func beginReveal(hold: Double, freshPointer: Bool) {
-        pruneMissing()
-        // An empty line comes out only for a file drag (to show where the files will hang).
-        guard !items.isEmpty || fileDrag != nil else { return }
+    /// Starts (or stops) hanging for good. The line comes out at once, or turns round on its way in; stopped, it goes at
+    /// once unless something holds it (the pointer on it, a selected card, a card still landing).
+    func setAlwaysOut(_ on: Bool) {
+        guard on != alwaysOut else { return }
+        catchUp()
+        alwaysOut = on
+        if on {
+            // Nobody asked for the files just now: no look at other volumes.
+            beginReveal(hold: 0, freshPointer: false, nearby: true)
+        } else {
+            pointerLeftAt = nil
+            leftWhileDragging = false
+            // An empty line doesn't wait for a pointer on it, and nothing may wake it.
+            if items.isEmpty { updateTimeline() }
+        }
+    }
+
+    private func beginReveal(hold: Double, freshPointer: Bool, nearby: Bool = false) {
+        pruneMissing(nearby: nearby)
+        // An empty line comes out only for a file drag (to show where the files will hang), or to hang for good.
+        guard !items.isEmpty || fileDrag != nil || alwaysOut else { return }
         holdUntil = max(holdUntil, time + hold)
         if state == .hidden || state == .retracting {
             caughtMidRetract = state == .retracting
@@ -1021,7 +1050,7 @@ final class ClotheslineEngine {
 
     /// Whether the line may retract now.
     var mayRetract: Bool {
-        guard state == .shown || state == .revealing else { return false }
+        guard state == .shown || state == .revealing, !alwaysOut else { return false }
         // Dragged files (or a card) over the line, just let go over it, or promised and on their way: it waits for
         // them. So it does for a card in the hand, or on its way back to its place.
         if dropHover || dragReleasedAt != nil || promisedUntil != nil || liftedCard != nil || hasCardAloft { return false }
@@ -1100,7 +1129,7 @@ final class ClotheslineEngine {
     /// The band the pointer keeps the line in: the notch zone, a strip along the string and every visible card. While
     /// the line has taken something dragged (`dragHolds`), its whole area (`dropArea`).
     func isInBand(_ p: CGPoint) -> Bool {
-        if geometry.hoverZone.contains(p) { return true }
+        if isInNotchZone(p) { return true }
         guard state != .hidden else { return false }
         // Files that came onto the line (or a card in the hand) can be let go anywhere over it: the whole width of the
         // string, from the top of the screen down past the cards. Moving them a little off the string, or down over
@@ -1122,10 +1151,21 @@ final class ClotheslineEngine {
         return cardID(at: p, inflate: 8, minAlpha: 0.2) != nil
     }
 
+    /// The notch and a margin around it. Without a notch that is a piece of the menu bar: something dragged on a line that
+    /// always hangs leaves it to the icons there (the string is right below).
+    private func isInNotchZone(_ p: CGPoint) -> Bool {
+        guard geometry.hoverZone.contains(p) else { return false }
+        return !alwaysOut || geometry.hasNotch || p.y >= geometry.menuBarHeight || (fileDrag == nil && cardDrag == nil)
+    }
+
     /// The line has taken something dragged: files that have been over it under this drag, or one of its own cards in
     /// the hand. Its whole area then keeps it (a first approach still has to reach the notch, the string or a card,
     /// so a drag meant for a window under the line's area isn't caught on its way past).
-    var dragHolds: Bool { cardDrag != nil || (fileDrag != nil && dropSeen) }
+    var dragHolds: Bool { (cardDrag != nil && !cardAway) || (fileDrag != nil && dropSeen) }
+    /// A line that always hangs doesn't go when what is dragged leaves it: the windows under its area are reached by
+    /// letting the area go instead. A card whose drag session has been off it for a moment (`dragLeaveGrace`) has to
+    /// reach the notch, the string or a card again, as files on a first approach do.
+    private var cardAway = false
 
     /// The line's area, in scene coordinates: across the whole width between the string's ends (a margin past each),
     /// from the top of the screen down to the lowest card's foot, at least a card's height under the string's lowest
@@ -1144,11 +1184,13 @@ final class ClotheslineEngine {
         let margin = Self.dropAreaMargin + (holding ? Self.dropAreaHold : 0)
         let bottom = min(foot + margin, Double(ClotheslineGeometry.panelHeight))
         let left = Double(ends.left.x) - margin, right = Double(ends.right.x) + margin
-        return CGRect(x: left, y: 0, width: right - left, height: bottom)
+        // Always hanging, the menu bar is nobody's but the menu bar's (its icons take drops too); the notch is the line's.
+        let top = alwaysOut ? Double(geometry.menuBarHeight) : 0
+        return CGRect(x: left, y: top, width: right - left, height: bottom - top)
     }
 
     private func updateBand() {
-        let inside = pointer.map { geometry.hoverZone.contains($0) || (pointerFresh && isInBand($0)) } ?? false
+        let inside = pointer.map { isInNotchZone($0) || (pointerFresh && isInBand($0)) } ?? false
         if inside != pointerInBand {
             pointerInBand = inside
             pointerLeftAt = inside ? nil : time
@@ -1267,6 +1309,7 @@ final class ClotheslineEngine {
         if over != dropHover {
             dropHover = over
             if over {
+                cardAway = false
                 if fileDrag != nil { dropSeen = true }
                 let fresh = ghostShow.value < 0.05
                 updateDropIndex()
@@ -1602,6 +1645,7 @@ final class ClotheslineEngine {
               let index = items.firstIndex(where: { $0.id == id }), var c = cards[id],
               !c.leaving, !c.isWaiting, c.flight == nil else { return false }
         cardDrag = CardDrag(id: id, grab: CGPoint(x: Double(grab.x) - c.pivotX, y: Double(grab.y) - c.pivotY))
+        cardAway = false
         c.held = true
         // A card still settling from its own drop or arrival, or still on its way to its place after the last move, is
         // simply in the hand now, from where it is.
@@ -1920,6 +1964,7 @@ final class ClotheslineEngine {
     func step(_ h: Double) {
         time += h
         substepCount += 1
+        offString = false
         // A card nearly at the line brings a hidden line out to meet it (and turns round one going in).
         if !reduceMotion, state == .hidden || state == .retracting,
            cards.values.contains(where: { c in c.flight?.revealAt.map { time >= $0 - 1e-9 } ?? false }) {
@@ -2246,6 +2291,10 @@ final class ClotheslineEngine {
     private func updateTimeline() {
         // A release over the line whose drop never came (the source refused it): the drag is over.
         if let released = dragReleasedAt, time >= released + Self.dropGrace - 1e-9 { setFileDrag(nil) }
+        if alwaysOut, leftWhileDragging, !dropHover, dragReleasedAt == nil, let left = pointerLeftAt, time >= left + Self.dragLeaveGrace - 1e-9 {
+            dropSeen = false
+            cardAway = cardDrag?.out == true
+        }
         // Promised files that never came: the gap closes.
         if let promised = promisedUntil, time >= promised - 1e-9 { cancelPromisedFiles() }
         // Resting in the notch zone drops the line (or brings a retracting one back); with files dragged there, an
@@ -2278,6 +2327,7 @@ final class ClotheslineEngine {
 
     /// Whether anything still moves.
     var isSettled: Bool {
+        if offString { return false }
         if reduceMotion {
             if abs(fade - fadeTarget) > 1e-9 || isReflowing { return false }
         } else if !line.isSettled(position: 0.0005, speed: 0.002) || !fall.isSettled(position: 0.0005, speed: 0.002) { return false }
@@ -2312,6 +2362,19 @@ final class ClotheslineEngine {
         return !isSettled
     }
 
+    /// Everything drawn that can change without a physics substep, on a line that is out and still (a substep redraws
+    /// anyway): a pointer that moves without changing any of it draws nothing.
+    struct Look: Equatable {
+        let state: State
+        let substeps: Int
+        let selected: UUID?, hovered: UUID?, pressed: UUID?, carried: CardDrag?
+        let dragging: Bool, gap: Int?
+    }
+    var look: Look {
+        Look(state: state, substeps: substepCount, selected: selectedCard, hovered: hoveredCard, pressed: pressedCard,
+             carried: cardDrag, dragging: fileDrag != nil || promisedUntil != nil, gap: dropIndex)
+    }
+
     /// The next time the state machine may change by itself while nothing moves (a hold or a dwell ending).
     var nextDeadline: Double? {
         var times: [Double] = []
@@ -2322,7 +2385,7 @@ final class ClotheslineEngine {
         if let released = dragReleasedAt { times.append(released + Self.dropGrace) }
         if let promised = promisedUntil { times.append(promised) }
         // Not while held open: the hold would end in the past and the wake-up timer would fire again and again.
-        if state == .shown, !holdOpen || items.isEmpty, !isMenuOpen, !pointerInBand, accessibilityFocus == nil, selectedCard == nil,
+        if state == .shown, !alwaysOut, !holdOpen || items.isEmpty, !isMenuOpen, !pointerInBand, accessibilityFocus == nil, selectedCard == nil,
            pendingArrivals.isEmpty || items.isEmpty, !dropHover, dragReleasedAt == nil, liftedCard == nil, !hasCardAloft {
             var t = holdUntil
             if let left = pointerLeftAt, !items.isEmpty || fileDrag != nil { t = max(t, left + leaveGrace) }

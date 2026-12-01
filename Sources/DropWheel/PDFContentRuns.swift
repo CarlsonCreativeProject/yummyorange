@@ -73,6 +73,16 @@ struct PDFTextRun {
     let textObject: Int
     /// The font came from an ExtGState /Font entry, not a Tf: there is no resource name to switch back to.
     let fontFromGState: Bool
+    /// It starts where the show operator before it ended: no positioning operator between them.
+    let followsOn: Bool
+    /// The bounding box of the clipping path it is drawn through, page space (nil: none, the whole page).
+    let clip: CGRect?
+    /// `fill` is in a device (or ICC) colour space, so `g`, `rg` or `k` draws the same colour again.
+    let fillIsDevice: Bool
+    /// The ExtGState entries it is drawn under (transparency, say), by name, in order.
+    let states: [String]
+    /// Drawing it again elsewhere needs nothing that can't be repeated (a soft mask, an optional layer).
+    let repeatable: Bool
 
     struct ActualText {
         let stream: Int
@@ -301,6 +311,11 @@ final class PDFPageContent {
     private(set) var runs: [PDFTextRun] = []
     private(set) var lines: [PDFTextLine] = []
     private(set) var images: [PDFImagePlacement] = []
+    /// Straight lines drawn on the page (table borders), in page space.
+    private(set) var rules = PDFPageRules()
+    /// Where each line sits in its cell or column, worked out once (see PDFEditLayout).
+    var placements: [Int: PDFLinePlacement] = [:]
+    var lineParts: [Int: [PDFLinePart]] = [:]
     /// q operators left open by the page's content streams.
     private(set) var unbalancedSaves = 0
     /// Why some content couldn't be read (an unsupported filter, say).
@@ -328,6 +343,7 @@ final class PDFPageContent {
             }
         }
         interpret()
+        rules.finish()
         buildLines()
     }
 
@@ -350,11 +366,87 @@ final class PDFPageContent {
         var tc = 0.0, tw = 0.0, th = 1.0, tl = 0.0, rise = 0.0
         var tr = 0
         var fill: [Double] = [0]
+        var fillIsDevice = true
+        var lineWidth = 1.0
+        var clip: CGRect?
+        var states: [String] = []
+        var repeatable = true
+    }
+
+    /// The path being built: its box (for clipping), and its straight, axis-aligned sides (table borders are drawn as
+    /// strokes, as stroked rectangles or as thin filled rectangles).
+    private struct Path {
+        var box = CGRect.null
+        var point = CGPoint.zero
+        var start = CGPoint.zero
+        /// Corners of the current subpath while it has only a few straight sides.
+        var corners: [CGPoint] = []
+        var straight = true
+        var sides: [(CGPoint, CGPoint)] = []
+        var rects: [CGRect] = []
+        var clips = false
+
+        static let maxSides = 20_000
+
+        mutating func grow(_ p: CGPoint) {
+            guard p.x.isFinite, p.y.isFinite, abs(p.x) < 1e7, abs(p.y) < 1e7 else { return }
+            box = box.union(CGRect(origin: p, size: .zero))
+        }
+
+        mutating func move(_ p: CGPoint) {
+            endSubpath()
+            start = p; point = p; corners = [p]; straight = true
+            grow(p)
+        }
+
+        mutating func line(_ p: CGPoint) {
+            side(point, p)
+            point = p
+            grow(p)
+            if corners.count < 6 { corners.append(p) } else { straight = false }
+        }
+
+        mutating func curve(_ ps: [CGPoint]) {
+            ps.forEach { grow($0) }
+            if let l = ps.last { point = l }
+            straight = false
+        }
+
+        mutating func close() {
+            if point != start { side(point, start) }
+            point = start
+        }
+
+        mutating func rect(_ c: [CGPoint]) {
+            endSubpath()
+            for k in 0..<4 { side(c[k], c[(k + 1) % 4]); grow(c[k]) }
+            corners = c; straight = true
+            endSubpath()
+            point = c[0]; start = c[0]
+        }
+
+        private mutating func side(_ a: CGPoint, _ b: CGPoint) {
+            guard sides.count < Self.maxSides, abs(a.x - b.x) < 0.05 || abs(a.y - b.y) < 0.05 else { return }
+            sides.append((a, b))
+        }
+
+        /// A subpath that is an axis-aligned rectangle is kept as one (a thin filled one is a border).
+        mutating func endSubpath() {
+            defer { corners = [] }
+            var c = corners
+            if c.count == 5, abs(c[4].x - c[0].x) < 0.05, abs(c[4].y - c[0].y) < 0.05 { c.removeLast() }
+            guard straight, c.count == 4, rects.count < Self.maxSides else { return }
+            let b = PDFEditGeometry.bounds(c)
+            let atCorners = c.allSatisfy { (abs($0.x - b.minX) < 0.05 || abs($0.x - b.maxX) < 0.05) && (abs($0.y - b.minY) < 0.05 || abs($0.y - b.maxY) < 0.05) }
+            if atCorners { rects.append(b) }
+        }
     }
 
     private struct Marked {
         var mcid: Int?
         var actualText: PDFTextRun.ActualText?
+        /// Optional content (a layer).
+        var optional = false
     }
 
     /// Budgets for one page: form XObjects drawn (counting repeats) and the bytes of form content they run.
@@ -374,6 +466,8 @@ final class PDFPageContent {
         var gs = State()
         var stack: [State] = []
         var tm = CGAffineTransform.identity, tlm = CGAffineTransform.identity
+        /// The text position was set since the last show operator.
+        var positioned = true
         var textObject = 0
         var marked: [Marked] = []
         var formStack: [Int] = []
@@ -382,6 +476,18 @@ final class PDFPageContent {
         var decodedForms: [Int: [UInt8]] = [:]
         var items = 0, operators = 0
         var stopped = false
+        var path = Path()
+        /// Painting or ending the path: its sides become rules, and a pending W narrows the clip.
+        func paint(stroke: Bool, fill: Bool) {
+            if stroke, gs.lineWidth.isFinite {
+                let w = gs.lineWidth * abs(gs.ctm.a * gs.ctm.d - gs.ctm.b * gs.ctm.c).squareRoot()
+                for (a, b) in path.sides { rules.add(from: a, to: b, width: w) }
+            }
+            path.endSubpath()
+            if fill { for r in path.rects { rules.add(filled: r) } }
+            if path.clips, !path.box.isNull { gs.clip = gs.clip.map { PDFPageContent.intersect($0, path.box) } ?? path.box }
+            path = Path()
+        }
         func stop() {
             if !stopped { stopped = true; problems.append(PDFPageContent.tooMuchMessage) }
         }
@@ -412,7 +518,7 @@ final class PDFPageContent {
                     case "Q": if let g = stack.popLast() { gs = g }; saves -= 1
                     case "cm" where nums.count == 6:
                         gs.ctm = CGAffineTransform(a: n(0), b: n(1), c: n(2), d: n(3), tx: n(4), ty: n(5)).concatenating(gs.ctm)
-                    case "BT": tm = .identity; tlm = .identity; textObject += 1
+                    case "BT": tm = .identity; tlm = .identity; textObject += 1; positioned = true
                     case "ET": break
                     case "Tf":
                         if operands.count >= 2, let name = operands[operands.count - 2].value.name, let size = operands.last?.value.double {
@@ -430,14 +536,14 @@ final class PDFPageContent {
                     case "Tr": gs.tr = PDFNumber.int(n(0), clampedTo: 0...7)
                     case "Td", "TD":
                         if op == "TD" { gs.tl = -n(1) }
-                        tlm = CGAffineTransform(translationX: n(0), y: n(1)).concatenating(tlm); tm = tlm
+                        tlm = CGAffineTransform(translationX: n(0), y: n(1)).concatenating(tlm); tm = tlm; positioned = true
                     case "Tm" where nums.count == 6:
-                        tlm = CGAffineTransform(a: n(0), b: n(1), c: n(2), d: n(3), tx: n(4), ty: n(5)); tm = tlm
+                        tlm = CGAffineTransform(a: n(0), b: n(1), c: n(2), d: n(3), tx: n(4), ty: n(5)); tm = tlm; positioned = true
                     case "T*":
-                        tlm = CGAffineTransform(translationX: 0, y: -gs.tl).concatenating(tlm); tm = tlm
+                        tlm = CGAffineTransform(translationX: 0, y: -gs.tl).concatenating(tlm); tm = tlm; positioned = true
                     case "Tj", "TJ", "'", "\"":
                         if op == "\"", nums.count >= 2 { gs.tw = n(0); gs.tc = n(1) }
-                        if op == "'" || op == "\"" { tlm = CGAffineTransform(translationX: 0, y: -gs.tl).concatenating(tlm); tm = tlm }
+                        if op == "'" || op == "\"" { tlm = CGAffineTransform(translationX: 0, y: -gs.tl).concatenating(tlm); tm = tlm; positioned = true }
                         let elements: [(value: PDFValue, range: Range<Int>)]
                         if op == "TJ" { elements = operands.last?.elements ?? [] }
                         else if let last = operands.last, last.value.bytes != nil { elements = [(last.value, last.range)] }
@@ -451,21 +557,50 @@ final class PDFPageContent {
                         items += 1 + elements.count + elements.reduce(0) { $0 + ($1.value.bytes?.count ?? 0) }
                         if items > PDFPageContent.maxItems { stop(); break }
                         let x = show(op: op, stream: si, opRange: opStart..<r.upperBound, operands: ops, elements: elements,
-                                     gs: gs, tm: tm, textObject: textObject, marked: marked)
+                                     gs: gs, tm: tm, textObject: textObject, marked: marked, followsOn: !positioned)
+                        positioned = false
                         tm = CGAffineTransform(translationX: x, y: 0).concatenating(tm)
-                    case "g": gs.fill = [n(0)]
-                    case "rg": gs.fill = [n(0), n(1), n(2)]
-                    case "k": gs.fill = [n(0), n(1), n(2), n(3)]
+                    case "g": gs.fill = [n(0)]; gs.fillIsDevice = true
+                    case "rg": gs.fill = [n(0), n(1), n(2)]; gs.fillIsDevice = true
+                    case "k": gs.fill = [n(0), n(1), n(2), n(3)]; gs.fillIsDevice = true
                     case "sc", "scn": if !nums.isEmpty { gs.fill = nums }
                     case "cs":
+                        gs.fillIsDevice = true
                         switch operands.last?.value.name {
                         case "DeviceGray"?, "G"?: gs.fill = [0]
                         case "DeviceRGB"?, "RGB"?: gs.fill = [0, 0, 0]
                         case "DeviceCMYK"?, "CMYK"?: gs.fill = [0, 0, 0, 1]
-                        default: gs.fill = [0]
+                        default:
+                            gs.fill = [0]
+                            let space = operands.last?.value.name.flatMap { file.resolve(s.resources["ColorSpace"])?.dict?[$0] }
+                            let family = file.resolve(space)?.array?.first?.name ?? file.resolve(space)?.name ?? ""
+                            gs.fillIsDevice = ["ICCBased", "DeviceGray", "DeviceRGB", "DeviceCMYK"].contains(family)
                         }
+                    case "w": gs.lineWidth = n(0)
+                    case "m" where nums.count == 2: path.move(CGPoint(x: n(0), y: n(1)).applying(gs.ctm))
+                    case "l" where nums.count == 2: path.line(CGPoint(x: n(0), y: n(1)).applying(gs.ctm))
+                    case "c" where nums.count == 6, "v" where nums.count == 4, "y" where nums.count == 4:
+                        path.curve(stride(from: 0, to: nums.count - 1, by: 2).map { CGPoint(x: nums[$0], y: nums[$0 + 1]).applying(gs.ctm) })
+                    case "h": path.close()
+                    case "re" where nums.count == 4:
+                        path.rect([CGPoint(x: n(0), y: n(1)), CGPoint(x: n(0) + n(2), y: n(1)), CGPoint(x: n(0) + n(2), y: n(1) + n(3)),
+                                   CGPoint(x: n(0), y: n(1) + n(3))].map { $0.applying(gs.ctm) })
+                    case "W", "W*": path.clips = true
+                    case "n": paint(stroke: false, fill: false)
+                    case "S": paint(stroke: true, fill: false)
+                    case "s": path.close(); paint(stroke: true, fill: false)
+                    case "f", "F", "f*": paint(stroke: false, fill: true)
+                    case "B", "B*": paint(stroke: true, fill: true)
+                    case "b", "b*": path.close(); paint(stroke: true, fill: true)
                     case "gs":
-                        if let name = operands.last?.value.name, let eg = file.resolve(file.resolve(s.resources["ExtGState"])?.dict?[name])?.dict,
+                        let state = operands.last?.value.name
+                        let entry = state.flatMap { file.resolve(file.resolve(s.resources["ExtGState"])?.dict?[$0])?.dict }
+                        if let state {
+                            gs.states.removeAll { $0 == state }
+                            gs.states.append(state)
+                            if gs.states.count > 16 || file.resolve(entry?["SMask"])?.dict != nil { gs.repeatable = false }
+                        }
+                        if let name = state, let eg = entry,
                            let fa = file.resolve(eg["Font"])?.array, fa.count == 2, let size = file.resolve(fa[1]).double {
                             gs.font = ""
                             gs.fontSize = size
@@ -475,6 +610,7 @@ final class PDFPageContent {
                         }
                     case "BDC", "BMC":
                         var m = Marked()
+                        m.optional = operands.count >= (op == "BDC" ? 2 : 1) && operands[operands.count - (op == "BDC" ? 2 : 1)].value.name == "OC"
                         if op == "BDC", operands.count >= 2 {
                             let props = operands[operands.count - 1]
                             var dict = props.value.dict
@@ -521,11 +657,19 @@ final class PDFPageContent {
                             if let m = xd["Matrix"].flatMap({ file.resolve($0).array })?.compactMap({ file.resolve($0).double }), m.count == 6 {
                                 gs.ctm = CGAffineTransform(a: m[0], b: m[1], c: m[2], d: m[3], tx: m[4], ty: m[5]).concatenating(gs.ctm)
                             }
+                            // A form is drawn through its /BBox.
+                            if let b = xd["BBox"].flatMap({ file.resolve($0).array })?.compactMap({ file.resolve($0).double }), b.count == 4,
+                               b.allSatisfy({ $0.isFinite && abs($0) < 1e7 }) {
+                                let box = PDFEditGeometry.bounds([CGPoint(x: b[0], y: b[1]), CGPoint(x: b[2], y: b[1]), CGPoint(x: b[2], y: b[3]),
+                                                                  CGPoint(x: b[0], y: b[3])].map { $0.applying(gs.ctm) })
+                                gs.clip = gs.clip.map { PDFPageContent.intersect($0, box) } ?? box
+                            }
                             formStack.append(xn)
                             let savedTM = (tm, tlm)
                             run(streams.count - 1, depth: depth + 1)
                             formStack.removeLast()
                             (tm, tlm) = savedTM
+                            positioned = true
                             if stack.count > savedStack { stack.removeLast(stack.count - savedStack) }
                             gs = saved
                         }
@@ -543,6 +687,12 @@ final class PDFPageContent {
         for si in 0..<pageStreams { run(si, depth: 0) }
         // Codes the page shows count as evidence that they draw.
         for r in runs { if let f = fonts.font(key: r.fontKey) { for g in r.glyphs where !g.text.isEmpty || f.isComposite { f.noteUsed(fontGlyph(g)) } } }
+    }
+
+    /// The part two clips share; nothing in common is an empty box (not the null rectangle, which reads as "no clip").
+    static func intersect(_ a: CGRect, _ b: CGRect) -> CGRect {
+        let r = a.intersection(b)
+        return r.isNull ? CGRect(x: b.minX, y: b.minY, width: 0, height: 0) : r
     }
 
     private func fontGlyph(_ g: PDFGlyph) -> PDFEditFont.Glyph {
@@ -563,7 +713,7 @@ final class PDFPageContent {
 
     private func show(op: String, stream si: Int, opRange: Range<Int>, operands: [(value: PDFValue, range: Range<Int>)],
                       elements: [(value: PDFValue, range: Range<Int>)], gs: State, tm: CGAffineTransform, textObject: Int,
-                      marked: [Marked]) -> Double {
+                      marked: [Marked], followsOn: Bool) -> Double {
         let f = fonts.font(key: gs.fontKey)
         var x = 0.0
         var glyphs: [PDFGlyph] = []
@@ -605,7 +755,9 @@ final class PDFPageContent {
                                fontName: gs.font, fontKey: gs.fontKey, fontSize: gs.fontSize, fontSizeText: gs.fontSizeText,
                                textMatrix: tm, ctm: gs.ctm, hScale: gs.th, charSpacing: gs.tc, wordSpacing: gs.tw, rise: gs.rise,
                                renderMode: gs.tr, fill: gs.fill, glyphs: glyphs, endX: x, mcid: mcid, actualText: actual,
-                               textObject: textObject, fontFromGState: gs.fontFromGState))
+                               textObject: textObject, fontFromGState: gs.fontFromGState, followsOn: followsOn,
+                               clip: gs.clip, fillIsDevice: gs.fillIsDevice, states: gs.states,
+                               repeatable: gs.repeatable && !marked.contains(where: \.optional)))
         return x
     }
 
@@ -646,6 +798,16 @@ final class PDFPageContent {
             var lo: Double
             var hi: Double
             var hidden: Bool
+            /// A rule stands inside its words: rules here are a grid behind the text, not borders between cells.
+            var crossed: Bool
+            /// The box its last run is clipped to, along its direction.
+            var box: (lo: Double, hi: Double)?
+        }
+        /// A clip box along a direction.
+        func extent(_ clip: CGRect?, _ d: CGVector) -> (lo: Double, hi: Double)? {
+            guard let c = clip, c.width > 0, c.height > 0 else { return nil }
+            let s = [CGPoint(x: c.minX, y: c.minY), CGPoint(x: c.maxX, y: c.minY), CGPoint(x: c.maxX, y: c.maxY), CGPoint(x: c.minX, y: c.maxY)].map { Double($0.x * d.dx + $0.y * d.dy) }
+            return (s.min()!, s.max()!)
         }
         var built: [Building] = []
         var current: Building?
@@ -695,10 +857,17 @@ final class PDFPageContent {
         for r in runs where !r.glyphs.isEmpty {
             guard let m = measures(r) else { continue }
             let hidden = r.renderMode == 3 || r.renderMode == 7
+            let crossed = rules.crosses(direction: m.dir, baseline: m.perp, size: m.size, from: m.s0 + 0.3 * m.size, to: m.visible - 0.3 * m.size, slack: 0)
+            let box = extent(r.clip, m.dir)
             let joins = current.map { c in
-                c.stream == r.stream && c.dir.dx * m.dir.dx + c.dir.dy * m.dir.dy > 0.999
+                // Text clipped to two boxes side by side is in two cells, borders or not.
+                if let a = c.box, let b = box, b.lo >= a.hi - 0.5 { return false }
+                return c.stream == r.stream && c.dir.dx * m.dir.dx + c.dir.dy * m.dir.dy > 0.999
                     && abs(m.perp - c.perp) < 0.35 * max(m.size, c.size) && m.s0 >= c.end - 0.6 * max(m.size, c.size)
                     && m.s0 <= c.visibleEnd + 1.5 * max(m.size, c.size)
+                    // Text on the two sides of a table border is in two cells.
+                    && !(m.s0 - c.visibleEnd > 0.1 * m.size && !c.crossed && !crossed
+                         && rules.crosses(direction: c.dir, baseline: c.perp, size: max(m.size, c.size), from: c.visibleEnd, to: m.s0))
             } ?? false
             if joins {
                 // Changed in place: copying the line out and back copied its units for every run it gained, which
@@ -715,10 +884,12 @@ final class PDFPageContent {
                 current!.lo = min(current!.lo, m.lo); current!.hi = max(current!.hi, m.hi)
                 current!.size = max(current!.size, m.size)
                 current!.hidden = current!.hidden && hidden
+                current!.crossed = current!.crossed || crossed
+                current!.box = box
             } else {
                 if let c = current { built.append(c) }
                 current = Building(runs: [r.index], units: unitsOf(r), dir: m.dir, up: m.up, perp: m.perp, start: m.s0,
-                                   visibleEnd: m.visible, end: m.s1, size: m.size, stream: r.stream, lo: m.lo, hi: m.hi, hidden: hidden)
+                                   visibleEnd: m.visible, end: m.s1, size: m.size, stream: r.stream, lo: m.lo, hi: m.hi, hidden: hidden, crossed: crossed, box: box)
             }
         }
         if let c = current { built.append(c) }

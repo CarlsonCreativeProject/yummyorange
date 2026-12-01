@@ -2,14 +2,15 @@ import AppKit
 import QuartzCore
 
 /// The Clothesline: every new file YummyOrange makes can hang on a string just under the menu bar for a moment, then
-/// the string is pulled up into the notch. Resting the pointer on the notch drops it again with the files on it.
-/// Session only (nothing is saved but whether the welcome card was taken off: ClotheslineWelcome). A click selects a
+/// the string is pulled up into the notch. Resting the pointer on the notch drops it again with the files on it. Or it
+/// always hangs there (Show Clothesline › Keep Always Hanging; ClotheslineHanging.swift). Session only (nothing is saved but whether the welcome card was taken off: ClotheslineWelcome). A click selects a
 /// card (the panel then takes the keyboard without activating YummyOrange): Delete takes it off the line. Main thread.
 ///
 ///     Clothesline.shared.hang([url])   // adds files and runs the show sequence
 ///     Clothesline.shared.reveal()      // drops the line (a menu item), retract() gathers it
 ///     Clothesline.shared.turnOff()     // empties it and stops listening (the user picked the shelf instead)
 ///     Clothesline.shared.watchDrops()  // listens for files dragged to the notch (On the Clothesline, from launch)
+///     Clothesline.shared.keepHanging(true)   // it always hangs, or comes and goes again
 ///
 /// Launch hook for checks: DW_SELFCHECK_LINE="<file>|<file>|…" hangs those files 0.5 s after launch.
 final class Clothesline {
@@ -80,6 +81,16 @@ final class Clothesline {
 
     /// Whether drags are being watched (the monitors are installed).
     var isWatchingDrops: Bool { controller?.isWatchingDrops ?? false }
+
+    /// The line always hangs (except over full-screen apps), or comes and goes. Never from the command line.
+    func keepHanging(_ on: Bool) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        guard let c = controller ?? (on && Self.showsWindows() ? live() : nil) else { return }
+        c.keepHanging(on)
+    }
+
+    /// Whether it hangs for good now.
+    var isAlwaysOut: Bool { controller?.engine.alwaysOut ?? false }
 
     /// Whether this process shows windows (not the command line, self-tests or snapshots, which never make the panel).
     static var showsWindows: () -> Bool = { NSApp.map { ResultsPresenter.showsWindows($0.activationPolicy()) } ?? false }
@@ -223,6 +234,11 @@ protocol ClotheslineSurface: AnyObject {
     var ignoresMouse: Bool { get set }
     /// Left out of screen captures (screenshots, recordings, screen sharing).
     var excludedFromCapture: Bool { get set }
+    /// It hangs for good: out of Mission Control's way, and over other apps' windows but under the system's own
+    /// (notifications) …
+    var staysOut: Bool { get set }
+    /// … unless it is taking a drop, which can be let go over the menu bar.
+    var takesDrop: Bool { get set }
     var view: ClotheslineView { get }
     func show()
     func hide()
@@ -246,9 +262,10 @@ final class ClotheslinePanel: NSPanel {
         // isFloatingPanel resets the level to .floating, so it comes first: the line sits above the menu bar
         // (its string goes into the notch; clicks pass through everywhere but on cards).
         isFloatingPanel = true
-        level = .statusBar
-        collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        stay(false, takesDrop: false)
         hidesOnDeactivate = false
+        // Hide YummyOrange (Settings or an editor open) and Hide Others are for those windows, not for the line.
+        canHide = false
         becomesKeyOnlyIfNeeded = true
         ignoresMouseEvents = true
         acceptsMouseMovedEvents = true
@@ -256,6 +273,14 @@ final class ClotheslinePanel: NSPanel {
         animationBehavior = .none
         isExcludedFromWindowsMenu = true
         title = "Clothesline"
+    }
+
+    /// Out for a moment it is over everything; hanging for good it would cover notifications and Mission Control's Spaces.
+    func stay(_ on: Bool, takesDrop: Bool) {
+        let at: NSWindow.Level = on && !takesDrop ? .floating : .statusBar
+        if level != at { level = at }
+        let behavior: NSWindow.CollectionBehavior = [.canJoinAllSpaces, on ? .transient : .stationary, .fullScreenAuxiliary, .ignoresCycle]
+        if collectionBehavior != behavior { collectionBehavior = behavior }
     }
 
     /// The panel takes the keyboard only while a card is selected (a click selects one), never otherwise; it never
@@ -299,6 +324,8 @@ final class ClotheslinePanelSurface: ClotheslineSurface {
         get { panel.sharingType == .none }
         set { let type: NSWindow.SharingType = newValue ? .none : .readOnly; if panel.sharingType != type { panel.sharingType = type } }
     }
+    var staysOut = false { didSet { if staysOut != oldValue { panel.stay(staysOut, takesDrop: takesDrop) } } }
+    var takesDrop = false { didSet { if takesDrop != oldValue { panel.stay(staysOut, takesDrop: takesDrop) } } }
     func show() { panel.orderFrontRegardless() }
     func hide() { panel.orderOut(nil) }
     func geometryChanged(_ g: ClotheslineGeometry) { panel.setFrame(g.panelFrame, display: false) }
@@ -325,6 +352,8 @@ final class ClotheslineOffscreenSurface: ClotheslineSurface {
     private(set) var isShown = false
     var ignoresMouse = true
     var excludedFromCapture = false
+    var staysOut = false
+    var takesDrop = false
     private(set) var showCount = 0
     private(set) var hideCount = 0
     private(set) var hasKeyboard = false
@@ -420,6 +449,25 @@ final class ClotheslineController: ClotheslineViewHost {
     /// The line is out for a screenshot just taken (or about to come out for one): until it next goes away it is left
     /// out of screen captures, so the next screenshot doesn't catch it. Otherwise it can be captured like any window.
     private(set) var outForScreenshot = false
+    /// The line always hangs (Show Clothesline › Keep Always Hanging) …
+    private(set) var keepsHanging = false
+    /// … but not while a full-screen app has its display: there it comes and goes.
+    var fullScreenApp: () -> Bool = { false }
+    /// Calls back when the Space or the app in front changes (live: NSWorkspace; nil watches nothing).
+    var watchSpaces: ((@escaping () -> Void) -> [NSObjectProtocol])?
+    private var spaceObservers: [NSObjectProtocol] = []
+    /// A Space changes with an animation: the windows are looked at again once it is over.
+    static let spaceSettles = 0.8
+    /// Runs something a little later (tests hold on to it).
+    var later: (Double, @escaping () -> Void) -> Void = { delay, work in DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work) }
+    /// Whether macOS's own notch window is at a global screen point (live: SystemNotch).
+    var systemNotchAt: (CGPoint) -> Bool = { _ in false }
+    private var lastLook: ClotheslineEngine.Look?
+    /// When a line that always hangs was last looked over (`lookOver`).
+    private var lookedOverAt = -Double.infinity
+    static let lookOverEvery = 2.0
+    /// How long a drop on the notch is waited for before the line takes it by itself.
+    static let notchDropWait = 0.12
     /// The welcome card's file while an empty line should hold it (live: ClotheslineWelcome.wanted; nil: no welcome
     /// card, as in most tests and previews).
     var welcomeFile: (() -> URL?)?
@@ -459,6 +507,15 @@ final class ClotheslineController: ClotheslineViewHost {
         c.makeFlightSurface = { ClotheslineFlightPanelSurface(geometry: $0) }
         c.visibleFrame = { ClotheslineGeometry.preferredScreen()?.visibleFrame }
         c.welcomeFile = { ClotheslineWelcome.wanted() }
+        c.systemNotchAt = { SystemNotch.isAt($0) }
+        c.fullScreenApp = { FullScreenApp.isOn(ClotheslineGeometry.preferredScreen()) }
+        c.watchSpaces = { changed in
+            // The options change when the app in front hides the menu bar: full screen without a Space of its own.
+            let options = NSApp.observe(\.currentSystemPresentationOptions) { _, _ in DispatchQueue.main.async(execute: changed) }
+            return [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification].map {
+                NSWorkspace.shared.notificationCenter.addObserver(forName: $0, object: nil, queue: .main) { _ in changed() }
+            } + [options]
+        }
         engine.onWelcomeRemoval = { Settings.clotheslineWelcomeRemoved = $0 }
         c.startObserving()
         // The flight window is made ahead, between frames, so the first card picked up or flying in doesn't wait for it.
@@ -474,6 +531,7 @@ final class ClotheslineController: ClotheslineViewHost {
     deinit {
         monitors.forEach(monitorRemover)
         dropMonitors.forEach(monitorRemover)
+        stopWatchingSpaces()
         [screenObserver, motionObserver].compactMap { $0 }.forEach {
             NotificationCenter.default.removeObserver($0)
             NSWorkspace.shared.notificationCenter.removeObserver($0)
@@ -528,15 +586,69 @@ final class ClotheslineController: ClotheslineViewHost {
         if engine.state == .hidden { urls.forEach(place) } else { engine.hang(urls.reversed()) }
     }
 
+    // MARK: Always hanging
+
+    /// The line always hangs, or comes and goes: the pointer on the notch, new files.
+    func keepHanging(_ on: Bool) {
+        guard on != keepsHanging else { return }
+        keepsHanging = on
+        stopWatchingSpaces()
+        if on {
+            spaceObservers = watchSpaces?({ [weak self] in self?.spaceChanged() }) ?? []
+            installMonitorsIfNeeded()
+        }
+        placeWelcomeIfNeeded()
+        followFullScreen()
+    }
+
+    /// Out for good, unless a full-screen app has the display.
+    private func followFullScreen() {
+        engine.advance(to: now())
+        engine.setAlwaysOut(keepsHanging && !fullScreenApp())
+        sync()
+    }
+
+    /// Another Space or another app in front: looked at now, and once a Space's animation is over.
+    private func spaceChanged() {
+        guard keepsHanging else { return }
+        followFullScreen()
+        later(Self.spaceSettles) { [weak self] in
+            guard let self, self.keepsHanging else { return }
+            self.followFullScreen()
+        }
+    }
+
+    private func stopWatchingSpaces() {
+        for o in spaceObservers {
+            (o as? NSKeyValueObservation)?.invalidate()
+            NSWorkspace.shared.notificationCenter.removeObserver(o)
+        }
+        spaceObservers = []
+    }
+
+    /// As the pointer moves, every 2 s at most and with nothing in the hand: a full-screen app nothing told of, and the
+    /// files that are gone (they leave a line as it comes out, and this one never does again).
+    private func lookOver() {
+        guard keepsHanging, now() - lookedOverAt >= Self.lookOverEvery,
+              !ownsPress, engine.pressedCard == nil, engine.fileDrag == nil else { return }
+        lookedOverAt = now()
+        if engine.alwaysOut == fullScreenApp() { followFullScreen() }
+        if engine.alwaysOut && engine.state == .shown { engine.pruneMissing(nearby: true) }
+    }
+
     /// Turns the line off: empties it at once, stops the clock and the timer, orders the panel out, removes the
     /// pointer and drag monitors, stops taking drops and lets the card pictures go.
     func shutDown() {
         quiet = []
+        keepsHanging = false
+        stopWatchingSpaces()
         engine.advance(to: now())
         engine.reset()
         clock.stop()
         schedule(nil)
         surface.ignoresMouse = true
+        surface.staysOut = false
+        surface.takesDrop = false
         surface.view.acceptsFileDrops = false
         if surface.isShown { surface.hide() }
         endFlights()
@@ -587,7 +699,8 @@ final class ClotheslineController: ClotheslineViewHost {
         let g = engine.geometry
         let scene = p.flatMap { g.screenFrame.contains($0) || g.screenFrame.insetBy(dx: 0, dy: -2).contains($0) ? g.scenePoint(fromScreen: $0) : nil }
         engine.pointerMoved(to: scene)
-        sync()
+        lookOver()
+        sync(pointerOnly: true)
     }
 
     func clotheslineScroll(_ input: ClotheslineScrollInput) {
@@ -613,13 +726,18 @@ final class ClotheslineController: ClotheslineViewHost {
     private var ownsPress: Bool { engine.pressedCard != nil || engine.isDragging || engine.isMenuOpen || engine.cardDrag != nil }
 
     /// Brings the window, the clock, click-through, the keyboard and the wake-up timer in line with the engine.
-    func sync() {
+    /// `pointerOnly`: the pointer moved, which on a still line changes nothing that is drawn unless it changed the look.
+    func sync(pointerOnly: Bool = false) {
         placeWaiting()
         placeWelcomeIfNeeded()
         let hidden = engine.state == .hidden
-        if !hidden && !surface.isShown { surface.view.render(); surface.show() }
+        surface.staysOut = engine.alwaysOut
         // While hidden and ordered out there is nothing to draw (pointer moves cost a few comparisons).
-        if surface.isShown { surface.view.render() }
+        let look = engine.look
+        let still = pointerOnly && look == lastLook && !look.dragging && look.carried == nil && !engine.needsFrames
+        lastLook = look
+        if !hidden && !surface.isShown { surface.view.render(); surface.show() }
+        if surface.isShown && !still { surface.view.render() }
         // Clicks pass through everywhere except on cards, and during a scroll gesture (cards move under the pointer).
         // Not during a drag, the line's own or another app's: the drag session tracks the mouse itself, and the
         // panel would otherwise hide every drop target in the top 300 pt. The one exception: files dragged over the
@@ -627,6 +745,7 @@ final class ClotheslineController: ClotheslineViewHost {
         // file drags only then); and a card moved along the string by hand, which keeps the mouse until it is let go.
         let accepting = engine.acceptsDrop && !hidden
         surface.view.acceptsFileDrops = accepting
+        surface.takesDrop = accepting && (engine.pointer?.y ?? .infinity) < engine.geometry.lineY
         let overCard = engine.hoveredCard != nil && !engine.isDragging
         surface.ignoresMouse = hidden || !(accepting || engine.liftedCard != nil
             || (!engine.otherDrag && (overCard || engine.scroller.mode == .tracking)))
@@ -644,7 +763,8 @@ final class ClotheslineController: ClotheslineViewHost {
         }
         if hidden && !engine.needsFrames && surface.isShown { surface.hide() }
         if hidden && !engine.hasFlights { outForScreenshot = false }
-        surface.excludedFromCapture = outForScreenshot
+        // Hanging for good it would be in every screenshot.
+        surface.excludedFromCapture = outForScreenshot || engine.alwaysOut
         syncFlights()
         schedule(engine.needsFrames ? nil : engine.nextDeadline)
     }
@@ -657,7 +777,7 @@ final class ClotheslineController: ClotheslineViewHost {
         if engine.drawsInAir {
             if flightSurface == nil { flightSurface = makeFlightSurface?(engine.geometry) }
             guard let f = flightSurface else { return }
-            f.excludedFromCapture = engine.hasFlights || outForScreenshot
+            f.excludedFromCapture = engine.hasFlights || outForScreenshot || engine.alwaysOut
             f.view.render(engine: engine, source: surface.view)
             if !f.isShown { f.show() }
         } else {
@@ -705,7 +825,7 @@ final class ClotheslineController: ClotheslineViewHost {
         surface.geometryChanged(g)
         flightSurface?.geometryChanged(g)
         (clock as? ClotheslineDisplayClock)?.displayChanged()
-        sync()
+        if keepsHanging { followFullScreen() } else { sync() }
     }
 
     /// Pointer monitors (event driven; global mouse monitors need no Accessibility permission). Installed with the
@@ -815,6 +935,7 @@ final class ClotheslineController: ClotheslineViewHost {
             engine.advance(to: now())
             engine.fileDragReleased()
             pointerMoved(screen: p, buttonHeld: false)
+            takeNotchDrop(at: p)
         case .dragged:
             lastFed = p
             let own = ownsPress
@@ -846,6 +967,13 @@ final class ClotheslineController: ClotheslineViewHost {
         if engine.liftedCard != nil && escapeDown() {
             engine.advance(to: now())
             engine.cancelCardDrag()
+            sync()
+        }
+        // … and during a file drag held still: cancelled, letting go of the button is no drop.
+        if engine.fileDrag != nil && !engine.awaitingDrop && escapeDown() {
+            engine.advance(to: now())
+            dragWatch.finish()
+            engine.setFileDrag(nil)
             sync()
         }
         let p = pointerLocation()
@@ -899,6 +1027,18 @@ final class ClotheslineController: ClotheslineViewHost {
         installMonitorsIfNeeded()
         sync()
         return !added.isEmpty
+    }
+
+    /// Files let go on macOS's own window in the notch (`SystemNotch`), which takes the drop before the panel can: if it
+    /// hasn't come in a moment the line takes them (it only refers to files). `screen`: global coordinates.
+    private func takeNotchDrop(at screen: CGPoint) {
+        guard engine.awaitingDrop, let files = engine.fileDrag, !files.contains(where: Self.isPromise),
+              systemNotchAt(screen) else { return }
+        let p = engine.geometry.scenePoint(fromScreen: screen)
+        later(Self.notchDropWait) { [weak self] in
+            guard let self, self.engine.awaitingDrop, self.engine.fileDrag == files else { return }
+            _ = self.clotheslineDrop(files, at: p)
+        }
     }
 
     /// Promised files were let go over the panel (scene point): the gap stays open while their app writes them into a
@@ -1026,7 +1166,7 @@ final class ClotheslineController: ClotheslineViewHost {
 
 // MARK: - Module
 
-/// Registry entry: the launch hook, the Show Clothesline menu item, the preview snapshot and the self-tests. It adds
+/// Registry entry: the launch hook, the Show Clothesline menu, the preview snapshot and the self-tests. It adds
 /// no petals. Jobs reach the line through ResultsPresenter when Show Files In is Clothesline (ResultsShelf.swift).
 enum ClotheslineModule: FeatureModule {
     static var commands: [WheelCommand] { [] }
@@ -1039,7 +1179,11 @@ enum ClotheslineModule: FeatureModule {
         // choosing On the Clothesline again hangs its files back.
         ClotheslineMenuTarget.observeSettings()
         // On the Clothesline the line takes dropped files from the start, not only once a job has hung some.
-        if Settings.resultsDestination == .clothesline { ClotheslineMenuTarget.watchLine() }
+        // It always hangs from launch on, where that was chosen.
+        if Settings.resultsDestination == .clothesline {
+            ClotheslineMenuTarget.watchLine()
+            ClotheslineMenuTarget.keepLine(Settings.clotheslineHanging == .always)
+        }
         // Screenshots hang on the line while Hang screenshots is on and files show in the Clothesline. Not in
         // a self-test that calls this hook: it would watch the real clipboard (the screenshot self-test drives its own
         // watcher on named pasteboards).
@@ -1052,16 +1196,10 @@ enum ClotheslineModule: FeatureModule {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Clothesline.shared.hang(files) }
     }
 
-    /// Show Clothesline: drops the line with the files on it, for 2 s (6 s while VoiceOver runs), and tells VoiceOver
-    /// how many it holds. Always in the menu, dimmed while none of its files is still there. The cards themselves take
-    /// the mouse and VoiceOver's actions, and the keys once a click has selected one (Delete, the arrows, Esc, ⌘Z).
-    static func menuItems() -> [NSMenuItem] {
-        let item = NSMenuItem(title: ClotheslineMenuTarget.title, action: #selector(ClotheslineMenuTarget.showLine),
-                              keyEquivalent: "")
-        item.target = ClotheslineMenuTarget.shared
-        item.toolTip = "Drops the Clothesline with the files on it."
-        return [item, ScreenshotsMenu.shared.makeItem()]
-    }
+    /// Show Clothesline: always hanging, or on hover (ClotheslineMenu), and Show Now, which drops the line with the files
+    /// on it for 2 s (6 s while VoiceOver runs) and tells VoiceOver how many it holds. The cards themselves take the mouse
+    /// and VoiceOver's actions, and the keys once a click has selected one (Delete, the arrows, Esc, ⌘Z).
+    static func menuItems() -> [NSMenuItem] { [ClotheslineMenu.shared.makeItem(), ScreenshotsMenu.shared.makeItem()] }
 
     static func snapshot(_ id: String, files: [URL], options: ToolOptions) -> NSView? {
         guard id == "clothesline" else { return nil }
@@ -1073,6 +1211,7 @@ enum ClotheslineModule: FeatureModule {
         switch name {
         case "clothesline": return ClotheslineTests.run()
         case "clothesline-screenshots": return ClotheslineScreenshotsTests.run()
+        case "clothesline-hanging": return ClotheslineHangingTests.run()
         case "clothesline-perf": return ClotheslinePerfTests.run()
         default: return nil
         }
@@ -1139,7 +1278,7 @@ final class ScreenshotsMenu: NSObject, NSMenuDelegate, NSMenuItemValidation {
     }
 }
 
-/// The Show Clothesline menu item's target, and what happens to the line when Show Files In changes.
+/// Show Now's target, and what happens to the line when Show Files In (or how it hangs) changes.
 final class ClotheslineMenuTarget: NSObject, NSMenuItemValidation {
     /// Menu items hold their target weakly, so the target lives here for good.
     static let shared = ClotheslineMenuTarget()
@@ -1153,6 +1292,10 @@ final class ClotheslineMenuTarget: NSObject, NSMenuItemValidation {
     static var restoreLine: ([URL]) -> Void = { Clothesline.shared.hang($0) }
     /// Starts listening for files dragged to the notch (On the Clothesline). Self-tests swap it.
     static var watchLine: () -> Void = { Clothesline.shared.watchDrops() }
+    /// The line always hangs, or comes and goes. Self-tests swap it.
+    static var keepLine: (Bool) -> Void = { Clothesline.shared.keepHanging($0) }
+    /// Whether the line hangs for good now (Show Now would show nothing new). Self-tests swap it.
+    static var lineAlwaysOut: () -> Bool = { Clothesline.shared.isAlwaysOut }
     /// The files the line held (newest first) when another place was chosen for new files. They go back on the line
     /// when On the Clothesline is chosen again, so trying another choice costs nothing.
     private(set) static var parked: [URL] = []
@@ -1161,9 +1304,10 @@ final class ClotheslineMenuTarget: NSObject, NSMenuItemValidation {
 
     @objc func showLine() { Self.revealLine() }
 
-    /// Dimmed while none of the line's files is still on disk: choosing it would show nothing.
+    /// Dimmed while none of the line's files is still on disk, or while the line hangs for good: choosing it would show
+    /// nothing.
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        menuItem.action == #selector(showLine) ? Self.lineHasFiles() : true
+        menuItem.action == #selector(showLine) ? !Self.lineAlwaysOut() && Self.lineHasFiles() : true
     }
 
     /// Calls settingsChanged() whenever a setting changes, for as long as the app runs.
@@ -1186,6 +1330,7 @@ final class ClotheslineMenuTarget: NSObject, NSMenuItemValidation {
     static func settingsChanged() {
         if Settings.resultsDestination == .clothesline {
             watchLine()
+            keepLine(Settings.clotheslineHanging == .always)
             guard !parked.isEmpty else { return }
             let files = parked
             parked = []

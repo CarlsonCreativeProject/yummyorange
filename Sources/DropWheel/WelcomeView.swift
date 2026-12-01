@@ -535,6 +535,7 @@ struct WelcomeSwitchRow: View {
 /// reassurance.
 struct WelcomeSavedColumn: View {
     @WelcomeState private var results = Settings.resultsDestination
+    @WelcomeState private var detail = Settings.resultsDestination.detail
 
     var body: some View {
         VStack(alignment: .center, spacing: 16) {
@@ -543,7 +544,7 @@ struct WelcomeSavedColumn: View {
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(WelcomeCopy.revealTitle).font(.system(size: 14, weight: .medium))
-                        Text(results.detail).font(.caption).foregroundStyle(.secondary)
+                        Text(detail).font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 12)
@@ -562,7 +563,10 @@ struct WelcomeSavedColumn: View {
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .onReceive(NotificationCenter.default.publisher(for: Settings.didChange)) { _ in results = Settings.resultsDestination }
+        .onReceive(NotificationCenter.default.publisher(for: Settings.didChange)) { _ in
+            results = Settings.resultsDestination
+            detail = results.detail
+        }
     }
 }
 
