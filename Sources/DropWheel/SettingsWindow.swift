@@ -67,6 +67,7 @@ final class SettingsWindowController: NSWindowController {
     }
 
     func show(_ section: SettingsSection? = nil) {
+        MacScreenshotPreview.shared.update()   // in case its preview was turned on in the Screenshot app
         if !Self.isOpen {
             Self.isOpen = true
             SettingsModel.shared.objectWillChange.send()   // what the updater and the login status did while closed
@@ -192,8 +193,8 @@ final class SettingsModel: ObservableObject {
     static var followsLiveChanges: () -> Bool = { SettingsWindowController.isOpen }
 
     init() {
-        // Settings, and whether clipboard screenshots can still be read (the caption under Hang copied screenshots).
-        observers = [Settings.didChange, ClotheslineScreenshots.clipboardAccessDidChange].map {
+        // Settings, and whether clipboard screenshots can still be read (the caption under Hang screenshots).
+        observers = [Settings.didChange, ClotheslineScreenshots.accessDidChange].map {
             NotificationCenter.default.addObserver(forName: $0, object: nil, queue: .main) { [weak self] _ in
                 self?.objectWillChange.send()
             }
@@ -212,6 +213,9 @@ final class SettingsModel: ObservableObject {
         Binding(get: { Settings.resultsDestination }, set: { Settings.resultsDestination = $0 })
     }
     var screenshots: Binding<Bool> { Binding(get: { Settings.hangScreenshots }, set: { Settings.hangScreenshots = $0 }) }
+    var screenshotPreview: Binding<ScreenshotPreview> {
+        Binding(get: { Settings.screenshotPreview }, set: { MacScreenshotPreview.shared.choose($0) })
+    }
     var progress: Binding<Bool> { Binding(get: { Settings.showProgressHUD }, set: { Settings.showProgressHUD = $0 }) }
     var autoUpdate: Binding<Bool> {
         Binding(get: { Settings.checkForUpdatesAutomatically }, set: { Settings.checkForUpdatesAutomatically = $0 })
@@ -279,16 +283,26 @@ struct SettingsSectionView: View {
         Form {
             Section {
                 ResultsDestinationPicker(selection: model.results) {
-                    SettingLabel("Show new files", model.results.wrappedValue.detail)
+                    SettingLabel("Show files in", model.results.wrappedValue.detail)
                 }
-                // Copied screenshots go on the Clothesline or your shelf: with another choice the switch stays, dimmed,
-                // and says why.
+                // Screenshots go on the Clothesline or your shelf: with another choice the switch stays, dimmed, and says
+                // why.
                 Toggle(isOn: model.screenshots) {
-                    SettingLabel(model.results.wrappedValue == .shelf ? "Shelve copied screenshots" : "Hang copied screenshots",
+                    SettingLabel(model.results.wrappedValue == .shelf ? "Shelve screenshots" : "Hang screenshots",
                                  ScreenshotsSetting.detail(for: model.results.wrappedValue,
-                                                           clipboard: ClotheslineScreenshots.shared.clipboardAccess))
+                                                           clipboard: ClotheslineScreenshots.shared.clipboardAccess,
+                                                           folderRefused: ClotheslineScreenshots.shared.folderReadable == false))
                 }
                 .disabled(model.results.wrappedValue != .clothesline && model.results.wrappedValue != .shelf)
+                Picker(selection: model.screenshotPreview) {
+                    ForEach(ScreenshotPreview.allCases) { Text($0.title).tag($0) }
+                } label: {
+                    SettingLabel("Show screenshots in", ScreenshotsSetting.previewDetail(for: model.results.wrappedValue,
+                                                                                         hangs: model.screenshots.wrappedValue,
+                                                                                         preview: model.screenshotPreview.wrappedValue))
+                }
+                .pickerStyle(.menu)
+                .disabled(model.results.wrappedValue != .clothesline || !model.screenshots.wrappedValue)
                 Toggle(isOn: model.progress) {
                     SettingLabel("Show progress", "A banner in the top-right corner while files are worked on and when they’re saved. Long jobs and errors always show it.")
                 }
@@ -524,19 +538,27 @@ enum HoldKeySetting {
     }
 }
 
-/// The words under Hang copied screenshots: what it does when on (with what macOS will ask), why clipboard screenshots
-/// are skipped when they are, or how to make it available.
+/// The words under Hang screenshots: what it does when on (with what macOS will ask), why clipboard screenshots are
+/// skipped when they are, or how to make it available.
 enum ScreenshotsSetting {
-    static func detail(for destination: ResultsDestination, clipboard: ClotheslineScreenshots.ClipboardAccess = .allowed) -> String {
+    static func previewDetail(for destination: ResultsDestination, hangs: Bool, preview: ScreenshotPreview) -> String {
+        destination == .clothesline && hangs ? preview.detail : "Available while screenshots hang on the Clothesline."
+    }
+
+    static func detail(for destination: ResultsDestination, clipboard: ClotheslineScreenshots.ClipboardAccess = .allowed,
+                       folderRefused: Bool = false) -> String {
         guard destination == .clothesline || destination == .shelf else {
-            return "Available when new files show On a Shelf or On the Clothesline."
+            return "Available while Show files in is Shelf or Clothesline."
         }
         let saved = destination == .shelf
-            ? "Copy a screenshot (⌘C in its preview, or take it with Control) and it goes on your shelf, once."
-            : "Copy a screenshot (⌘C in its preview, or take it with Control) and it hangs on the Clothesline, once."
+            ? "Every screenshot you take goes on your shelf, copied or not."
+            : "Every screenshot you take hangs on the Clothesline, copied or not."
+        if folderRefused {
+            return saved + " They’re skipped now: allow YummyOrange your screenshot folder in System Settings › Privacy & Security › Files & Folders."
+        }
         switch clipboard {
         case .allowed:
-            return saved + " The copy is saved in Pictures › Clothesline; macOS asks once before YummyOrange can paste it."
+            return saved + " One taken with Control is saved in Pictures › Clothesline; macOS asks once before YummyOrange can paste it."
         case .declined:
             return saved + " Screenshots copied to the clipboard are skipped because pasting wasn’t allowed. Turn this off and on to be asked again."
         case .denied:

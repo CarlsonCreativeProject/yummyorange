@@ -3,21 +3,20 @@ import SwiftUI
 
 // Where a finished job's new files appear. Every job ends in `JobRunner.finish` (Jobs.swift): tools, conversions,
 // Zip, Split's parts, Merge, Snapshot, and every editor's Save through `JobRunner.report(saved:)`. With the default
-// setting each job's files open on a NEW shelf near the pointer (one job, one shelf); the other choices are the
-// Clothesline (the files hang under the notch for a moment, Clothesline.swift), a Finder window (what YummyOrange did
-// before) or nothing beyond the progress panel.
+// setting each job's files hang on the Clothesline under the notch for a moment (Clothesline.swift); the other choices
+// are your shelf, a Finder window (what YummyOrange did before) or nothing beyond the progress panel.
 //
 // Never from the command line: `--tool`, `--convert`, `--selftest` and `--snapshot` run with the activation policy
 // .prohibited and no run loop. The Float petal opens its own shelf and returns no files, so it never adds a second.
 
 // MARK: - The setting
 
-/// Where a finished job's new files appear (Settings › General › Show new files, and the menu's Show New Files).
+/// Where a finished job's new files appear (Settings › General › Show files in, and the menu's Show Files In).
 enum ResultsDestination: String, CaseIterable, Identifiable {
-    /// Your shelf (Open Shelf), which keeps its files; it comes forward with the job's files on it. The default.
+    /// Your shelf (Open Shelf), which keeps its files; it comes forward with the job's files on it.
     case shelf
     /// Hung on the string under the notch for a moment; the line pulls up into the notch and drops again when the
-    /// pointer rests there.
+    /// pointer rests there. The default.
     case clothesline
     /// Selected in a Finder window.
     case finder
@@ -29,9 +28,9 @@ enum ResultsDestination: String, CaseIterable, Identifiable {
     /// The pop-up and menu item title (title-style, as macOS menu items are).
     var title: String {
         switch self {
-        case .shelf: return "On a Shelf"
-        case .clothesline: return "On the Clothesline"
-        case .finder: return "In Finder"
+        case .shelf: return "Shelf"
+        case .clothesline: return "Clothesline"
+        case .finder: return "Finder"
         case .none: return "Don’t Show"
         }
     }
@@ -65,7 +64,7 @@ enum ResultsDestination: String, CaseIterable, Identifiable {
     }
 }
 
-/// `hasNotch`, worked out once and again only when the displays change: the Show New Files submenu asks each time it
+/// `hasNotch`, worked out once and again only when the displays change: the Show Files In submenu asks each time it
 /// opens, and going through the screens' notch areas took a tenth of a millisecond of that (2 ms at worst).
 private enum NotchCache {
     private static var value: Bool?
@@ -141,7 +140,7 @@ enum ResultsPresenter {
 
 // MARK: - Settings and menu controls
 
-/// The Show New Files pop-up, for Settings and the welcome tour.
+/// The Show Files In pop-up, for Settings and the welcome tour.
 struct ResultsDestinationPicker<Label: View>: View {
     let selection: Binding<ResultsDestination>
     @ViewBuilder let label: () -> Label
@@ -153,18 +152,18 @@ struct ResultsDestinationPicker<Label: View>: View {
             label()
         }
         .pickerStyle(.menu)
-        .accessibilityLabel("Show new files")
+        .accessibilityLabel("Show files in")
     }
 }
 
-/// The menu bar's Show New Files submenu: On a Shelf, On the Clothesline, In Finder, Don't Show, with a checkmark on
+/// The menu bar's Show Files In submenu: Shelf, Clothesline, Finder, Don't Show, with a checkmark on
 /// the current one.
 final class ResultsMenu: NSObject, NSMenuDelegate {
     /// Menu items hold their target weakly, so the target lives here for good.
     static let shared = ResultsMenu()
-    static let title = "Show New Files"
+    static let title = "Show Files In"
 
-    /// The "Show New Files" item with its submenu, checked for the current setting.
+    /// The "Show Files In" item with its submenu, checked for the current setting.
     func makeItem() -> NSMenuItem {
         let item = NSMenuItem(title: Self.title, action: nil, keyEquivalent: "")
         let menu = NSMenu(title: Self.title)
@@ -206,12 +205,12 @@ final class ResultsMenu: NSObject, NSMenuDelegate {
 
 // MARK: - Module
 
-/// No petals. `--selftest results-shelf`, and `--snapshot menu` (the menu-bar menu with Show New Files open).
+/// No petals. `--selftest results-shelf`, and `--snapshot menu` (the menu-bar menu with Show Files In open).
 enum ResultsShelf: FeatureModule {
     static var commands: [WheelCommand] { [] }
 
-    /// `--snapshot menu <out.png> [--opt results=shelf|clothesline|finder|none] [--opt dark=true]`: the menu-bar menu as AppDelegate
-    /// builds it, with the Show New Files submenu open. Menus are drawn by the window server, which can't render
+    /// `--snapshot menu <out.png> [--opt results=shelf|clothesline|finder|none] [--opt dark=true] [--opt open=screenshots]`: the menu-bar menu as AppDelegate
+    /// builds it, with the Show Files In (or Screenshots) submenu open. Menus are drawn by the window server, which can't render
     /// offscreen, so this draws the real menu's items (titles, checkmarks, submenu, shortcuts, disabled lines) in a
     /// menu-like panel. Settings options apply to this snapshot only; nothing is saved.
     static func snapshot(_ id: String, files: [URL], options: ToolOptions) -> NSView? {
@@ -219,8 +218,11 @@ enum ResultsShelf: FeatureModule {
         guard id == "menu" else { return nil }
         AppShell.useSnapshotSettings(options)
         let menu = AppDelegate.makeMenu(target: nil)
-        let open = menu.items.first { $0.submenu?.title == ResultsMenu.title }
-        if let sub = open?.submenu { ResultsMenu.shared.update(sub) }
+        let title = options.string("open", "") == "screenshots" ? ScreenshotsMenu.title : ResultsMenu.title
+        let open = menu.items.first { $0.submenu?.title == title }
+        if let sub = open?.submenu {
+            if title == ScreenshotsMenu.title { ScreenshotsMenu.shared.update(sub) } else { ResultsMenu.shared.update(sub) }
+        }
         return MenuSnapshotView(menu: menu, open: open)
     }
 

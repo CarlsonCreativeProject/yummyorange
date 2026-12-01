@@ -1816,6 +1816,40 @@ final class ClotheslineEngine {
         return true
     }
 
+    /// Whether the very file at `url` is on the line: a card whose own file was moved away, or put in the Trash, isn't it.
+    func holds(_ url: URL) -> Bool {
+        let path = Self.identity(url)
+        return items.contains { item in
+            guard Self.identity(item.url) == path else { return false }
+            return item.reference?.filePathURL.map { Self.identity($0) == path } ?? true
+        }
+    }
+
+    /// Hangs a file at the front of a line that is away, without bringing it out: it is simply there next time.
+    func placeQuietly(_ url: URL) {
+        catchUp()
+        let url = url.absoluteURL
+        guard state == .hidden, fileExists(url) else { return }
+        pruneMissing()
+        let again = items.filter { Self.identity($0.url) == Self.identity(url) }.map(\.id)
+        items.removeAll { again.contains($0.id) }
+        discard(again)
+        let item = ClotheslineItem(id: UUID(), url: url, reference: Self.reference(for: url))
+        items.insert(item, at: 0)
+        if items.count > Self.capacity {
+            let dropped = items[Self.capacity...].map(\.id)
+            items.removeLast(items.count - Self.capacity)
+            discard(dropped)
+        }
+        var card = Card(id: item.id, width: widthFor(url), slot: ClotheslineSpring(0, damping: Self.slotDamping, response: Self.slotResponse),
+                        drop: ClotheslineSpring(0, damping: Self.dropDamping, response: Self.dropResponse))
+        card.jitter = Self.jitter(for: url)
+        cards[item.id] = card
+        layout(newIDs: Set(items.map(\.id)))
+        scroller.scroll(to: 0, animated: false)
+        onItemsChange?()
+    }
+
     // MARK: The welcome card
 
     /// The card that stands in for an empty line (ClotheslineWelcome), while it hangs; nil otherwise.

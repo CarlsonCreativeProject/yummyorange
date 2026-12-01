@@ -102,8 +102,8 @@ enum WelcomeCopy {
     static let savedTitle = "Where copies go"
     static let savedBody = "Each result lands in the same folder as the file you dropped, named after it. Nothing is "
         + "overwritten: lake.png becomes lake.jpg, then lake 2.jpg."
-    static let revealTitle = "Show new files"
-    /// What the current Show new files choice does (the line under it on the saved page).
+    static let revealTitle = "Show files in"
+    /// What the current Show files in choice does (the line under it on the saved page).
     static var revealDetail: String { Settings.resultsDestination.detail }
     static let savedCaption = "The file you drop is never changed.\nChange this any time in Settings."
 

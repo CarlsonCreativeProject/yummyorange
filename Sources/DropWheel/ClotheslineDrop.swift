@@ -1,7 +1,7 @@
 import AppKit
 import UniformTypeIdentifiers
 
-// Dropping files on the Clothesline. While Show New Files is On the Clothesline, a file dragged from anywhere (Finder,
+// Dropping files on the Clothesline. While Show Files In is Clothesline, a file dragged from anywhere (Finder,
 // another app, a YummyOrange window) and held at the notch drops the line, even an empty one. Over the line a ghost card
 // (the card to be, translucent, with an open clothespin) shows where the files will hang, the cards on either side
 // slide apart to make room and the string glows brighter; releasing hangs the files there. Once the files have been

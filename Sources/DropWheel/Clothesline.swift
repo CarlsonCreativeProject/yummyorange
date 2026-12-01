@@ -32,6 +32,12 @@ final class Clothesline {
         live().hang([url], from: point)
     }
 
+    /// Puts a screenshot on the line without bringing the line out.
+    func placeQuietly(_ url: URL) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        live().placeQuietly(url)
+    }
+
     /// Drops the line showing every file. Nothing happens when the line is empty.
     func reveal() {
         dispatchPrecondition(condition: .onQueue(.main))
@@ -47,6 +53,9 @@ final class Clothesline {
 
     /// The files on the line, newest first.
     var files: [URL] { controller?.engine.urls ?? [] }
+
+    /// Whether a file is on the line: the very file, not one that has since taken the place of a card's (moved or trashed).
+    func holds(_ url: URL) -> Bool { controller?.engine.holds(url) ?? false }
 
     /// Whether any file on the line is still on disk (deleted and trashed files stay on the line until it next
     /// drops, which takes them off).
@@ -486,9 +495,43 @@ final class ClotheslineController: ClotheslineViewHost {
         sync()
     }
 
+    /// Screenshots waiting for the line to have gone away, so putting them on it can't turn it round.
+    private(set) var quiet: [URL] = []
+
+    /// A screenshot goes to the front of the line without bringing it out. On a line that is out it drops in like any
+    /// file, where it can be seen; on one going away it waits for it to have gone.
+    func placeQuietly(_ url: URL) {
+        engine.advance(to: now())
+        if engine.state == .retracting {
+            quiet.append(url)
+        } else if engine.state == .hidden {
+            place(url)
+        } else {
+            hang([url])
+            return
+        }
+        sync()
+    }
+
+    private func place(_ url: URL) {
+        let before = Set(engine.items.map(\.id))
+        engine.placeQuietly(url)
+        surface.view.announceAdded(engine.items.filter { !before.contains($0.id) })
+        installMonitorsIfNeeded()
+    }
+
+    /// Those that waited: quietly once the line is away; dropped in if it came back out instead.
+    private func placeWaiting() {
+        guard !quiet.isEmpty, engine.state != .retracting else { return }
+        let urls = quiet
+        quiet = []
+        if engine.state == .hidden { urls.forEach(place) } else { engine.hang(urls.reversed()) }
+    }
+
     /// Turns the line off: empties it at once, stops the clock and the timer, orders the panel out, removes the
     /// pointer and drag monitors, stops taking drops and lets the card pictures go.
     func shutDown() {
+        quiet = []
         engine.advance(to: now())
         engine.reset()
         clock.stop()
@@ -571,6 +614,7 @@ final class ClotheslineController: ClotheslineViewHost {
 
     /// Brings the window, the clock, click-through, the keyboard and the wake-up timer in line with the engine.
     func sync() {
+        placeWaiting()
         placeWelcomeIfNeeded()
         let hidden = engine.state == .hidden
         if !hidden && !surface.isShown { surface.view.render(); surface.show() }
@@ -983,7 +1027,7 @@ final class ClotheslineController: ClotheslineViewHost {
 // MARK: - Module
 
 /// Registry entry: the launch hook, the Show Clothesline menu item, the preview snapshot and the self-tests. It adds
-/// no petals. Jobs reach the line through ResultsPresenter when Show New Files is On the Clothesline (ResultsShelf.swift).
+/// no petals. Jobs reach the line through ResultsPresenter when Show Files In is Clothesline (ResultsShelf.swift).
 enum ClotheslineModule: FeatureModule {
     static var commands: [WheelCommand] { [] }
 
@@ -996,10 +1040,13 @@ enum ClotheslineModule: FeatureModule {
         ClotheslineMenuTarget.observeSettings()
         // On the Clothesline the line takes dropped files from the start, not only once a job has hung some.
         if Settings.resultsDestination == .clothesline { ClotheslineMenuTarget.watchLine() }
-        // Copied screenshots hang on the line while Hang Copied Screenshots is on and new files go to the line. Not in
+        // Screenshots hang on the line while Hang screenshots is on and files show in the Clothesline. Not in
         // a self-test that calls this hook: it would watch the real clipboard (the screenshot self-test drives its own
         // watcher on named pasteboards).
-        if !ClotheslineModule.isSelfTest { ClotheslineScreenshots.shared.start() }
+        if !ClotheslineModule.isSelfTest {
+            MacScreenshotPreview.shared.start()
+            ClotheslineScreenshots.shared.start()
+        }
         let env = ProcessInfo.processInfo.environment
         guard let files = Clothesline.selfCheckFiles(env), !files.isEmpty else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Clothesline.shared.hang(files) }
@@ -1013,11 +1060,7 @@ enum ClotheslineModule: FeatureModule {
                               keyEquivalent: "")
         item.target = ClotheslineMenuTarget.shared
         item.toolTip = "Drops the Clothesline with the files on it."
-        let shots = NSMenuItem(title: ClotheslineMenuTarget.screenshotsTitle, action: #selector(ClotheslineMenuTarget.toggleScreenshots),
-                               keyEquivalent: "")
-        shots.target = ClotheslineMenuTarget.shared
-        shots.toolTip = "Copy a screenshot (⌘C in its preview, or take it with Control) and it hangs on the Clothesline."
-        return [item, shots]
+        return [item, ScreenshotsMenu.shared.makeItem()]
     }
 
     static func snapshot(_ id: String, files: [URL], options: ToolOptions) -> NSView? {
@@ -1039,7 +1082,64 @@ enum ClotheslineModule: FeatureModule {
     }
 }
 
-/// The Show Clothesline menu item's target, and what happens to the line when Show New Files changes.
+/// The menu bar's Screenshots submenu: what shows a screenshot as it is taken, the Clothesline or macOS's own preview,
+/// with a checkmark on the current one; none while Hang screenshots is off in Settings, and choosing one turns it on.
+/// Dimmed while Show Files In isn't Clothesline (screenshots then go on your shelf, or nowhere).
+final class ScreenshotsMenu: NSObject, NSMenuDelegate, NSMenuItemValidation {
+    /// Menu items hold their target weakly, so the target lives here for good.
+    static let shared = ScreenshotsMenu()
+    static let title = "Screenshots"
+    static let elsewhere = "Available while Show Files In is Clothesline."
+
+    /// The "Screenshots" item with its submenu, checked for the current setting.
+    func makeItem() -> NSMenuItem {
+        let item = NSMenuItem(title: Self.title, action: nil, keyEquivalent: "")
+        let menu = NSMenu(title: Self.title)
+        for choice in ScreenshotPreview.allCases {
+            let entry = NSMenuItem(title: choice.title, action: #selector(choose(_:)), keyEquivalent: "")
+            entry.target = self
+            entry.representedObject = choice.rawValue
+            menu.addItem(entry)
+        }
+        menu.delegate = self
+        item.submenu = menu
+        update(menu)
+        return item
+    }
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        Self.followMacOS()
+        update(menu)
+    }
+
+    /// macOS's preview turned on again in the Screenshot app: the checkmark follows. Self-tests swap it.
+    static var followMacOS: () -> Void = { MacScreenshotPreview.shared.followMacOS() }
+    static var chosen: (ScreenshotPreview) -> Void = { MacScreenshotPreview.shared.choose($0) }
+
+    private var isAvailable: Bool { Settings.resultsDestination == .clothesline }
+
+    /// Checks the current choice and unchecks the other. Only what changed is set: this runs as the submenu opens.
+    func update(_ menu: NSMenu) {
+        let current = isAvailable && Settings.hangScreenshots ? Settings.screenshotPreview : nil
+        for entry in menu.items {
+            let choice = (entry.representedObject as? String).flatMap(ScreenshotPreview.init(rawValue:))
+            let state: NSControl.StateValue = choice != nil && choice == current ? .on : .off
+            if entry.state != state { entry.state = state }
+            let tip = isAvailable ? choice?.detail : Self.elsewhere
+            if entry.toolTip != tip { entry.toolTip = tip }
+        }
+    }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool { isAvailable }
+
+    @objc func choose(_ sender: NSMenuItem) {
+        guard isAvailable, let choice = (sender.representedObject as? String).flatMap(ScreenshotPreview.init(rawValue:)) else { return }
+        Self.chosen(choice)
+        sender.menu.map(update)
+    }
+}
+
+/// The Show Clothesline menu item's target, and what happens to the line when Show Files In changes.
 final class ClotheslineMenuTarget: NSObject, NSMenuItemValidation {
     /// Menu items hold their target weakly, so the target lives here for good.
     static let shared = ClotheslineMenuTarget()
@@ -1061,22 +1161,9 @@ final class ClotheslineMenuTarget: NSObject, NSMenuItemValidation {
 
     @objc func showLine() { Self.revealLine() }
 
-    static let screenshotsTitle = "Hang Copied Screenshots"
-    /// The same switch's name while new files go on your shelf.
-    static let shelfScreenshotsTitle = "Shelve Copied Screenshots"
-    /// Turns Hang copied screenshots on or off (the same switch as in Settings › General).
-    @objc func toggleScreenshots() { Settings.hangScreenshots.toggle() }
-
     /// Dimmed while none of the line's files is still on disk: choosing it would show nothing.
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        if menuItem.action == #selector(toggleScreenshots) {
-            let state: NSControl.StateValue = Settings.hangScreenshots ? .on : .off
-            if menuItem.state != state { menuItem.state = state }
-            let title = Settings.resultsDestination == .shelf ? Self.shelfScreenshotsTitle : Self.screenshotsTitle
-            if menuItem.title != title { menuItem.title = title }
-            return Settings.screenshotsHaveAPlace
-        }
-        return menuItem.action == #selector(showLine) ? Self.lineHasFiles() : true
+        menuItem.action == #selector(showLine) ? Self.lineHasFiles() : true
     }
 
     /// Calls settingsChanged() whenever a setting changes, for as long as the app runs.

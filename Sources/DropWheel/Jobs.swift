@@ -126,7 +126,7 @@ enum JobRunner {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { unhide(outputs) }
         reportToHUD(outputs, errors)
         // Every file this job made, even when some inputs failed: on a new shelf, in Finder, or nowhere
-        // (Settings › Show new files). See ResultsShelf.swift.
+        // (Settings › Show files in). See ResultsShelf.swift.
         ResultsPresenter.present(outputs)
     }
 }

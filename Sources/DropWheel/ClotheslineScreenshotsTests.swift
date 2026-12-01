@@ -18,7 +18,10 @@ enum ClotheslineScreenshotsTests {
         do { try switching(c) } catch { c.check(false, "settings setup", error.localizedDescription) }
         do { try clipboardAccess(c) } catch { c.check(false, "clipboard access setup", error.localizedDescription) }
         settingsWindow(c)
-        do { try copiedOnly(c) } catch { c.check(false, "copied-only setup", error.localizedDescription) }
+        menu(c)
+        do { try everyScreenshot(c) } catch { c.check(false, "every-screenshot setup", error.localizedDescription) }
+        macPreview(c)
+        do { try quietly(c) } catch { c.check(false, "quietly setup", error.localizedDescription) }
         captions(c)
         origin(c)
         flight(c)
@@ -345,7 +348,7 @@ enum ClotheslineScreenshotsTests {
         let store = SettingsMemoryStore()
         Settings.defaults = store
         defer { Settings.defaults = saved }
-        c.check(Settings.hangScreenshots, "Hang copied screenshots is on by default")
+        c.check(Settings.hangScreenshots, "Hang screenshots is on by default")
         var posted = 0
         let token = NotificationCenter.default.addObserver(forName: Settings.didChange, object: nil, queue: nil) { _ in posted += 1 }
         Settings.hangScreenshots = false
@@ -363,9 +366,13 @@ enum ClotheslineScreenshotsTests {
         co.clipboardFolder = { pictures }
         co.makePasteboard = { spy }
         var hung: [(String, CGPoint)] = []
-        co.hang = { hung.append(($0.lastPathComponent, $1)) }
+        co.hang = { hung.append(($0.lastPathComponent, $1 ?? CGPoint(x: -1, y: -1))) }
+        co.screenshotFolder = { dir }
+        co.modifiers = { [] }
+        var capturing = false
+        co.captures = { capturing ? [7] : [] }
         var onLine: [URL] = []
-        co.lineFiles = { onLine }
+        co.isShown = { onLine.contains($0) }
         let pointer = CGPoint(x: 300, y: 500)
         co.pointer = { pointer }
         // Live: real timers and the helper observed (the pasteboard is still the named one).
@@ -374,19 +381,19 @@ enum ClotheslineScreenshotsTests {
         co.start()
         func state() -> String { "clipboard \(co.clipboardWatcher?.isPolling ?? false), helper \(co.helper.isObserving)" }
         RunLoop.current.run(until: Date().addingTimeInterval(0.05))
-        c.check(!co.isWatching && co.clipboardWatcher == nil, "new files in Finder: nothing watches (no poll, no helper observer)", state())
+        c.check(!co.isWatching && co.clipboardWatcher == nil && co.folderWatcher == nil, "files shown in Finder: nothing watches (no poll, no helper observer, no file events)", state())
         Settings.resultsDestination = .shelf
         RunLoop.current.run(until: Date().addingTimeInterval(0.05))
         c.check(co.clipboardWatcher?.isPolling == true && co.helper.isObserving,
-                "On a Shelf: copied screenshots are watched too (they go on your shelf)", state())
+                "Shelf: screenshots are watched too (they go on your shelf)", state())
         Settings.resultsDestination = .clothesline
         RunLoop.current.run(until: Date().addingTimeInterval(0.05))
-        c.check(co.clipboardWatcher?.isPolling == true && co.helper.isObserving,
-                "On the Clothesline: the change count is polled and the helper observed", state())
+        c.check(co.clipboardWatcher?.isPolling == true && co.helper.isObserving && co.folderWatcher != nil,
+                "Clothesline: the change count is polled, the helper observed and the screenshot folder watched", state())
         Settings.hangScreenshots = false
         RunLoop.current.run(until: Date().addingTimeInterval(0.05))
-        c.check(co.clipboardWatcher == nil && !co.helper.isObserving && !co.isWatching,
-                "Hang copied screenshots off: the poll stopped, the helper no longer observed", state())
+        c.check(co.clipboardWatcher == nil && !co.helper.isObserving && co.folderWatcher == nil && !co.isWatching,
+                "Hang screenshots off: the poll stopped, the helper no longer observed, the folder no longer watched", state())
         Settings.hangScreenshots = true
         RunLoop.current.run(until: Date().addingTimeInterval(0.05))
         let back = co.isWatching
@@ -398,34 +405,61 @@ enum ClotheslineScreenshotsTests {
         Settings.resultsDestination = .clothesline
         RunLoop.current.run(until: Date().addingTimeInterval(0.05))
         let a = try shot(dir.appendingPathComponent("Screenshot a.png"))
-        co.found(a, from: pointer)
-        co.found(a, from: pointer)
+        co.found(a)
+        co.found(a)
         let alias = dir.appendingPathComponent("Screenshot a renamed.png")
         try FileManager.default.moveItem(at: a, to: alias)
-        co.found(alias, from: .zero)
+        co.found(alias)
         let b = try shot(dir.appendingPathComponent("Screenshot b.png"))
         onLine = [b]
-        co.found(b, from: pointer)
+        co.found(b)
         c.check(hung.map(\.0) == ["Screenshot a.png"] && hung.first?.1 == pointer,
                 "each screenshot is hung once (by file, whatever its name), never one already on the line", "\(hung.map(\.0))")
 
         // Turned off: something the watcher still reports isn't hung.
         Settings.hangScreenshots = false
         let c1 = try shot(dir.appendingPathComponent("Screenshot after off.png"))
-        co.found(c1, from: pointer)
+        co.found(c1)
         Settings.hangScreenshots = true
         RunLoop.current.run(until: Date().addingTimeInterval(0.05))
         c.check(hung.count == 1, "a screenshot reported after the switch was turned off isn't hung", "\(hung.map(\.0))")
 
-        // A copied screenshot, live: saved in the Clothesline folder and hung from the pointer, without being asked.
+        // A Control screenshot, live (the poll and the read on their own): saved in the Clothesline folder and hung from
+        // the pointer.
         hung = []
-        co.helper.isRunning = { true }
-        co.helper.helperChanged(launched: true)
+        capturing = true
+        RunLoop.current.run(until: Date().addingTimeInterval(0.4))
         spy.put(png(), .png)
+        capturing = false
         let clip = Date().addingTimeInterval(3)
         while hung.isEmpty && Date() < clip { RunLoop.current.run(until: Date().addingTimeInterval(0.05)) }
         c.check(hung.count == 1 && hung.first?.1 == pointer && hung.first?.0.hasPrefix("Screenshot ") == true,
-                "live: a copied screenshot is saved in the Clothesline folder and hung from the pointer", "\(hung.map(\.0))")
+                "live: a clipboard screenshot is saved in the Clothesline folder and hung from the pointer", "\(hung.map(\.0))")
+
+        // A screenshot saved to the folder, live (real file events): hung once, though it changes again after; a picture
+        // without macOS's mark, a recording, a hidden file and an old screenshot aren't.
+        hung = []
+        co.drops = { false }
+        co.helper.helperChanged(launched: true)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        let hidden = dir.appendingPathComponent(".Screenshot landing.png")
+        _ = try shot(hidden)
+        let saved1 = dir.appendingPathComponent("Screenshot landing.png")
+        try FileManager.default.moveItem(at: hidden, to: saved1)
+        _ = try shot(dir.appendingPathComponent("picture.png"), marked: false)
+        _ = try shot(dir.appendingPathComponent("Screen Recording.mov"))
+        let old = try shot(dir.appendingPathComponent("Screenshot old.png"))
+        var dates = URLResourceValues()
+        dates.creationDate = Date().addingTimeInterval(-60)
+        var oldURL = old
+        try oldURL.setResourceValues(dates)
+        let deadline = Date().addingTimeInterval(4)
+        while hung.isEmpty && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.05)) }
+        try? (saved1 as NSURL).setResourceValue(["Red"], forKey: .tagNamesKey)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.8))
+        c.check(hung.map(\.0) == ["Screenshot landing.png"],
+                "live: a screenshot macOS saves hangs once; an unmarked picture, a recording, a hidden file and an old screenshot don't", "\(hung.map(\.0))")
+        c.check(hung.first?.1 == CGPoint(x: -1, y: -1), "with the drop off it is put on the line quietly", "\(hung.map(\.1))")
         co.stop()
         c.check(!co.isWatching, "stop() leaves nothing watching")
         Settings.resultsDestination = .shelf
@@ -445,9 +479,12 @@ enum ClotheslineScreenshotsTests {
         co.makePasteboard = { spy }
         co.live = false
         co.hang = { _, _ in }
-        co.lineFiles = { [] }
-        var running = false
-        co.helper.isRunning = { running }
+        co.isShown = { _ in false }
+        co.screenshotFolder = { pictures }
+        co.modifiers = { [] }
+        var capturing = false
+        co.captures = { capturing ? [7] : [] }
+        co.helper.isRunning = { false }
         co.start()
         defer { co.stop(); Settings.resultsDestination = .shelf }
         if #available(macOS 15.4, *) {
@@ -459,16 +496,16 @@ enum ClotheslineScreenshotsTests {
         let denied = co.clipboardAccess
         spy.denies = false
         var notes = 0
-        let token = NotificationCenter.default.addObserver(forName: ClotheslineScreenshots.clipboardAccessDidChange, object: nil, queue: nil) { _ in notes += 1 }
+        let token = NotificationCenter.default.addObserver(forName: ClotheslineScreenshots.accessDidChange, object: nil, queue: nil) { _ in notes += 1 }
         defer { NotificationCenter.default.removeObserver(token) }
-        // A copied screenshot whose read the user declines (the system's paste prompt).
-        running = true
-        co.helper.helperChanged(launched: true)
+        // A Control screenshot whose read the user declines (the system's paste prompt).
+        capturing = true
+        co.tick()
         spy.declining = true
         spy.put(png(), .png)
+        capturing = false
         co.clipboardWatcher?.poll()
         spy.declining = false
-        running = false
         let declined = co.clipboardAccess
         Settings.hangScreenshots = false
         Settings.hangScreenshots = true
@@ -477,53 +514,306 @@ enum ClotheslineScreenshotsTests {
                 "denied \(denied), declined \(declined), \(notes) notices, then \(co.clipboardAccess)")
     }
 
-    /// The app's rule (since 24 Nov 2026): taking a screenshot hangs nothing; copying it does, once per screenshot.
-    static func copiedOnly(_ c: Checker) throws {
+    /// Runs the coordinator on a made-up clock, with no timers and no real clipboard, folder, keys or line.
+    final class Rig {
+        let co = ClotheslineScreenshots()
+        let spy = SpyPasteboard()
+        let dir: URL, pictures: URL
+        var time = 100.0
+        var capturing = false
+        var recording = false
+        var held: NSEvent.ModifierFlags = []
+        var line: [String] = []
+        var log: [String] = []
+
+        init(drop: Bool = true) throws {
+            dir = try ClotheslineScreenshotsTests.scratch("every")
+            pictures = try ClotheslineScreenshotsTests.scratch("every-clip")
+            co.live = false
+            co.isEnabled = { true }
+            co.drops = { drop }
+            co.screenshotFolder = { [dir] in dir }
+            co.clipboardFolder = { [pictures] in pictures }
+            co.makePasteboard = { [spy] in spy }
+            co.pointer = { CGPoint(x: 800, y: 500) }
+            co.isShown = { _ in false }
+            co.followPreview = {}
+            co.clock = { [unowned self] in self.time }
+            co.helper.now = { [unowned self] in self.time }
+            co.helper.isRunning = { true }
+            co.modifiers = { [unowned self] in self.held }
+            co.captures = { [unowned self] in self.capturing ? self.recording ? [7, 9] : [7] : self.recording ? [9] : [] }
+            co.hang = { [unowned self] url, point in
+                self.line.insert(url.lastPathComponent, at: 0)
+                self.log.append(point == nil ? "quiet" : "fly")
+            }
+            co.start()
+        }
+
+        deinit {
+            co.stop()
+            try? FileManager.default.removeItem(at: dir)
+            try? FileManager.default.removeItem(at: pictures)
+        }
+
+        func wait(_ seconds: Double) { time += seconds }
+        func poll() { co.tick(); co.clipboardWatcher?.poll() }
+        func copy(_ width: Int) { spy.put(ClotheslineScreenshotsTests.png(width: width, height: 60), .png) }
+        func land(_ name: String) throws {
+            let url = try ClotheslineScreenshotsTests.shot(dir.appendingPathComponent(name))
+            co.folderWatcher?.onFile?(url)
+        }
+    }
+
+    /// The app's rule (since 1 Dec 2026): every screenshot hangs, copied or not, once. The order of things is the one
+    /// measured on macOS 27.2 (ClotheslineShots.swift).
+    static func everyScreenshot(_ c: Checker) throws {
+        // A saved one.
+        do {
+            let r = try Rig()
+            try r.land("Screenshot 1.png")
+            c.check(r.line == ["Screenshot 1.png"] && r.log == ["fly"], "Clothesline: a saved screenshot flies up to the line", "\(r.log)")
+            try r.land("Screenshot 1.png")
+            try r.land("Screenshot 2.png")
+            c.check(r.line == ["Screenshot 2.png", "Screenshot 1.png"], "…each once", "\(r.line)")
+        }
+        do {
+            let r = try Rig(drop: false)
+            try r.land("Screenshot q.png")
+            c.check(r.log == ["quiet"], "macOS Screenshot Preview: it is put on the line quietly", "\(r.log)")
+            // ⌘C in the preview, in Markup, anywhere.
+            for i in 0..<3 { r.wait(1); r.copy(90 + i); r.poll() }
+            c.check(r.line.count == 1 && r.spy.reads == 0, "…and ⌘C in the preview or Markup adds nothing and isn’t read", "\(r.line), \(r.spy.reads) reads")
+        }
+        // ⌃⌘⇧4: the image is on the clipboard as screencapture goes; seen while it still runs, or just after.
+        for late in [false, true] {
+            let r = try Rig()
+            r.capturing = true; r.poll(); r.wait(2); r.poll()
+            if late { r.capturing = false }
+            r.copy(70); r.wait(late ? 0.2 : 0); r.poll()
+            if !late {
+                c.check(r.spy.reads == 0, "⌃⌘⇧4: not read while the selection is still up")
+                r.wait(0.02); r.capturing = false; r.co.tick()
+            }
+            c.check(r.line.count == 1 && r.line[0].hasPrefix("Screenshot") && r.log == ["fly"],
+                    "⌃⌘⇧4\(late ? " (seen just after)" : ""): hung from the clipboard, once", "\(r.line)")
+            r.wait(0.1); r.copy(71); r.poll(); r.wait(1); r.copy(72); r.poll()
+            c.check(r.line.count == 1, "…and the next image copied isn’t, however soon", "\(r.line)")
+        }
+        // ⌃⌘⇧3 with the keys held on, its process seen or not: one image.
+        for seen in [false, true] {
+            let r = try Rig()
+            r.held = [.control, .command, .shift]; r.poll()
+            if seen { r.capturing = true; r.poll(); r.wait(0.1); r.capturing = false; r.poll() }
+            r.wait(0.1); r.copy(60); r.poll()
+            for i in 0..<5 { r.wait(0.5); r.copy(61 + i); r.poll() }
+            c.check(r.line.count == 1, "⌃⌘⇧3 with the keys held on: one image", "\(r.line)")
+            r.held = []; r.poll(); r.wait(5)
+            r.held = [.control, .command, .shift]; r.poll(); r.wait(0.2); r.copy(80); r.poll()
+            c.check(r.line.count == 2, "…and pressed again, another", "\(r.line)")
+        }
+        // ⌃⌘⇧3 when screencapture was too quick to be seen: the keys tell.
+        do {
+            let r = try Rig()
+            r.held = [.control, .option, .command, .shift]; r.co.tick(); r.held = []
+            r.wait(0.2); r.copy(169); r.poll()
+            c.check(r.line.isEmpty && r.spy.reads == 0, "another app’s ⌃⌥⌘⇧ shortcut that copies an image is never read", "\(r.line)")
+            r.held = [.control, .command, .shift]; r.co.tick(); r.held = []
+            r.wait(0.2); r.copy(170); r.poll()
+            c.check(r.line.count == 1, "⌃⌘⇧3: hung from the clipboard", "\(r.line)")
+            r.wait(0.2); r.copy(171); r.poll(); r.wait(30); r.copy(172); r.poll()
+            c.check(r.line.count == 1, "an image copied anywhere else hangs nothing", "\(r.line)")
+        }
+        // ⌘⇧5 open, or recording: an image copied meanwhile.
+        do {
+            let r = try Rig()
+            r.capturing = true; r.poll(); r.wait(20)
+            r.copy(44); r.poll(); r.wait(20); r.co.tick()
+            r.capturing = false; r.co.tick()
+            c.check(r.line.isEmpty && r.spy.reads == 0, "an image copied while ⌘⇧5 is open or records is never read", "\(r.line)")
+        }
+        // Control screenshots while ⌘⇧5 records.
+        do {
+            let r = try Rig()
+            r.recording = true; r.poll(); r.wait(20); r.poll()
+            r.capturing = true; r.poll(); r.wait(1.5); r.poll()
+            r.copy(51); r.poll(); r.wait(0.02); r.capturing = false; r.co.tick()
+            c.check(r.line.count == 1, "⌃⌘⇧4 during a recording: hung", "\(r.line)")
+            r.wait(5); r.copy(52); r.poll(); r.wait(20); r.recording = false; r.poll()
+            c.check(r.line.count == 1, "…an image copied during it isn’t", "\(r.line)")
+        }
+        // Esc, then something copied.
+        do {
+            let r = try Rig()
+            r.capturing = true; r.poll(); r.wait(2); r.capturing = false; r.poll()
+            r.wait(1); r.copy(45); r.poll()
+            c.check(r.line.isEmpty && r.spy.reads == 0, "⌘⇧4, Esc, then an image copied: not a screenshot", "\(r.line)")
+        }
+        // Turned off.
+        do {
+            let r = try Rig()
+            let watcher = r.co.folderWatcher
+            r.co.isEnabled = { false }
+            r.co.update()
+            watcher?.onFile?(try shot(r.dir.appendingPathComponent("Screenshot late.png")))
+            c.check(r.line.isEmpty && !r.co.isWatching, "turned off, nothing watches and nothing hangs", "\(r.line)")
+        }
+    }
+
+    /// A screenshot put on the line while macOS's preview shows it: the line stays away.
+    static func quietly(_ c: Checker) throws {
+        let dir = try scratch("quietly")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let e = hiddenLine()
+        func run(_ seconds: Double) { let end = e.time + seconds; while e.time < end - 1e-6 { e.advance(to: min(end, e.time + 1.0 / 120)) } }
+        let older = e.items.map(\.id)
+        let q = try shot(dir.appendingPathComponent("Screenshot quiet.png"))
+        let reveals = e.revealCount
+        e.placeQuietly(q)
+        run(1)
+        c.check(e.state == .hidden && e.revealCount == reveals && e.items.first?.url == q.absoluteURL && e.items.dropFirst().map(\.id) == older && !e.needsFrames,
+                "put on quietly: first on the line, which stays away and still")
+        e.placeQuietly(q)
+        c.check(e.items.filter { $0.url == q.absoluteURL }.count == 1, "…once")
+        // A name used again (no date in macOS's names): the card's file was moved away, another took its place.
+        let moved = dir.appendingPathComponent("moved.png")
+        let held = e.holds(q)
+        try FileManager.default.moveItem(at: q, to: moved)
+        _ = try shot(q)
+        c.check(held && !e.holds(q), "another file under a moved one’s name is a new screenshot")
+        try FileManager.default.removeItem(at: q)
+        try FileManager.default.moveItem(at: moved, to: q)
+        c.check(e.holds(q), "…and the moved one back is the line’s")
+        e.reveal()
+        run(1)
+        c.check(e.state == .shown && (e.pose(e.items[0].id)?.alpha ?? 0) > 0.9, "…and it is there when the line next comes out")
+        e.placeQuietly(try shot(dir.appendingPathComponent("Screenshot out.png")))
+        c.check(e.items.first?.url == q.absoluteURL, "the engine takes none quietly while the line is out (the controller hangs it)")
+        run(5)
+        let full = ClotheslineEngine(geometry: .builtInSample)
+        full.fileExists = { _ in true }
+        full.hang((0..<ClotheslineEngine.capacity).map { URL(fileURLWithPath: "/tmp/full \($0).png") })
+        while full.state != .hidden && full.time < 30 { full.advance(to: full.time + 1.0 / 120) }
+        full.placeQuietly(q)
+        c.check(full.items.count == ClotheslineEngine.capacity && full.items.first?.url == q.absoluteURL, "a full line lets its oldest file go", "\(full.items.count) \(full.state)")
+        // The controller: on a line going away it waits; on one that is out it drops in.
+        let clock = ClotheslineManualClock()
+        var t = 0.0
+        let engine = ClotheslineEngine(geometry: .builtInSample)
+        let co = ClotheslineController(engine: engine, surface: ClotheslineOffscreenSurface(engine: engine), clock: clock, now: { t })
+        func tick(_ seconds: Double) { let end = t + seconds; while t < end - 1e-6 { t += 1.0 / 120; co.tick(at: t) } }
+        let a = try shot(dir.appendingPathComponent("a.png")), b = try shot(dir.appendingPathComponent("b.png")), d = try shot(dir.appendingPathComponent("d.png"))
+        co.placeQuietly(a)
+        tick(1)
+        c.check(engine.state == .hidden && engine.urls == [a.absoluteURL], "controller: quietly on a line that is away")
+        co.reveal()
+        tick(1)
+        co.placeQuietly(b)
+        tick(0.5)
+        c.check(engine.state != .hidden && engine.urls.first == b.absoluteURL, "controller: on a line that is out it drops in")
+        co.retract()
+        tick(0.02)
+        let going = engine.state
+        co.placeQuietly(d)
+        let waited = co.quiet == [d] && !engine.urls.contains(d.absoluteURL)
+        tick(3)
+        c.check(going == .retracting && waited && engine.state == .hidden && engine.urls.first == d.absoluteURL && co.quiet.isEmpty,
+                "controller: on a line going away it waits, and doesn’t turn it round", "\(going) \(waited) \(engine.state)")
+    }
+
+    /// macOS's own preview, off only while the Clothesline shows screenshots.
+    static func macPreview(_ c: Checker) {
         let saved = Settings.defaults
         Settings.defaults = SettingsMemoryStore()
         defer { Settings.defaults = saved }
-        Settings.resultsDestination = .clothesline
+        var system: Bool?
+        var writes = 0
+        let m = MacScreenshotPreview()
+        m.read = { system }
+        m.write = { system = $0; writes += 1 }
+        c.check(Settings.screenshotPreview == .clothesline && Settings.hangScreenshots && Settings.resultsDestination == .clothesline,
+                "by default screenshots show on the Clothesline")
+        m.choose(.macOS); m.choose(.clothesline); m.giveBack()
+        c.check(writes == 0, "nothing is changed outside a running app")
+        m.start()
+        defer { m.stop() }
+        c.check(system == false && Settings.macPreviewWas == "unset", "at launch macOS’s preview is turned off")
+        m.choose(.macOS)
+        c.check(system == nil && Settings.screenshotPreview == .macOS && Settings.macPreviewWas == nil, "macOS Screenshot Preview: it is back as it was", "\(String(describing: system))")
+        m.choose(.clothesline)
+        c.check(system == false && Settings.screenshotPreview == .clothesline, "Clothesline: off again")
+        Settings.hangScreenshots = false
+        c.check(system == nil, "Hang screenshots off: back")
         Settings.hangScreenshots = true
-        let pictures = try scratch("copied-only pictures")
-        defer { try? FileManager.default.removeItem(at: pictures) }
-        let spy = SpyPasteboard()
-        let co = ClotheslineScreenshots()
-        co.live = false
-        co.clipboardFolder = { pictures }
-        co.makePasteboard = { spy }
-        var hung: [String] = []
-        co.hang = { url, _ in hung.append(url.lastPathComponent) }
-        co.lineFiles = { [] }
-        var running = false
-        co.helper.isRunning = { running }
-        co.start()
-        defer { co.stop() }
-        c.check(co.isWatching && co.clipboardWatcher != nil, "On the Clothesline the clipboard is watched")
-        // A screenshot is taken (the helper starts): nothing hangs.
-        running = true
-        co.helperChanged(launched: true)
-        c.check(hung.isEmpty, "taking a screenshot hangs nothing", "\(hung)")
-        // ⌘C in its preview: hung once; ⌘C again (twice more) adds nothing.
-        spy.put(png(width: 90, height: 60), .png)
-        co.clipboardWatcher?.poll()
-        spy.put(png(width: 90, height: 61), .png)
-        co.clipboardWatcher?.poll()
-        spy.put(png(width: 90, height: 62), .png)
-        co.clipboardWatcher?.poll()
-        c.check(hung.count == 1 && hung.first?.hasPrefix("Screenshot") == true,
-                "copying the screenshot hangs it once, however many times ⌘C is pressed", "\(hung)")
-        // The next screenshot, copied: hung once more.
-        co.helperChanged(launched: false)
-        co.helperChanged(launched: true)
-        spy.put(png(width: 120, height: 60), .png)
-        co.clipboardWatcher?.poll()
-        c.check(hung.count == 2, "the next screenshot, copied, hangs once more", "\(hung)")
-        // An image copied when no screenshot is on screen (the helper long gone): never.
-        running = false
-        co.helper.now = { CACurrentMediaTime() + 60 }
-        spy.put(png(width: 140, height: 60), .png)
-        co.clipboardWatcher?.poll()
-        c.check(hung.count == 2, "an image copied anywhere else hangs nothing", "\(hung)")
+        let again = system
+        Settings.resultsDestination = .shelf
+        let shelf = system
+        Settings.resultsDestination = .clothesline
+        c.check(again == false && shelf == nil && system == false, "…on: off; files on your shelf: back; on the Clothesline: off")
+        m.giveBack()
+        c.check(system == nil && Settings.screenshotPreview == .clothesline, "quitting gives it back, and the choice stays")
+        m.update()
+        c.check(system == false, "…for the next launch")
+        // The person turns it on in ⌘⇧5's Options.
+        system = true
+        m.update()
+        c.check(system == true && Settings.screenshotPreview == .macOS && Settings.macPreviewWas == nil, "turned on again in the Screenshot app: the choice follows")
+        m.choose(.clothesline)
+        c.check(system == false && Settings.macPreviewWas == "on", "chosen again, off again")
+        m.giveBack()
+        c.check(system == true, "…and given back on")
+        // Off before YummyOrange.
+        Settings.screenshotPreview = .clothesline
+        system = false
+        Settings.macPreviewWas = nil
+        m.update(); m.giveBack()
+        c.check(system == false && Settings.macPreviewWas == nil, "already off before: left as it was")
+        m.choose(.macOS)
+        c.check(system == true, "…until macOS Screenshot Preview is chosen, which turns it on")
+        m.choose(.clothesline); system = false; Settings.macPreviewWas = nil; m.update()
+        system = true
+        m.update()
+        c.check(system == true && Settings.screenshotPreview == .macOS, "already off before, then turned on in the Screenshot app: the choice follows too")
+        // The screenshot folder is refused: nothing would show them, so macOS's preview is back.
+        system = nil; Settings.macPreviewWas = nil
+        m.choose(.clothesline)
+        let off = system
+        Settings.screenshotFolderRefused = "/Users/x/Desktop"
+        NotificationCenter.default.post(name: ClotheslineScreenshots.accessDidChange, object: nil)
+        let refused = system
+        Settings.screenshotFolderRefused = nil
+        NotificationCenter.default.post(name: ClotheslineScreenshots.accessDidChange, object: nil)
+        c.check(off == false && refused == nil && system == false && Settings.screenshotPreview == .clothesline,
+                "the screenshot folder refused: macOS’s preview is back, until it is allowed")
+    }
+
+    /// The menu's Screenshots submenu.
+    static func menu(_ c: Checker) {
+        let saved = Settings.defaults, savedChosen = ScreenshotsMenu.chosen, savedFollow = ScreenshotsMenu.followMacOS
+        Settings.defaults = SettingsMemoryStore()
+        defer { Settings.defaults = saved; ScreenshotsMenu.chosen = savedChosen; ScreenshotsMenu.followMacOS = savedFollow }
+        ScreenshotsMenu.followMacOS = {}
+        ScreenshotsMenu.chosen = { Settings.screenshotPreview = $0; Settings.hangScreenshots = true }
+        let item = ScreenshotsMenu.shared.makeItem()
+        guard let sub = item.submenu else { c.check(false, "Screenshots has a submenu"); return }
+        func look() -> [String] {
+            ScreenshotsMenu.shared.menuNeedsUpdate(sub)
+            return sub.items.map { (($0.state == .on) ? "✓" : "") + $0.title + (ScreenshotsMenu.shared.validateMenuItem($0) ? "" : " (dimmed)") }
+        }
+        c.check(item.title == "Screenshots" && look() == ["✓Clothesline", "macOS Screenshot Preview"], "Screenshots: Clothesline (checked, the default), macOS Screenshot Preview", "\(look())")
+        sub.performActionForItem(at: 1)
+        c.check(Settings.screenshotPreview == .macOS && look() == ["Clothesline", "✓macOS Screenshot Preview"], "one or the other, never both", "\(look())")
+        sub.performActionForItem(at: 0)
+        c.check(Settings.screenshotPreview == .clothesline && look() == ["✓Clothesline", "macOS Screenshot Preview"], "…and back", "\(look())")
+        Settings.hangScreenshots = false
+        let none = look()
+        sub.performActionForItem(at: 0)
+        c.check(none == ["Clothesline", "macOS Screenshot Preview"] && Settings.hangScreenshots, "turned off in Settings, neither is checked, and choosing one turns screenshots on", "\(none)")
+        for d in [ResultsDestination.shelf, .finder, .none] {
+            Settings.resultsDestination = d
+            c.check(look() == ["Clothesline (dimmed)", "macOS Screenshot Preview (dimmed)"], "\(d.title): both dimmed", "\(look())")
+        }
+        c.check(sub.items.allSatisfy { !($0.toolTip ?? "").isEmpty && $0.target != nil }, "every item has a target and an explanation")
     }
 
     /// The words under the switch and on the cards.
@@ -531,16 +821,17 @@ enum ClotheslineScreenshotsTests {
         let on = ScreenshotsSetting.detail(for: .clothesline)
         let declined = ScreenshotsSetting.detail(for: .clothesline, clipboard: .declined)
         let denied = ScreenshotsSetting.detail(for: .clothesline, clipboard: .denied)
-        c.check(on.contains("hangs on the Clothesline") && on.contains("⌘C") && on.contains("Pictures › Clothesline") && on.contains("macOS asks")
+        c.check(ScreenshotsSetting.detail(for: .clothesline, folderRefused: true).contains("Files & Folders"), "a refused screenshot folder is explained")
+        c.check(on.contains("hangs on the Clothesline") && on.contains("copied or not") && on.contains("Pictures › Clothesline") && on.contains("macOS asks")
                 && !on.contains("fly") && !on.contains("Ones "),
-                "the caption says what it does (copying a screenshot hangs it; no motion words) and that macOS asks before YummyOrange can paste", on)
+                "the caption says what it does (every screenshot hangs; no motion words) and that macOS asks before YummyOrange can paste", on)
         c.check(declined.contains("skipped") && declined.contains("Turn this off and on") && denied.contains("Paste from Other Apps")
                 && !denied.contains("Turn this off"),
                 "after a declined prompt, or with Deny set, it says clipboard screenshots are skipped and how to get them back")
 
         // A dimmed row dims its name too (the explanation stays readable).
         func darkest(enabled: Bool) -> Int {
-            let label = SettingLabel("Hang copied screenshots").disabled(!enabled).padding(6).background(Color.white)
+            let label = SettingLabel("Hang screenshots").disabled(!enabled).padding(6).background(Color.white)
                 .environment(\.colorScheme, .light)
             let hosted = AppShellTests.hosted(label)
             hosted.window.appearance = NSAppearance(named: .aqua)
@@ -586,10 +877,10 @@ enum ClotheslineScreenshotsTests {
         let shelf = switches(.shelf), line = switches(.clothesline), finder = switches(.finder)
         c.check(shelf.count == 4 && line.count == 4 && finder.count == 4 && shelf.disabled == line.disabled
                 && finder.disabled == line.disabled + 1,
-                "the copied-screenshots switch is shown with Show new files, on for a shelf or the Clothesline and dimmed (not hidden) otherwise",
+                "the screenshots switch is shown with Show files in: dimmed (not hidden) but for Shelf and Clothesline",
                 "shelf: \(shelf.disabled) of \(shelf.count) dimmed; clothesline: \(line.disabled); finder: \(finder.disabled)")
         c.check(ScreenshotsSetting.detail(for: .clothesline).contains("Clothesline") && ScreenshotsSetting.detail(for: .shelf).contains("your shelf")
-                && ScreenshotsSetting.detail(for: .finder).contains("On a Shelf or On the Clothesline")
+                && ScreenshotsSetting.detail(for: .finder).contains("Shelf or Clothesline")
                 && ScreenshotsSetting.detail(for: .clothesline).hasSuffix(".") && ScreenshotsSetting.detail(for: .none).hasSuffix("."),
                 "its explanation says what it does, or how to turn it on")
     }

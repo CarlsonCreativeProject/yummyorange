@@ -122,7 +122,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
-  <key>NSDesktopFolderUsageDescription</key><string>YummyOrange saves the files it makes next to the ones you drop on it, which may be on your Desktop.</string>
+  <key>NSDesktopFolderUsageDescription</key><string>YummyOrange saves the files it makes next to the ones you drop on it, which may be on your Desktop, and hangs the screenshots macOS saves there on the Clothesline.</string>
   <key>NSDocumentsFolderUsageDescription</key><string>YummyOrange saves the files it makes next to the ones you drop on it, which may be in your Documents folder.</string>
   <key>NSDownloadsFolderUsageDescription</key><string>YummyOrange saves the files it makes next to the ones you drop on it, which may be in your Downloads folder, and saves the videos and sounds from links you drop on it there.</string>
   <key>NSRemovableVolumesUsageDescription</key><string>YummyOrange saves the files it makes next to the ones you drop on it, which may be on an external drive.</string>

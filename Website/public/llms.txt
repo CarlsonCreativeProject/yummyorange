@@ -6,7 +6,7 @@ Key facts:
 - Price: free. Licence: MIT. Source: https://github.com/furqan4545/yummyorange
 - Download: https://yummyorange.com/downloads/YummyOrange.dmg (notarized by Apple; updates itself)
 - The gesture: drag a file, press ⇧ Shift (Convert wheel: file formats), ⌘ Command (Tools wheel: compress, edit, trim, PDF tools) or ⌥ Option (Actions wheel: copy, AirDrop, zip, move).
-- Results are saved next to the original as new files; the original is never changed. New files can appear on a shelf near the pointer or on the Clothesline, a line of cards under the MacBook notch.
+- Results are saved next to the original as new files; the original is never changed. New files, and every screenshot you take, hang on the Clothesline, a line of cards under the MacBook notch; new files can go on a shelf instead.
 - Converts images (JPG, PNG, HEIC, WebP, TIFF, AVIF, GIF, BMP, PDF), video (MP4, MOV, MKV, WebM, AVI, WMV, GIF, MP3), audio (MP3, M4A, WAV, FLAC, OGG, Opus, AIFF, WMA), PDF (to DOCX, TXT, Markdown, EPUB, PPTX, XLSX, PNG, JPG, SVG), documents (DOCX, DOC, RTF, HTML, TXT, Markdown, ODT, Pages to PDF and each other), spreadsheets (XLSX, XLS, ODS, CSV, TSV), slides (PPTX, PPT) and subtitles (SRT, VTT).
 - PDF tools: Edit PDF (change a line's text in place in its own font, add text), Organize pages, Merge, Split Pages, Compress, Compress to a size, Add/Remove Password, PDF/A, Extract Text (with OCR).
 - Image tools: Compress, Compress to a size, Resize, Crop, Annotate, Redact, Add Background, Remove background, Strip Metadata, Read QR Code, Collage, Make PDF.

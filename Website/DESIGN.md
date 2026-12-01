@@ -40,7 +40,7 @@ rubber-banding, reduced motion).
 ## Direction
 
 - **Product.** A macOS menu-bar app: drag any file, tap a key mid-drag, and a radial wheel opens under the pointer;
-  let go on a petal to convert, edit or act on the file. New files appear on a shelf or on the Clothesline.
+  let go on a petal to convert, edit or act on the file. New files appear on the Clothesline or on a shelf.
 - **Character.** Quick, tactile, a little playful.
 - **World.** The app's own welcome page: a dahlia-pink surface with a butter glow, cream petals, black key caps,
   wooden clothespins on a glowing string.

@@ -36,7 +36,7 @@ enum MenuBarTests {
         let updater = UpdaterTests.idleUpdater()
         UpdateMenuTarget.shared.updater = updater
         let menu = AppDelegate.makeMenu(target: nil)
-        let expected = ["Show New Files", "Launch at Login", "—", "Open Shelf", "Show Clothesline", "Hang Copied Screenshots", "—",
+        let expected = ["Show Files In", "Launch at Login", "—", "Open Shelf", "Show Clothesline", "Screenshots", "—",
                         "Welcome Tour…", FounderMail.title, "—", UpdateMenu.checkTitle, "Settings…", "Quit YummyOrange"]
         c.check("the menu, in order: where new files show and login; the shelf and the line; help (Welcome Tour…, Talk to the Founder…); updates, Settings… and Quit",
                 titles(menu) == expected, titles(menu).joined(separator: " | "))

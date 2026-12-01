@@ -288,7 +288,7 @@ extension ClotheslineTests {
         let none = off.engine.items.isEmpty && ClotheslineWelcome.wanted() == nil
             && !FileManager.default.fileExists(atPath: ClotheslineWelcome.url.path)
         Settings.resultsDestination = .clothesline
-        c.check(none, "welcome: no welcome card while Show New Files isn't On the Clothesline (nothing written either)")
+        c.check(none, "welcome: no welcome card while Show Files In isn't On the Clothesline (nothing written either)")
 
         // On the Clothesline, an empty line holds it from the start, quietly: no reveal, no flight, no announcement.
         let r = rig()

@@ -71,7 +71,8 @@ enum ResultsShelfTests {
 
         // In the app (as if: the policy check says yes).
         ResultsPresenter.canPresent = { true }
-        c.check("default: On a Shelf", Settings.resultsDestination == .shelf)
+        c.check("default: Clothesline", Settings.resultsDestination == .clothesline)
+        Settings.resultsDestination = .shelf
 
         reset()
         JobRunner.report(saved: [a, b])
@@ -206,7 +207,7 @@ enum ResultsShelfTests {
                 // `--snapshot menu` draws what the live menu shows (AppKit asks the target before opening it).
                 let others = menu.items.filter { ["Launch at Login", "Settings…", ResultsMenu.title].contains($0.title) }
                 c.check("the menu snapshot draws Show Clothesline dimmed while the line is empty (as the real menu does), "
-                        + "and still draws Launch at Login, Settings… and Show New Files available",
+                        + "and still draws Launch at Login, Settings… and Show Files In available",
                         !emptyDrawn && fullDrawn && others.count == 3 && others.allSatisfy { MenuSnapshotView.isDrawnEnabled($0, in: menu) },
                         "empty \(emptyDrawn), full \(fullDrawn), others \(others.map { "\($0.title) \(MenuSnapshotView.isDrawnEnabled($0, in: menu))" })")
                 menu.performActionForItem(at: menu.index(of: item))

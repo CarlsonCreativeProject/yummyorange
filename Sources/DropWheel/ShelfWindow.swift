@@ -12,7 +12,7 @@ enum ShelfViewMode: String {
 }
 
 /// Keeps every open shelf alive while the app runs and opens new ones. One of them is your shelf: Open Shelf shows it,
-/// new files go on it (Show New Files › On a Shelf), and so do copied screenshots. Its files are saved, so closing it or
+/// new files go on it (Show Files In › Shelf), and so do screenshots. Its files are saved, so closing it or
 /// quitting loses nothing; other shelves (Float's) are gone when closed.
 final class ShelfManager {
     static let shared = ShelfManager()

@@ -680,7 +680,7 @@ extension ClotheslineTests {
                 "hovering \(hovering), stays \(stays), landed \(landed)")
     }
 
-    // MARK: The monitors follow Show New Files
+    // MARK: The monitors follow Show Files In
 
     static func dropMonitors(_ c: Checker) {
         let savedDefaults = Settings.defaults, savedController = Clothesline.shared.controller

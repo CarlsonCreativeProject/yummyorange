@@ -197,7 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     static func makeMenu(target: AppDelegate?) -> NSMenu {
         let menu = NSMenu()
         UpdateMenu.topItems().forEach(menu.addItem)
-        menu.addItem(ResultsMenu.shared.makeItem())   // Show New Files › On a Shelf, On the Clothesline, In Finder, Don't Show
+        menu.addItem(ResultsMenu.shared.makeItem())   // Show Files In › Shelf, Clothesline, Finder, Don't Show
         let loginItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLogin), keyEquivalent: "")
         loginItem.target = target
         loginItem.tag = MenuTag.login

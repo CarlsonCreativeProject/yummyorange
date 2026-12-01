@@ -1,18 +1,19 @@
 import AppKit
 import Darwin
 
-// A copied screenshot hangs on the Clothesline (Settings › General › Hang copied screenshots, on by default, while
-// Show new files is On the Clothesline), once: one screenshot is one card. YummyOrange takes no screenshots of its own,
-// and a screenshot macOS only saves to a file hangs nothing. Copying one does: ⌘C in macOS's floating thumbnail or its
-// Markup window, or a screenshot taken with Control held (or with the Screenshot app set to Clipboard).
+// Every screenshot hangs on the Clothesline (Settings › General › Hang screenshots, on by default, while Show files in
+// is Clothesline), copied or not, once: one screenshot is one card. YummyOrange takes no screenshots of its own.
 //
-// A cheap poll of the general pasteboard's change count notices it. Only when the count changes while macOS's
-// screenshot helper (com.apple.screencaptureui) runs, or has just quit, is the image read: the first image of each
-// helper session, never one identical to the last one saved. It is saved as a PNG named the way macOS names
-// screenshots, in Pictures › Clothesline, and hung, flying up from the pointer. The clipboard is left as it was.
+// A saved screenshot hangs where macOS saved it: the card flies up from the pointer and the line drops to meet it, or,
+// while macOS's own preview shows screenshots (Screenshots › macOS Screenshot Preview), it is put on the line quietly
+// (ClotheslineShots.swift).
 //
-// Turned off (or with another place for new files), nothing watches: the poll timer is invalidated and the helper is
-// no longer observed.
+// A screenshot taken with Control (or with the Screenshot app set to Clipboard) is never a file. A cheap poll of the
+// general pasteboard's change count notices it, and only then is the image read: saved as a PNG named the way macOS
+// names screenshots, in Pictures › Clothesline, and hung. The clipboard is left as it was. Any other image copied,
+// ⌘C in macOS's preview or Markup window included, is never looked at.
+//
+// Turned off (or with files shown in Finder or nowhere), nothing watches: no timer, no folder, no observer.
 
 // MARK: - The mark
 
@@ -30,6 +31,19 @@ enum ScreenshotMetadata {
         return url.withUnsafeFileSystemRepresentation { path in
             guard let path else { return false }
             return data.withUnsafeBytes { setxattr(path, attribute, $0.baseAddress, data.count, 0, XATTR_NOFOLLOW) } == 0
+        }
+    }
+}
+
+extension ScreenshotMetadata {
+    /// Whether macOS (or YummyOrange) marked the file as a screen capture.
+    static func isMarked(_ url: URL) -> Bool {
+        url.withUnsafeFileSystemRepresentation { path in
+            guard let path else { return false }
+            var bytes = [UInt8](repeating: 0, count: 256)
+            let n = getxattr(path, attribute, &bytes, bytes.count, 0, XATTR_NOFOLLOW)
+            guard n > 0 else { return false }
+            return (try? PropertyListSerialization.propertyList(from: Data(bytes.prefix(n)), format: nil) as? Bool) ?? false
         }
     }
 }
@@ -181,6 +195,14 @@ final class ScreenshotClipboardWatcher {
     var onDeclined: (() -> Void)?
 
     static let interval = 0.1
+    /// Whether a change of the clipboard is a screenshot, asked when one is seen (nil in some tests: the helper alone
+    /// decides). `.wait`: not known yet, `readWaiting` reads it if it is.
+    enum Change { case screenshot, other, wait }
+    var classify: (() -> Change)?
+    private var waitingCount: Int?
+    /// Called before each poll of the timer.
+    var beforePoll: (() -> Void)?
+
     /// An image was already taken in this helper session: later changes in it are copies, not screenshots.
     private(set) var sessionTaken = false
     /// The last PNG saved (an identical image copied again isn't saved twice).
@@ -226,7 +248,10 @@ final class ScreenshotClipboardWatcher {
         isWatching = true
         _ = nextGeneration()
         guard usesTimers, timer == nil else { return }
-        let t = Timer(timeInterval: Self.interval, repeats: true) { [weak self] _ in self?.poll() }
+        let t = Timer(timeInterval: Self.interval, repeats: true) { [weak self] _ in
+            self?.beforePoll?()
+            self?.poll()
+        }
         t.tolerance = 0.1
         RunLoop.main.add(t, forMode: .common)
         timer = t
@@ -245,13 +270,35 @@ final class ScreenshotClipboardWatcher {
         let count = pasteboard.changeCount
         guard count != lastCount else { return }
         lastCount = count
+        if let classify {
+            waitingCount = nil
+            switch classify() {
+            case .screenshot: read(count)
+            case .wait: waitingCount = count
+            case .other: break
+            }
+            return
+        }
         // Not a screenshot (an image copied in any app while the helper is idle): never read.
         guard isHelperActive() else { sessionTaken = false; return }
-        guard !declined, !pasteboard.deniesReading else { return }
         // One image per screenshot: later ones in the same helper session are copies of it (⌘C pressed again).
         guard !sessionTaken else { return }
-        guard let types = pasteboard.types, let type = Self.imageType(types) else { return }
-        sessionTaken = true
+        if read(count) { sessionTaken = true }
+    }
+
+    /// The change that waited is a screenshot: read, if it is still what is on the clipboard.
+    func readWaiting() {
+        guard isWatching, let count = waitingCount else { return }
+        waitingCount = nil
+        if pasteboard.changeCount == count { read(count) }
+    }
+
+    /// Reads and saves the image put on the clipboard at `count`, off the main thread; false when it isn't an image a
+    /// screenshot would be, or may not be read.
+    @discardableResult
+    private func read(_ count: Int) -> Bool {
+        guard !declined, !pasteboard.deniesReading else { return false }
+        guard let types = pasteboard.types, let type = Self.imageType(types) else { return false }
         let taken = now()
         let words = self.words()
         let gen = nextGeneration()
@@ -274,6 +321,7 @@ final class ScreenshotClipboardWatcher {
             if self.readsInline { finish() } else { DispatchQueue.main.async(execute: finish) }
         }
         if readsInline { work() } else { DispatchQueue.global(qos: .userInitiated).async(execute: work) }
+        return true
     }
 
     /// The image type a screenshot puts on the clipboard (PNG, or TIFF), or nil for anything else: a file, a link, a
@@ -354,47 +402,89 @@ final class ScreenshotHelperMonitor {
 
 // MARK: - The switch
 
-/// Runs the clipboard watcher while Hang copied screenshots is on and new files go to the Clothesline, and hangs what
-/// it finds.
+/// Runs the watchers while Hang screenshots is on and files show in the Clothesline (or on your shelf), and hangs what
+/// they find: each screenshot once.
 final class ClotheslineScreenshots {
     static let shared = ClotheslineScreenshots()
-    /// Posted when reading clipboard screenshots stops being possible (the paste prompt declined), for the caption in
-    /// Settings.
-    static let clipboardAccessDidChange = Notification.Name("ClotheslineScreenshots.clipboardAccessDidChange")
+    /// Posted when reading screenshots stops being possible, or is again (the paste prompt declined, the folder refused),
+    /// for the caption in Settings.
+    static let accessDidChange = Notification.Name("ClotheslineScreenshots.accessDidChange")
 
     /// Whether clipboard screenshots can be read: yes, no because the paste prompt was declined (until the switch is
     /// turned off and on), or no because YummyOrange is set to Deny in System Settings.
     enum ClipboardAccess: Equatable { case allowed, declined, denied }
 
+    /// Whether the folder macOS saves screenshots to could be read when last looked at (nil: not yet).
+    private(set) var folderReadable: Bool?
+
     var isEnabled: () -> Bool = { Settings.screenshotsHaveAPlace && Settings.hangScreenshots }
+    /// The line drops for a screenshot (Screenshots › Clothesline).
+    var drops: () -> Bool = { Settings.resultsDestination == .clothesline && Settings.screenshotPreview == .clothesline }
     /// The pasteboard to watch (the real clipboard only in the app; tests pass a named one).
     var makePasteboard: () -> ScreenshotPasteboard = { PasteboardSource(.general) }
     /// Where clipboard screenshots are saved.
     var clipboardFolder: () -> URL = {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Pictures/Clothesline", isDirectory: true)
     }
-    /// Hangs a screenshot, flying up from a point in global screen coordinates (the pointer); On a Shelf it goes on
-    /// your shelf instead, quietly (it is there when the shelf is open or next opens).
-    var hang: (URL, CGPoint) -> Void = { url, point in
+    /// Where macOS saves screenshots.
+    var screenshotFolder: () -> URL = { ScreenshotPreferences.folder() }
+    /// Hangs a screenshot. `point` (global screen coordinates) is where its card flies up from, or nil to put it on the
+    /// line quietly. While files show on your shelf it goes there instead, quietly (it is there when the shelf is open
+    /// or next opens).
+    var hang: (URL, CGPoint?) -> Void = { url, point in
         if Settings.resultsDestination == .shelf { ShelfManager.shared.addToMine([url], show: false) }
-        else { Clothesline.shared.hangScreenshot(url, from: point) }
+        else if let point { Clothesline.shared.hangScreenshot(url, from: point) }
+        else { Clothesline.shared.placeQuietly(url) }
     }
-    /// The line's files (a file already on it isn't hung again); On a Shelf, your shelf's.
-    var lineFiles: () -> [URL] = {
-        Settings.resultsDestination == .shelf ? ShelfManager.shared.savedFiles : Clothesline.shared.files
+    /// Whether a file is on the line already (it isn't hung again); on your shelf while files show there.
+    var isShown: (URL) -> Bool = { url in
+        guard Settings.resultsDestination == .shelf else { return Clothesline.shared.holds(url) }
+        let path = ClotheslineEngine.identity(url)
+        return ShelfManager.shared.savedFiles.contains { ClotheslineEngine.identity($0) == path }
     }
     var pointer: () -> CGPoint = { NSEvent.mouseLocation }
+    /// macOS's preview turned on again in the Screenshot app: the choice follows before anything is shown twice.
+    var followPreview: () -> Void = { MacScreenshotPreview.shared.update() }
     var now: () -> Date = Date.init
-    /// Tests: no timers, no key-value observing, inline reads.
+    var clock: () -> Double = { CACurrentMediaTime() }
+    /// The modifier keys held now.
+    var modifiers: () -> NSEvent.ModifierFlags = {
+        NSEvent.ModifierFlags(rawValue: UInt(CGEventSource.flagsState(.combinedSessionState).rawValue))
+            .intersection([.control, .option, .command, .shift])
+    }
+    /// The `screencapture` processes that run for a screenshot shortcut.
+    var captures: () -> Set<pid_t> = { ScreenshotProcess.captures() }
+    /// Tests: no timers, no key-value observing, no folder events, inline reads.
     var live = true
     let helper = ScreenshotHelperMonitor()
+    private let processWatch = ScreenshotProcessWatch()
 
     private(set) var clipboardWatcher: ScreenshotClipboardWatcher?
+    private(set) var folderWatcher: ScreenshotFolderWatcher?
     private var settingsObserver: NSObjectProtocol?
     /// Files hung this session (device and inode), so no file is hung twice.
     private var hung: Set<String> = []
+    /// The `screencapture` processes running when last looked at, and when each was first seen; when one was last seen to
+    /// have gone.
+    private var running: [pid_t: Double] = [:]
+    private var captureGone: Double?
+    /// A clipboard change came while it ran: a screenshot if it is gone within this long (it is writing it, 0.05 s
+    /// measured), not while ⌘⇧5 stays open or records.
+    private var changeWaits: Double?
+    static let captureEnds = 0.5
+    /// A selection this long isn't looked at so often any more.
+    static let longSelection = 60.0
+    /// The clipboard changes as `screencapture` goes (0.05 s measured), and the change is seen this long after at most.
+    static let captureGrace = 0.6
+    /// When ⌃⌘⇧ was last seen held: the image of ⌃⌘⇧3 is on the clipboard 0.2 s after the keys, and the process is gone.
+    private var chordAt: Double?
+    static let chordWindow = 1.0
+    /// They brought a screenshot already: held on, they bring no other.
+    private var chordSpent = false
+    private var keysAt: Double?
+    private var fastTimer: Timer?
 
-    var isWatching: Bool { clipboardWatcher?.isWatching ?? false || helper.isObserving }
+    var isWatching: Bool { clipboardWatcher?.isWatching ?? false || helper.isObserving || folderWatcher != nil }
     /// Whether it follows Settings (from launch).
     var isFollowingSettings: Bool { settingsObserver != nil }
 
@@ -428,15 +518,20 @@ final class ClotheslineScreenshots {
 
     private func startWatching() {
         helper.onChange = { [weak self] launched in self?.helperChanged(launched: launched) }
+        processWatch.onStart = { [weak self] in self?.processStarted() }
         if live && !helper.isObserving { helper.start() }
+        if live && !processWatch.isWatching { processWatch.start() }
+        watchFolder()
         guard clipboardWatcher == nil else { return }
         let w = ScreenshotClipboardWatcher(pasteboard: makePasteboard(), folder: clipboardFolder(),
                                            isHelperActive: { [weak self] in self?.helper.isActive ?? false })
         w.usesTimers = live
         w.readsInline = !live
         w.now = now
-        w.onScreenshot = { [weak self] url in self?.found(url, from: self?.pointer() ?? .zero) }
-        w.onDeclined = { NotificationCenter.default.post(name: Self.clipboardAccessDidChange, object: nil) }
+        w.classify = { [weak self] in self?.classifyChange() ?? .other }
+        w.beforePoll = { [weak self] in self?.tick() }
+        w.onScreenshot = { [weak self] url in self?.found(url) }
+        w.onDeclined = { NotificationCenter.default.post(name: Self.accessDidChange, object: nil) }
         clipboardWatcher = w
         w.start()
     }
@@ -446,27 +541,162 @@ final class ClotheslineScreenshots {
         let declined = clipboardWatcher?.declined ?? false
         clipboardWatcher?.stop()
         clipboardWatcher = nil
+        folderWatcher?.stop()
+        folderWatcher = nil
         helper.stop()
         helper.onChange = nil
-        if declined { NotificationCenter.default.post(name: Self.clipboardAccessDidChange, object: nil) }
+        processWatch.stop()
+        fastTimer?.invalidate(); fastTimer = nil
+        running = [:]; captureGone = nil; changeWaits = nil; chordAt = nil; keysAt = nil
+        let refused = folderReadable == false
+        folderReadable = nil
+        if declined || refused { NotificationCenter.default.post(name: Self.accessDidChange, object: nil) }
     }
 
-    /// macOS's screenshot helper started (a new screenshot: its first copied image counts) or quit. Either way a
-    /// clipboard write it made just before is looked at now.
+    // MARK: Saved screenshots
+
+    /// Watches the folder macOS saves to (which can be changed at any time, also from ⌘⇧5: looked at for each
+    /// screenshot). Not at launch unless it was read before: opening the Desktop is when macOS asks for it, and that
+    /// comes with a screenshot.
+    private func watchFolder() {
+        let folder = screenshotFolder()
+        guard folderWatcher?.folder != folder else { return }
+        let first = folderWatcher == nil
+        folderWatcher?.stop()
+        folderReadable = nil
+        // A folder changed in the middle of a screenshot counts from a little before.
+        let w = ScreenshotFolderWatcher(folder: folder, since: first ? now() : now().addingTimeInterval(-ScreenshotFolderWatcher.fresh))
+        w.onFile = { [weak self] in self?.found($0) }
+        w.onReadable = { [weak self] in self?.folderRead($0) }
+        folderWatcher = w
+        if live && Settings.screenshotFolderRead == folder.path { w.start() }
+    }
+
+    private func folderRead(_ readable: Bool) {
+        guard let path = folderWatcher?.folder.path else { return }
+        if readable {
+            if Settings.screenshotFolderRead != path { Settings.screenshotFolderRead = path }
+            folderWatcher?.start()
+        }
+        if Settings.screenshotFolderRefused != (readable ? nil : path) { Settings.screenshotFolderRefused = readable ? nil : path }
+        guard folderReadable != readable else { return }
+        folderReadable = readable
+        NotificationCenter.default.post(name: Self.accessDidChange, object: nil)
+    }
+
+    /// A screenshot is being taken: the folder is the one macOS saves to now. It isn't looked through yet (macOS would ask
+    /// for the Desktop in the middle of a selection).
+    private func shotBegins() {
+        followPreview()
+        // (Following can turn this off.)
+        guard clipboardWatcher != nil else { return }
+        watchFolder()
+    }
+
+    /// … or was: it is looked through for a file its own events didn't bring.
+    private func shotEnds() {
+        shotBegins()
+        if live, clipboardWatcher != nil { folderWatcher?.scan() }
+    }
+
+    /// macOS's screenshot helper started or quit (with its preview on, or for ⌘⇧5).
     func helperChanged(launched: Bool) {
-        if launched { clipboardWatcher?.newSession() }
+        if launched { shotBegins() } else { shotEnds() }
         clipboardWatcher?.poll()
     }
 
-    /// A copied screenshot: hung once (never a file hung before or already on the line), and only while the setting is
-    /// on. Its card flies up from `point` (global screen coordinates).
-    func found(_ url: URL, from point: CGPoint) {
+    // MARK: The moment
+
+    /// Every 0.1 s, before the clipboard's change count is looked at.
+    func tick() {
+        let held = modifiers()
+        // Exactly these: ⌃⌥⌘⇧ and the like are other apps' shortcuts.
+        if held == [.control, .command, .shift] {
+            if !chordSpent { chordAt = clock() }
+        } else {
+            chordSpent = false
+        }
+        if held.isSuperset(of: [.command, .shift]) { keysAt = clock() }
+        lookAtCapture()
+        lookQuickly()
+    }
+
+    /// SystemUIServer started something: `screencapture`, if it was a screenshot shortcut.
+    private func processStarted() {
+        keysAt = clock()
+        lookAtCapture()
+        lookQuickly()
+    }
+
+    /// While the shortcuts' keys are held, just after SystemUIServer started something, or while a selection is up:
+    /// `screencapture` 60 times a second (it runs 0.1 s for ⌘⇧3).
+    private func lookQuickly() {
+        func isBusy() -> Bool {
+            let t = clock()
+            return running.values.contains { t - $0 < Self.longSelection } || keysAt.map { t - $0 < 0.5 } ?? false
+        }
+        guard live, fastTimer == nil, isBusy() else { return }
+        let t = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] timer in
+            guard let self, isBusy() else { timer.invalidate(); self?.fastTimer = nil; return }
+            self.lookAtCapture()
+        }
+        RunLoop.main.add(t, forMode: .common)
+        fastTimer = t
+    }
+
+    /// Each process is a screenshot of its own: one that comes and goes while ⌘⇧5's still records too.
+    private func lookAtCapture() {
+        let now = captures(), t = clock()
+        let began = now.filter { running[$0] == nil }, gone = running.keys.filter { !now.contains($0) }
+        guard !began.isEmpty || !gone.isEmpty else { return }
+        for pid in began { running[pid] = t }
+        for pid in gone { running[pid] = nil }
+        if !began.isEmpty { shotBegins() }
+        guard !gone.isEmpty else { return }
+        captureGone = t
+        if let waits = changeWaits {
+            changeWaits = nil
+            if t - waits <= Self.captureEnds {
+                spend()
+                clipboardWatcher?.readWaiting()
+            }
+        }
+        if live {
+            // Once it is saved. (Also when macOS asks for the Desktop, the first time.)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.shotEnds() }
+        }
+    }
+
+    /// Whether the clipboard just got a screenshot: taken with Control, or with the Screenshot app set to Clipboard.
+    /// Any other image copied is never looked at.
+    private func classifyChange() -> ScreenshotClipboardWatcher.Change {
+        lookAtCapture()
+        let t = clock()
+        if captureGone.map({ t - $0 <= Self.captureGrace }) ?? false || chordAt.map({ t - $0 <= Self.chordWindow }) ?? false && running.isEmpty {
+            spend()
+            return .screenshot
+        }
+        guard !running.isEmpty else { return .other }
+        changeWaits = t
+        return .wait
+    }
+
+    /// One screenshot, one image.
+    private func spend() {
+        chordAt = nil
+        chordSpent = true
+        captureGone = nil
+    }
+
+    /// A screenshot: hung once (never a file hung before or already on the line), and only while the setting is on. Its
+    /// card flies up from the pointer, or it is put on the line quietly while macOS's preview shows screenshots.
+    func found(_ url: URL) {
         guard isEnabled() else { return }
         let id = Self.identity(url)
         guard hung.insert(id).inserted else { return }
-        let path = ClotheslineEngine.identity(url)
-        guard !lineFiles().contains(where: { ClotheslineEngine.identity($0) == path }) else { return }
-        hang(url, point)
+        guard !isShown(url) else { return }
+        followPreview()
+        hang(url, drops() ? pointer() : nil)
     }
 
     /// The file's device and inode (the same file under any name), or its path when it can't be read.

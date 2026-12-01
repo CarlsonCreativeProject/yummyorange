@@ -194,6 +194,10 @@ enum Settings {
         static let haptics = "haptics"
         static let holdKey = "holdKeyFirst"
         static let screenshots = "hangScreenshots"
+        static let screenshotPreview = "screenshotPreview"
+        static let macPreviewWas = "macPreviewWas"
+        static let screenshotFolder = "screenshotFolderRead"
+        static let screenshotFolderRefused = "screenshotFolderRefused"
         static let welcomeCard = "clotheslineWelcomeRemoved"
         static let autoUpdate = "checkForUpdatesAutomatically"
         static func wheel(_ mode: WheelMode) -> String { "wheelKey.\(mode.rawValue.lowercased())" }
@@ -201,26 +205,53 @@ enum Settings {
         static let controlStandIn = "wheelKey.controlStandIn"
     }
 
-    /// Where a finished job's new files appear (Show New Files): a new shelf, the Clothesline, Finder, or nowhere but
+    /// Where a finished job's new files appear (Show Files In): the Clothesline, your shelf, Finder, or nowhere but
     /// the HUD.
     /// Before this choice there was an on/off "Reveal results in Finder": someone who had turned it off still sees
-    /// nothing; everyone else (on, or never touched) gets the shelf. The old value is only read, never written.
+    /// nothing; everyone else (on, or never touched) gets the Clothesline. The old value is only read, never written.
     static var resultsDestination: ResultsDestination {
         get {
             if let saved = defaults.string(forKey: Key.results).flatMap(ResultsDestination.init(rawValue:)) { return saved }
-            return defaults.object(forKey: Key.legacyReveal) as? Bool == false ? .none : .shelf
+            return defaults.object(forKey: Key.legacyReveal) as? Bool == false ? .none : .clothesline
         }
         set { store(newValue.rawValue, Key.results) }
     }
 
-    /// A screenshot copied to the clipboard hangs on the Clothesline too (only while new files go there; Settings ›
-    /// General › Hang copied screenshots, under Show new files, and the menu's Hang Copied Screenshots).
-    /// Copied screenshots go somewhere only On the Clothesline (they hang) and On a Shelf (they go on your shelf).
+    /// Every screenshot hangs on the Clothesline too, copied or not (only while files show there; Settings › General ›
+    /// Hang screenshots, under Show files in, and the menu's Screenshots).
+    /// Screenshots go somewhere only while Show files in is Clothesline (they hang) or Shelf (they go on your shelf).
     static var screenshotsHaveAPlace: Bool { resultsDestination == .clothesline || resultsDestination == .shelf }
 
     static var hangScreenshots: Bool {
         get { bool(Key.screenshots, true) }
         set { store(newValue, Key.screenshots) }
+    }
+
+    /// What shows a screenshot as it is taken: the Clothesline or macOS's preview (the menu's Screenshots).
+    static var screenshotPreview: ScreenshotPreview {
+        get { defaults.string(forKey: Key.screenshotPreview).flatMap(ScreenshotPreview.init(rawValue:)) ?? .clothesline }
+        set { store(newValue.rawValue, Key.screenshotPreview) }
+    }
+
+    /// The screenshot folder that couldn't be read when last looked at (the person refused the Desktop); nil otherwise.
+    /// Written without a notification.
+    static var screenshotFolderRefused: String? {
+        get { defaults.string(forKey: Key.screenshotFolderRefused) }
+        set { defaults.set(newValue, forKey: Key.screenshotFolderRefused) }
+    }
+
+    /// How macOS's preview was when the Clothesline took over ("on", "off", or "unset": never set); nil while it hasn't.
+    /// Written without a notification.
+    static var macPreviewWas: String? {
+        get { defaults.string(forKey: Key.macPreviewWas) }
+        set { defaults.set(newValue, forKey: Key.macPreviewWas) }
+    }
+
+    /// The screenshot folder that was read last: it can be watched from launch without macOS asking for it then. Written
+    /// without a notification (nothing the person sees follows it).
+    static var screenshotFolderRead: String? {
+        get { defaults.string(forKey: Key.screenshotFolder) }
+        set { defaults.set(newValue, forKey: Key.screenshotFolder) }
     }
 
     /// The person took the Clothesline's welcome card off the line: an empty line no longer gets it (ClotheslineWelcome).

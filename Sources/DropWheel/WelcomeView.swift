@@ -531,7 +531,7 @@ struct WelcomeSwitchRow: View {
     }
 }
 
-/// Where results go: the illustration, Show new files (on a shelf, on the Clothesline, in Finder or not at all), and a
+/// Where results go: the illustration, Show files in (on a shelf, on the Clothesline, in Finder or not at all), and a
 /// reassurance.
 struct WelcomeSavedColumn: View {
     @WelcomeState private var results = Settings.resultsDestination

@@ -3,25 +3,25 @@
 import AppKit
 import SwiftUI
 
-/// The Show New Files setting, for `--selftest settings`: its default, the migration from the old on/off
+/// The Show Files In setting, for `--selftest settings`: its default, the migration from the old on/off
 /// "Reveal results in Finder", the Settings window's pop-up, the menu-bar submenu and the `--opt` mapping.
 extension AppShellTests {
-    static let resultsTitles = ["On a Shelf", "On the Clothesline", "In Finder", "Don’t Show"]
+    static let resultsTitles = ["Shelf", "Clothesline", "Finder", "Don’t Show"]
 
     static func resultsSettings(_ c: Checker, suite: SettingsMemoryStore, posted: () -> Int, resetPosted: () -> Void) {
-        c.check("Show new files: On a Shelf by default", Settings.resultsDestination == .shelf)
+        c.check("Show files in: Clothesline by default", Settings.resultsDestination == .clothesline)
         resetPosted()
         Settings.resultsDestination = .finder
         Settings.resultsDestination = .finder
-        c.check("Show new files saves (one notification) and never writes the old key",
+        c.check("Show files in saves (one notification) and never writes the old key",
                 Settings.resultsDestination == .finder && suite.string(forKey: "resultsDestination") == "finder"
                 && suite.object(forKey: "revealResults") == nil && posted() == 1, "posted \(posted())")
         Settings.resultsDestination = .shelf
 
         // Migration from the old Bool.
         let cases: [([String: Any], ResultsDestination, String)] = [
-            ([:], .shelf, "never set"),
-            (["revealResults": true], .shelf, "Reveal was on"),
+            ([:], .clothesline, "never set"),
+            (["revealResults": true], .clothesline, "Reveal was on"),
             (["revealResults": false], .none, "Reveal was turned off"),
             (["revealResults": false, "resultsDestination": "finder"], .finder, "a saved choice wins over the old key"),
             (["revealResults": true, "resultsDestination": "none"], .none, "a saved Don't Show stays"),
@@ -38,7 +38,7 @@ extension AppShellTests {
         let migrated = SettingsMemoryStore(["revealResults": false])
         Settings.defaults = migrated
         Settings.resultsDestination = .shelf
-        c.check("after the migration, choosing On a Shelf sticks", Settings.resultsDestination == .shelf
+        c.check("after the migration, choosing Shelf sticks", Settings.resultsDestination == .shelf
                 && migrated.string(forKey: "resultsDestination") == "shelf")
         Settings.defaults = suite
     }
@@ -87,8 +87,8 @@ extension AppShellTests {
         Settings.resultsDestination = .finder
         let model = SettingsModel()
         let (window, _, popUps, switches, settle) = hosted(SettingsSectionView(section: .general, snapshot: true))
-        c.check("General has one pop-up (Show new files); the four switches are Hang copied screenshots, Show progress, Launch at login and Check for updates automatically",
-                popUps.count == 1 && switches == 4, "\(popUps.count) pop-ups, \(switches) switches")
+        c.check("General has two pop-ups (Show files in, Show screenshots in); the four switches are Hang screenshots, Show progress, Launch at login and Check for updates automatically",
+                popUps.count == 2 && switches == 4, "\(popUps.count) pop-ups, \(switches) switches")
         guard let popUp = popUps.first else { return }
         for choice in [ResultsDestination.none, .clothesline, .shelf, .finder] {
             let titles = pick(choice.title, in: popUp)
@@ -132,26 +132,26 @@ extension AppShellTests {
                     titles == resultsTitles && Settings.resultsDestination == .finder && wp.title == ResultsDestination.finder.title,
                     "menu \(titles ?? []), saved \(Settings.resultsDestination.rawValue), button \(wp.title)")
         } else {
-            c.check("the welcome page has one Show new files pop-up", false, "\(welcome.popUps.count) pop-ups")
+            c.check("the welcome page has one Show files in pop-up", false, "\(welcome.popUps.count) pop-ups")
         }
         welcome.window.contentView = nil
         Settings.resultsDestination = .shelf
     }
 
-    /// The menu-bar menu: Show New Files replaces the old toggle; its submenu checks the current choice and sets it.
+    /// The menu-bar menu: Show Files In replaces the old toggle; its submenu checks the current choice and sets it.
     static func resultsMenu(_ c: Checker) {
         Settings.resultsDestination = .shelf
         let menu = AppDelegate.makeMenu(target: nil)
         let titles = menu.items.map(\.title)
-        c.check("the menu has Show New Files and no Reveal toggle",
+        c.check("the menu has Show Files In and no Reveal toggle",
                 titles.contains(ResultsMenu.title) && !titles.contains("Reveal Results in Finder"), titles.joined(separator: " | "))
         guard let sub = menu.items.first(where: { $0.title == ResultsMenu.title })?.submenu else {
-            c.check("Show New Files has a submenu", false)
+            c.check("Show Files In has a submenu", false)
             return
         }
         func checked() -> [String] { sub.items.filter { $0.state == .on }.map(\.title) }
-        c.check("submenu: On a Shelf, On the Clothesline, In Finder, Don’t Show, with On a Shelf checked",
-                sub.items.map(\.title) == resultsTitles && checked() == ["On a Shelf"], "\(checked())")
+        c.check("submenu: Shelf, Clothesline, Finder, Don’t Show, with On a Shelf checked",
+                sub.items.map(\.title) == resultsTitles && checked() == ["Shelf"], "\(checked())")
         for (index, choice) in ResultsDestination.allCases.enumerated().reversed() {
             sub.performActionForItem(at: index)
             c.check("choosing \(choice.title) in the menu writes the setting and moves the checkmark",
@@ -159,7 +159,7 @@ extension AppShellTests {
         }
         Settings.resultsDestination = .finder   // changed elsewhere (Settings window)
         ResultsMenu.shared.menuNeedsUpdate(sub)
-        c.check("the checkmark follows a change made elsewhere when the menu opens", checked() == ["In Finder"], "\(checked())")
+        c.check("the checkmark follows a change made elsewhere when the menu opens", checked() == ["Finder"], "\(checked())")
         let icon = MenuBarIcon.image()
         let rep = icon.cgImage(forProposedRect: nil, context: nil, hints: nil).map { NSBitmapImageRep(cgImage: $0) }
         let inked = rep.map { r in (0..<r.pixelsWide).contains { x in (0..<r.pixelsHigh).contains { y in (r.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.5 } } } ?? false
@@ -188,7 +188,7 @@ extension AppShellTests {
     /// `--opt results=…` and the older `--opt reveal=on|off` (snapshots and the welcome tour's snapshot).
     static func resultsOptions(_ c: Checker) {
         let cases: [(ToolOptions, ResultsDestination, String)] = [
-            ([:], .shelf, "no option"),
+            ([:], .clothesline, "no option"),
             (["results": "finder"], .finder, "results=finder"),
             (["results": " None "], .none, "results= None "),
             (["results": "shelf"], .shelf, "results=shelf"),
@@ -197,7 +197,7 @@ extension AppShellTests {
             (["reveal": "off"], .none, "reveal=off (older spelling)"),
             (["reveal": "false"], .none, "reveal=false"),
             (["results": "shelf", "reveal": "off"], .shelf, "results wins over reveal"),
-            (["results": "banana"], .shelf, "an unknown value is ignored"),
+            (["results": "banana"], .clothesline, "an unknown value is ignored"),
         ]
         for (options, expected, label) in cases {
             AppShell.useSnapshotSettings(options)

@@ -1678,7 +1678,7 @@
     };
     const nextNote = () => (!did.moved ? 'Drag a card along the line'
       : !did.hung ? 'Now drag notes.md up to the line'
-        : !did.shot ? 'Copied screenshots hang here too'
+        : !did.shot ? 'Screenshots hang here too'
           : coarse ? 'Tap the notch to put it away' : 'Move away and the line goes back up');
     noteEl.textContent = restNote;
 
@@ -2006,7 +2006,7 @@
       setCNote('Hung. notes.md itself stays where it was');
     });
 
-    // Copy a screenshot: it flies up along an arc and the pin catches it.
+    // Take a screenshot: it flies up along an arc and the pin catches it.
     let shotN = 7;
     function stepFlight(c, dt) {
       const f = c.flight;
@@ -2041,9 +2041,9 @@
         card.x.snap(slotX(0));
       }
       kick();
-      announce(live, `${card.name} hangs on the Clothesline, saved in Pictures, Clothesline.`);
+      announce(live, `${card.name} hangs on the Clothesline.`);
       did.shot = true;
-      setCNote('Saved in Pictures › Clothesline');
+      setCNote('Every screenshot hangs here');
     });
 
     new ResizeObserver(() => { geom(); layoutSlots(true); render(0); if (running) kick(); }).observe(screen);
