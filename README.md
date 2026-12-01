@@ -5,6 +5,14 @@
 
 <p align="center"><img src="docs/media/convert.gif" width="800" alt="A file is dragged, Shift opens the wheel, and dropping it on PDF converts it"></p>
 
+**What it does.** Convert, compress, trim and edit photos, videos, audio, PDFs and documents, or save a video from a link, right where you drag it. The new file lands next to the original. It all runs on your Mac: no account, no uploads.
+
+**Why.** I was tired of opening an app, or worse, a website, every time I needed a JPG instead of a HEIC, a smaller PDF, or the sound out of a video.
+
+**My mission**
+
+> I believe in making simple tools freely accessible to humanity without covering them with a paywall subscription.
+
 <h3 align="center"><kbd>⇧</kbd> Convert &nbsp;·&nbsp; <kbd>⌘</kbd> Tools &nbsp;·&nbsp; <kbd>⌥</kbd> Actions</h3>
 
 <table>
