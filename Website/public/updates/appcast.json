@@ -1,12 +1,12 @@
 {
-  "build" : "12",
-  "length" : 4430666,
+  "build" : "13",
+  "length" : 4456635,
   "minimumSystemVersion" : "13.0",
-  "published" : "2026-11-28T07:09:21Z",
-  "releaseNotes" : "Drag a YouTube, X, Instagram, TikTok or Threads link out of your browser and press ⇧: the wheel offers MP4, MP3, M4A and WAV, and the video or its sound is saved in Downloads.",
+  "published" : "2026-12-01T10:23:58Z",
+  "releaseNotes" : "Every screenshot flies straight up to the Clothesline, copied or not; macOS’s own preview is off meanwhile. Prefer it? Choose Screenshots › macOS Screenshot Preview in the menu. Show New Files is now Show Files In.",
   "releaseNotesURL" : "../release-notes.html",
-  "sha256" : "a186c7bebd1958cda63c94ca83c8e6e8cc8ec95289002371c747a3dc3c5ccd67",
-  "signature" : "UY8XbR1H4DP9kuVDyimkQK1lOjJwlHSP57yEh9G+/9bRCHyzn/Xj+DhpnFoyZqp5kkDkCI8jQO5FHVsM9CZLAA==",
-  "url" : "../downloads/YummyOrange-1.0.11-12.zip",
-  "version" : "1.0.11"
+  "sha256" : "eb1d1c6d248ac6b08c5b837ba158b6ba56157d4f5810cb363fa0c18a4e1c12ed",
+  "signature" : "Q3YDTFrJoOjqwhdYWifYVO85Ws0o6VUvzTZR7/AsplrjUG2ZDuPRibZca6er5bfR0Do9T8LcWy/Y/uoB38x7AA==",
+  "url" : "../downloads/YummyOrange-1.0.12-13.zip",
+  "version" : "1.0.12"
 }
