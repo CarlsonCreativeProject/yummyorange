@@ -1,12 +1,12 @@
 {
-  "build" : "15",
-  "length" : 4555031,
+  "build" : "17",
+  "length" : 4865200,
   "minimumSystemVersion" : "13.0",
-  "published" : "2026-12-01T17:47:08Z",
-  "releaseNotes" : "Rest the pointer on the notch and the Clothesline drops, even with nothing hanging. The menu is lighter: no tooltips over its rows, and YummyOrange does less while it’s open.",
+  "published" : "2026-12-03T18:18:09Z",
+  "releaseNotes" : "Sync with iPhone: copy on your iPhone and paste on your Mac, and the other way round. Photos and files from the iPhone land on the Clothesline. Turn it on in Settings › iPhone and get YummyOrange for iPhone from the App Store.",
   "releaseNotesURL" : "../release-notes.html",
-  "sha256" : "f1b3e8118c755ff6aa2c43137baac7f3b109c6815a67de04b7a3e0b933bfad02",
-  "signature" : "eEqATrOQTAy9rcNARRfee0KvY86UcZVsX6mwOeU8YpBE18nbw+Nc/JgLg5iAXa+B4+7001dXbUUbPCWewb/0Cw==",
-  "url" : "../downloads/YummyOrange-1.0.14-15.zip",
-  "version" : "1.0.14"
+  "sha256" : "0ebf5c38bfd6678740b77d5b783bc0b532fe7b7a40975aaa90ae2349f46d3e6a",
+  "signature" : "xP47pzWPvuAf77yQCggMVNRdHhgQoiYPhgRDGmLpqr+wfz1oUBflGDvu+Jpcceyn/Fq0w45lC9r2/5tu8UA7Dg==",
+  "url" : "../downloads/YummyOrange-1.0.15-17.zip",
+  "version" : "1.0.15"
 }
