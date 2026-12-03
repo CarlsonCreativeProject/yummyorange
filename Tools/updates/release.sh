@@ -43,6 +43,11 @@
 # Developer ID of the pinned team, a build number not above the published one, or a key that isn't pinned and trusted
 # stops it first.
 #
+# When xcodebuild can't use the account ("No Accounts") but Xcode's Organizer can: archive the app (build.sh with
+#   SIGN_IDENTITY=-, re-signed with an Apple Development identity of the team and YummyOrange.entitlements), open the
+#   archive, Distribute App › Direct Distribution, and once Organizer says "Ready to distribute" pass the app it made
+#   (<archive>/Submissions/<id>/YummyOrange.app) as NOTARIZED_APP. release.sh staples it and checks it like its own.
+#
 # Optional: RELEASE_NOTES (a few lines the update alert shows), RELEASE_NOTES_URL (default ../release-notes.html, relative
 # to the feed), MINIMUM_SYSTEM_VERSION (default 13.0), UPDATE_KEY_PASSPHRASE (the private key's passphrase; asked for
 # once on the terminal when the key is encrypted and this isn't set), NOTARY_TIMEOUT_MINUTES (how long to wait for
@@ -123,6 +128,13 @@ NOTARY_PROFILE="${NOTARY_PROFILE:-}"
 NOTARY_TIMEOUT_MINUTES="${NOTARY_TIMEOUT_MINUTES:-120}"
 [[ "$NOTARY_TIMEOUT_MINUTES" =~ '^[0-9]{1,4}$' ]] && (( NOTARY_TIMEOUT_MINUTES > 0 )) \
   || die "NOTARY_TIMEOUT_MINUTES must be a number of minutes (got '$NOTARY_TIMEOUT_MINUTES')"
+NOTARIZED_APP="${NOTARIZED_APP:-}"
+if [[ -n "$NOTARIZED_APP" ]]; then
+  (( THROWAWAY )) && die "NOTARIZED_APP is for a real release: a $MODE_NAME signs with throwaway update keys the app doesn't carry"
+  [[ "$SIGNING" == local ]] && die "NOTARIZED_APP goes with SIGNING=cloud: Xcode's Organizer signed it"
+  [[ -d "$NOTARIZED_APP" && "$NOTARIZED_APP" == *.app ]] || die "NOTARIZED_APP must be an app (got '$NOTARIZED_APP')"
+  NOTARIZED_APP="${NOTARIZED_APP:A}"
+fi
 UPDATE_PRIVATE_KEY="${UPDATE_PRIVATE_KEY:-}"
 UPDATE_PUBLIC_KEY="${UPDATE_PUBLIC_KEY:-}"
 UPDATE_FEED_URL="${UPDATE_FEED_URL:-}"
@@ -330,13 +342,27 @@ swift Tools/updates/sign-update.swift --public-key "$TRUSTED_KEYS" "$UPDATE_PRIV
   || die "installed copies don't trust this private key (they trust $TRUSTED_KEYS)"
 
 RELEASE_STARTED=$SECONDS
-step "Building YummyOrange $VERSION ($BUILD_NUMBER)"
-BUILD_IDENTITY="$SIGN_IDENTITY"
-[[ "${SIGNING:-}" == cloud ]] && BUILD_IDENTITY=-
-VERSION="$VERSION" BUILD_NUMBER="$BUILD_NUMBER" UPDATE_FEED_URL="$UPDATE_FEED_URL" UPDATE_PUBLIC_KEY="$UPDATE_PUBLIC_KEY" \
-  SIGN_IDENTITY="$BUILD_IDENTITY" SIGN_TIMESTAMP="$STAMP" BUILD_DIR="$WORK/build" ALLOW_UNPINNED_UPDATE_KEY="$THROWAWAY" ./build.sh
-APP="$WORK/build/YummyOrange.app"
-xattr -cr "$APP"
+if [[ -n "$NOTARIZED_APP" ]]; then
+  step "Taking the app Xcode's Organizer signed with Developer ID and Apple notarized"
+  print "  $NOTARIZED_APP"
+  mkdir -p "$WORK/notarized"
+  ditto "$NOTARIZED_APP" "$WORK/notarized/YummyOrange.app"
+  APP="$WORK/notarized/YummyOrange.app"
+  TEAM="$PINNED_TEAM"
+  xattr -cr "$APP"
+  if ! xcrun stapler validate "$APP" >/dev/null 2>&1; then
+    xcrun stapler staple "$APP" \
+      || die "no ticket to staple: Apple hasn't notarized this app yet (wait for Organizer's \"Ready to distribute\"), so nothing was published"
+  fi
+else
+  step "Building YummyOrange $VERSION ($BUILD_NUMBER)"
+  BUILD_IDENTITY="$SIGN_IDENTITY"
+  [[ "${SIGNING:-}" == cloud ]] && BUILD_IDENTITY=-
+  VERSION="$VERSION" BUILD_NUMBER="$BUILD_NUMBER" UPDATE_FEED_URL="$UPDATE_FEED_URL" UPDATE_PUBLIC_KEY="$UPDATE_PUBLIC_KEY" \
+    SIGN_IDENTITY="$BUILD_IDENTITY" SIGN_TIMESTAMP="$STAMP" BUILD_DIR="$WORK/build" ALLOW_UNPINNED_UPDATE_KEY="$THROWAWAY" ./build.sh
+  APP="$WORK/build/YummyOrange.app"
+  xattr -cr "$APP"
+fi
 
 # The Info.plist values this release must carry, in the app at $1.
 check_info() {
@@ -347,28 +373,31 @@ check_info() {
   [[ "$(plutil -extract DWUpdateFeedURL raw -o - "$1/Contents/Info.plist")" == "$UPDATE_FEED_URL" ]] || die "${1:t} doesn't carry UPDATE_FEED_URL"
 }
 
-step "Checking the app's signature and Info.plist"
-codesign --verify --deep --strict --verbose=2 "$APP"
-details=$(codesign -dvvv "$APP" 2>&1)
-check_info "$APP"
-TEAM=$(print -r -- "$details" | awk -F= '/^TeamIdentifier=/{print $2; exit}')
-[[ "$TEAM" == "not set" ]] && TEAM=""
-if [[ -n "$BUILD_IDENTITY" ]]; then
-  print -r -- "$details" | grep -q 'flags=.*runtime' || die "the app isn't signed with the hardened runtime"
+# An app from Xcode's Organizer is checked as the notarized app it is, below.
+if [[ -z "$NOTARIZED_APP" ]]; then
+  step "Checking the app's signature and Info.plist"
+  codesign --verify --deep --strict --verbose=2 "$APP"
+  details=$(codesign -dvvv "$APP" 2>&1)
+  check_info "$APP"
+  TEAM=$(print -r -- "$details" | awk -F= '/^TeamIdentifier=/{print $2; exit}')
+  [[ "$TEAM" == "not set" ]] && TEAM=""
+  if [[ -n "$BUILD_IDENTITY" ]]; then
+    print -r -- "$details" | grep -q 'flags=.*runtime' || die "the app isn't signed with the hardened runtime"
+  fi
+  if [[ -n "$SIGN_IDENTITY" ]]; then
+    [[ -n "$TEAM" ]] || die "the app's signature has no team"
+  fi
+  if [[ "${SIGNING:-}" == local ]]; then
+    print -r -- "$details" | grep -q '^Authority=Developer ID Application:' || die "the app isn't signed with Developer ID"
+    print -r -- "$details" | grep -q '^Timestamp=' || die "the app's signature has no secure timestamp"
+    [[ "$TEAM" == "$PINNED_TEAM" ]] || die "the app is signed by team $TEAM, not the pinned $PINNED_TEAM"
+  elif [[ "${SIGNING:-}" == cloud ]]; then
+    print -r -- "$details" | grep -q '^Signature=adhoc' || die "the app for Xcode should be signed ad hoc"
+    print -r -- "$details" | grep -q '^Identifier=com.yummyorange.app$' || die "the app's signature isn't for com.yummyorange.app"
+    print "Ad hoc with the hardened runtime: Xcode signs it with Developer ID next"
+  fi
+  print -r -- "$details" | grep -E '^(Identifier|Authority|TeamIdentifier|Timestamp|CodeDirectory|Signature)' || true
 fi
-if [[ -n "$SIGN_IDENTITY" ]]; then
-  [[ -n "$TEAM" ]] || die "the app's signature has no team"
-fi
-if [[ "${SIGNING:-}" == local ]]; then
-  print -r -- "$details" | grep -q '^Authority=Developer ID Application:' || die "the app isn't signed with Developer ID"
-  print -r -- "$details" | grep -q '^Timestamp=' || die "the app's signature has no secure timestamp"
-  [[ "$TEAM" == "$PINNED_TEAM" ]] || die "the app is signed by team $TEAM, not the pinned $PINNED_TEAM"
-elif [[ "${SIGNING:-}" == cloud ]]; then
-  print -r -- "$details" | grep -q '^Signature=adhoc' || die "the app for Xcode should be signed ad hoc"
-  print -r -- "$details" | grep -q '^Identifier=com.yummyorange.app$' || die "the app's signature isn't for com.yummyorange.app"
-  print "Ad hoc with the hardened runtime: Xcode signs it with Developer ID next"
-fi
-print -r -- "$details" | grep -E '^(Identifier|Authority|TeamIdentifier|Timestamp|CodeDirectory|Signature)' || true
 # The team installed copies trust: the pinned one (a dry run on a Mac without it: its own, which proves less).
 TRUSTED_TEAM="${PINNED_TEAM:-$TEAM}"
 (( DRY_RUN )) && [[ -z "$TEAM" ]] && TRUSTED_TEAM=""
@@ -494,6 +523,7 @@ PLIST
   said "$WORK/poll.log"
   print "Apple notarized it: $(minutes $(( SECONDS - started ))) from Xcode's signing to the stapled app"
   APP="$WORK/notarized/YummyOrange.app"
+  TEAM="$PINNED_TEAM"
 }
 
 # What Sync with iPhone needs of the app at $1: the iCloud entitlement for the iPhone app's container, in production
@@ -554,6 +584,8 @@ elif [[ "$SIGNING" == local ]]; then
   notarize "$WORK/notarize-YummyOrange.zip"
   xcrun stapler staple "$APP" || die "stapling the app failed"
   print "Notarized and stapled in $(minutes $(( SECONDS - notarize_started )))"
+elif [[ -n "$NOTARIZED_APP" ]]; then
+  step "Signing with Developer ID and notarizing: done in Xcode's Organizer"
 else
   step "Signing with Developer ID and notarizing with Xcode"
   xcode_sign_and_notarize
