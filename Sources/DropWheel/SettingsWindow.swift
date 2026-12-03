@@ -3,15 +3,16 @@ import SwiftUI
 
 /// The tabs of the Settings window.
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, wheels, look, about
+    case general, wheels, look, iphone, about
 
     var id: String { rawValue }
-    var title: String { rawValue.capitalized }
+    var title: String { self == .iphone ? "iPhone" : rawValue.capitalized }
     var symbol: String {
         switch self {
         case .general: return "gearshape"
         case .wheels: return "circle.dotted.circle"
         case .look: return "paintpalette"
+        case .iphone: return "iphone"
         case .about: return "info.circle"
         }
     }
@@ -30,7 +31,7 @@ extension WheelMode {
 
 // MARK: - Window
 
-/// The Settings window: a toolbar of tabs (General, Wheels, Look, About), each a native grouped form.
+/// The Settings window: a toolbar of tabs (General, Wheels, Look, iPhone, About), each a native grouped form.
 /// Opened from the menu (⌘,) or by tapping comma while dragging files.
 final class SettingsWindowController: NSWindowController {
     static let shared = SettingsWindowController()
@@ -86,7 +87,7 @@ final class SettingsWindowController: NSWindowController {
         tabs.fitWindowToSelectedTab(animate: true)
     }
 
-    /// `--snapshot settings-window [--opt section=general|wheels|look|about]`: a fresh Settings window drawn whole,
+    /// `--snapshot settings-window [--opt section=general|wheels|look|iphone|about]`: a fresh Settings window drawn whole,
     /// title bar and toolbar included, so its title can be checked by eye. Never shown; its frame isn't saved.
     static func snapshotView(section: SettingsSection, dark: Bool) -> NSView {
         let tabs = SettingsTabViewController()
@@ -158,7 +159,7 @@ final class SettingsTabViewController: NSTabViewController {
         updateWindowTitle()
     }
 
-    /// Titles the window after the visible pane: "General", "Wheels", "Look" or "About". VoiceOver reads it too.
+    /// Titles the window after the visible pane: "General", "Wheels", "Look", "iPhone" or "About". VoiceOver reads it too.
     func updateWindowTitle() {
         guard isViewLoaded, let window = view.window else { return }
         let title = selectedSection.title
@@ -221,6 +222,13 @@ final class SettingsModel: ObservableObject {
         Binding(get: { Settings.checkForUpdatesAutomatically }, set: { Settings.checkForUpdatesAutomatically = $0 })
     }
     var haptics: Binding<Bool> { Binding(get: { Settings.haptics }, set: { Settings.haptics = $0 }) }
+    /// Turned on here, the Clothesline never asks (PhoneOffer).
+    var syncWithIPhone: Binding<Bool> {
+        Binding(get: { Settings.syncWithIPhone }, set: { on in
+            if on { Settings.iPhoneOfferAnswered = true }
+            Settings.syncWithIPhone = on
+        })
+    }
     var holdKey: Binding<Bool> {
         Binding(get: { Settings.holdKeyFirst }, set: { on in
             Settings.holdKeyFirst = on
@@ -271,6 +279,7 @@ struct SettingsSectionView: View {
             case .general: general
             case .wheels: wheels
             case .look: look
+            case .iphone: PhoneSettingsPane(model: model)
             case .about: about
             }
         }

@@ -201,6 +201,8 @@ enum Settings {
         static let screenshotFolderRefused = "screenshotFolderRefused"
         static let welcomeCard = "clotheslineWelcomeRemoved"
         static let autoUpdate = "checkForUpdatesAutomatically"
+        static let iPhone = "syncWithIPhone"
+        static let iPhoneOffer = "iPhoneOfferAnswered"
         static func wheel(_ mode: WheelMode) -> String { "wheelKey.\(mode.rawValue.lowercased())" }
         /// `WheelKeyMap.controlStandIn`, saved with the keys since 1.0.1. A map saved before has keys but no value here.
         static let controlStandIn = "wheelKey.controlStandIn"
@@ -272,6 +274,19 @@ enum Settings {
     static var checkForUpdatesAutomatically: Bool {
         get { bool(Key.autoUpdate, true) }
         set { store(newValue, Key.autoUpdate) }
+    }
+
+    /// Copy on the iPhone, paste on this Mac, and the other way round (Settings › iPhone). Off until turned on: until
+    /// then nothing of it runs and macOS asks nothing (PhoneSync).
+    static var syncWithIPhone: Bool {
+        get { bool(Key.iPhone, false) }
+        set { store(newValue, Key.iPhone) }
+    }
+
+    /// The Clothesline's "Your iPhone has YummyOrange" card was answered (Not Now or Turn On): it never comes again.
+    static var iPhoneOfferAnswered: Bool {
+        get { bool(Key.iPhoneOffer, false) }
+        set { store(newValue, Key.iPhoneOffer) }
     }
 
     /// Show the progress banner and "Saved" messages. Off by default: the shelf or the Clothesline already shows the new

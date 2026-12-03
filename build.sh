@@ -12,6 +12,7 @@
 #                       release-identity) using the hardened runtime and a secure timestamp, nested code first and the
 #                       app without --deep. "-" signs ad hoc with the hardened runtime: the app release.sh hands to
 #                       Xcode, whose cloud-managed Developer ID certificate signs it again, keeping the runtime flag
+#                       and YummyOrange.entitlements (iCloud for Sync with iPhone, given only to this app)
 #   SIGN_TIMESTAMP=none leave the timestamp out (release.sh --dry-run, which stays offline)
 #   BUILD_DIR           where YummyOrange.app goes (default build; an older build/DropWheel.app is left alone)
 set -euo pipefail
@@ -127,6 +128,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>NSDownloadsFolderUsageDescription</key><string>YummyOrange saves the files it makes next to the ones you drop on it, which may be in your Downloads folder, and saves the videos and sounds from links you drop on it there.</string>
   <key>NSRemovableVolumesUsageDescription</key><string>YummyOrange saves the files it makes next to the ones you drop on it, which may be on an external drive.</string>
   <key>NSNetworkVolumesUsageDescription</key><string>YummyOrange saves the files it makes next to the ones you drop on it, which may be on a network drive.</string>
+  <key>NSBluetoothAlwaysUsageDescription</key><string>With Sync with iPhone on, YummyOrange finds your iPhone nearby over Bluetooth to pass what you copy between them.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>With Sync with iPhone on, YummyOrange passes what you copy to and from your iPhone over your Wi-Fi network.</string>
+  <key>NSBonjourServices</key><array><string>_yummyorange._tcp</string></array>
   <key>DWUpdateFeedURL</key><string>$UPDATE_FEED_URL</string>
 $UPDATE_KEY_PLIST
 </dict>
@@ -167,7 +171,12 @@ if [[ -n "$SIGN_IDENTITY" ]]; then
   for nested in "$APP"/Contents/Resources/Tools/**/*(N.x); do
     codesign "${sign_opts[@]}" "$nested"
   done
-  codesign "${sign_opts[@]}" "$APP"
+  # Sync with iPhone finds the iPhone app's pairing record in iCloud, so the app for Xcode carries YummyOrange.entitlements
+  # (iCloud, CloudKit, the iPhone app's container). macOS honours them only with a provisioning profile, which Xcode's
+  # Developer ID signing adds; an app signed here with Developer ID has no profile, so it goes without them (no sync).
+  app_opts=()
+  [[ "$SIGN_IDENTITY" == - ]] && app_opts=(--entitlements YummyOrange.entitlements)
+  codesign "${sign_opts[@]}" "${app_opts[@]}" "$APP"
   echo "Signed with ${SIGN_IDENTITY/#-/an ad-hoc signature} (hardened runtime, $stamp)"
 else
   # Sign with an Apple Development identity when there is one: macOS then keeps permissions such as Accessibility

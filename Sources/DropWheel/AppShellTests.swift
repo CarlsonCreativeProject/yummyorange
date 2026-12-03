@@ -1146,7 +1146,7 @@ enum AppShellTests {
         }
 
         let tabs = SettingsTabViewController()
-        c.check("Settings has four toolbar tabs", tabs.tabViewItems.map(\.label) == ["General", "Wheels", "Look", "About"]
+        c.check("Settings has five toolbar tabs", tabs.tabViewItems.map(\.label) == ["General", "Wheels", "Look", "iPhone", "About"]
                 && tabs.tabViewItems.allSatisfy { $0.image != nil } && tabs.tabStyle == .toolbar)
         windowTitles(c)
 

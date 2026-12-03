@@ -157,11 +157,11 @@ enum AppShell: FeatureModule {
 
     // MARK: Snapshots
 
-    /// `--snapshot settings [--opt section=general|wheels|look|about|all]` (the panes' content),
-    /// `--snapshot settings-window [--opt section=general|wheels|look|about]` (the whole window: title bar, toolbar) and
+    /// `--snapshot settings [--opt section=general|wheels|look|iphone|about|all]` (the panes' content),
+    /// `--snapshot settings-window [--opt section=general|wheels|look|iphone|about]` (the whole window: title bar, toolbar) and
     /// `--snapshot wheel [--opt style=glass|metallic count=<n> mode=convert|tools|actions highlight=<i> accent=#RRGGBB
     /// opening=<seconds into the opening animation> rotation=<degrees clockwise>] [files]`.
-    /// Settings options (style, convert, tools, actions, sounds, haptics, progress, results=shelf|clothesline|finder|none,
+    /// Settings options (style, convert, tools, actions, sounds, haptics, progress, iphone, results=shelf|clothesline|finder|none,
     /// and reveal=on|off as an older spelling of results=finder|none) apply to the snapshot only; nothing is saved.
     static func snapshot(_ id: String, files: [URL], options: ToolOptions) -> NSView? {
         switch id {
@@ -198,7 +198,7 @@ enum AppShell: FeatureModule {
             values["wheelKey.controlStandIn"] = true
         }
         for (option, key) in [("sounds", "petalSounds"), ("haptics", "haptics"), ("progress", "showProgressHUD"),
-                              ("screenshots", "hangScreenshots")] {
+                              ("screenshots", "hangScreenshots"), ("iphone", "syncWithIPhone")] {
             if options[option] != nil { values[key] = options.bool(option, true) }
         }
         // results=shelf|clothesline|finder|none; reveal=on|off still works (on: In Finder, off: Don't Show).

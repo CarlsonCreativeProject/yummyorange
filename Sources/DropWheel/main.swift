@@ -8,6 +8,8 @@ import AppKit
 //   DropWheel --protect|--unlock <password> <file>...
 //   DropWheel --snapshot <id> <out.png> [--opt k=v]... [<file>...]   render a module's window offscreen
 //   DropWheel --selftest <name>                       a module's headless checks
+//   DropWheel --phone-check                           can this copy link with the iPhone (iCloud entitlement, account,
+//                                                     the iPhone app's pairing record); reads only
 let args = Array(CommandLine.arguments.dropFirst())
 if let flag = args.first, flag.hasPrefix("--") {
     func fail(_ message: String) -> Never {
@@ -166,6 +168,15 @@ if let flag = args.first, flag.hasPrefix("--") {
             try PetalSound.wav(PetalSound.render(recipe)).write(to: URL(fileURLWithPath: values[1]))
             print(values[1])
         } catch { warn(error.localizedDescription); status = 1 }
+    case "--phone-check":
+        var finished = false
+        PhoneSync.check({ print($0) }) { ok in
+            if !ok { status = 1 }
+            finished = true
+        }
+        let deadline = Date().addingTimeInterval(30)
+        while !finished && Date() < deadline { _ = RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.1)) }
+        if !finished { warn("iCloud didn’t answer within 30 seconds"); status = 1 }
     case "--selftest":
         var found: String?
         for m in Registry.modules { if let r = m.selfTest(values[0]) { found = r; break } }

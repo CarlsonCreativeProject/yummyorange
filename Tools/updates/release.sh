@@ -29,7 +29,8 @@
 #
 # Steps: build.sh with the hardened runtime; Developer ID signing and notarization (above), then the checks Gatekeeper
 # and installed copies make (Developer ID leaf and intermediate, the pinned team, com.yummyorange.app, the hardened
-# runtime, a secure timestamp, the stapled ticket, spctl's "Notarized Developer ID"); zip it with ditto -c -k
+# runtime, a secure timestamp, the stapled ticket, spctl's "Notarized Developer ID", the iCloud entitlement Sync with
+# iPhone needs and the provisioning profile allowing it); zip it with ditto -c -k
 # --keepParent (the update); build YummyOrange.dmg with an Applications link (signed, notarized and stapled too on this
 # Mac's identity) and check the app in it as a download would arrive; sign the ZIP and then the feed with the update
 # key; check the result with YummyOrange's own updater code as an installed copy would (the trusted team and keys,
@@ -205,6 +206,7 @@ if (( NOTARIZE )); then
       [[ "$SIGN_IDENTITY" == *"($PINNED_TEAM)" ]] \
         || die "SIGN_IDENTITY '$SIGN_IDENTITY' isn't of the team $PINNED_TEAM pinned in Tools/updates/release-identity: installed copies would refuse its release"
       [[ -n "$NOTARY_PROFILE" ]] || die "set NOTARY_PROFILE to a notarytool keychain profile (xcrun notarytool store-credentials)"
+      die "SIGNING=local signs without a provisioning profile, so the app can't have the iCloud entitlement Sync with iPhone pairs through: use SIGNING=cloud (Xcode adds the profile)"
       ;;
     cloud)
       [[ -z "$SIGN_IDENTITY" && -z "$NOTARY_PROFILE" ]] \
@@ -437,6 +439,7 @@ PLIST
   <key>signingStyle</key><string>automatic</string>
   <key>teamID</key><string>$PINNED_TEAM</string>
   <key>destination</key><string>upload</string>
+  <key>iCloudContainerEnvironment</key><string>Production</string>
 </dict>
 </plist>
 PLIST
@@ -493,6 +496,22 @@ PLIST
   APP="$WORK/notarized/YummyOrange.app"
 }
 
+# What Sync with iPhone needs of the app at $1: the iCloud entitlement for the iPhone app's container, in production
+# (where the App Store iPhone app keeps its pairing record), and the provisioning profile without which macOS refuses it.
+check_cloud() {
+  local app=$1 ents="$WORK/entitlements.plist" prof="$WORK/profile.plist" pb=/usr/libexec/PlistBuddy
+  codesign -d --entitlements - --xml "$app" > "$ents" 2>/dev/null || die "couldn't read ${app:t}'s entitlements"
+  [[ "$($pb -c 'Print :com.apple.developer.icloud-container-identifiers:0' "$ents" 2>/dev/null)" == iCloud.com.yummyorange.app ]] \
+    || die "${app:t} lacks the iCloud container iCloud.com.yummyorange.app, so Sync with iPhone couldn't pair"
+  [[ "$($pb -c 'Print :com.apple.developer.icloud-container-environment' "$ents" 2>/dev/null)" == Production ]] \
+    || die "${app:t}'s iCloud environment isn't Production, so it wouldn't find the App Store iPhone app's pairing record"
+  [[ -f "$app/Contents/embedded.provisionprofile" ]] || die "${app:t} has no provisioning profile, so macOS would refuse its iCloud entitlement"
+  security cms -D -i "$app/Contents/embedded.provisionprofile" > "$prof" 2>/dev/null || die "couldn't read ${app:t}'s provisioning profile"
+  [[ "$($pb -c 'Print :Entitlements:com.apple.developer.icloud-container-identifiers:0' "$prof" 2>/dev/null)" == iCloud.com.yummyorange.app ]] \
+    || die "${app:t}'s provisioning profile doesn't allow the iCloud container iCloud.com.yummyorange.app"
+  print "  iCloud for Sync with iPhone: iCloud.com.yummyorange.app (CloudKit, Production), allowed by its provisioning profile"
+}
+
 # What Gatekeeper and installed copies require of the app at $1: Developer ID (leaf and intermediate) of the pinned
 # team, com.yummyorange.app, the hardened runtime, a secure timestamp, the stapled ticket, and spctl's approval as
 # notarized. Prints what it checked.
@@ -513,6 +532,7 @@ verify_notarized() {
   codesign --verify --strict -R "$requirement" "$app" || die "${app:t} doesn't meet the Developer ID requirement for team $PINNED_TEAM"
   print -r -- "$d" | grep -E '^(Identifier=|Authority=|TeamIdentifier=|Timestamp=|CodeDirectory |CDHash=)' | sed 's/^/  /'
   print "  Developer ID requirement (leaf and intermediate markers, team $PINNED_TEAM): satisfied"
+  check_cloud "$app"
   out=$(xcrun stapler validate "$app" 2>&1) || { print -u2 -r -- "$out"; die "${app:t}'s stapled ticket doesn't validate"; }
   print -r -- "$out" | sed 's/^/  /'
   spctl --assess --type execute --verbose=4 "$app" > "$WORK/spctl.txt" 2>&1 || true

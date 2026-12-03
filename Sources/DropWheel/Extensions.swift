@@ -85,6 +85,7 @@ enum Registry {
         MenuBarIcon.self,   // no petals: the menu-bar icon (`--snapshot menubar-icon`)
         FFmpegHelperModule.self,   // no petals: gets YummyOrange’s own ffmpeg on a Mac without one (`--selftest helper`)
         UpdaterModule.self,   // no petals: the built-in updater (`--selftest updater`)
+        PhoneSyncModule.self,   // no petals: Sync with iPhone, off until Settings › iPhone (`--selftest phone-sync`)
     ]
 
     static var commands: [WheelCommand] { modules.flatMap { $0.commands } }

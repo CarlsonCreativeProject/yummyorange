@@ -8,6 +8,8 @@ let package = Package(
         .executableTarget(
             name: "DropWheel",
             path: "Sources/DropWheel",
+            // The iPhone app builds the same Sync/ folder (iPhone/YummyOrange.xcodeproj); its privacy manifest is theirs.
+            exclude: ["Sync/PrivacyInfo.xcprivacy"],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("ImageIO"),
@@ -19,6 +21,11 @@ let package = Package(
                 .linkedFramework("CoreImage"),
                 .linkedFramework("SwiftUI"),
                 .linkedFramework("AVFoundation"),
+                .linkedFramework("CloudKit"),
+                .linkedFramework("CoreBluetooth"),
+                .linkedFramework("CoreWLAN"),
+                .linkedFramework("Network"),
+                .linkedFramework("QuickLookThumbnailing"),
             ]
         ),
     ]

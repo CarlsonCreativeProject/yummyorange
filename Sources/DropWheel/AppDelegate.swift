@@ -197,6 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     static func makeMenu(target: AppDelegate?) -> NSMenu {
         let menu = NSMenu()
         UpdateMenu.topItems().forEach(menu.addItem)
+        PhoneMenu.shared.topItems().forEach(menu.addItem)   // “iPhone 17 Pro Max ›”, only while Sync with iPhone is on
         menu.addItem(ResultsMenu.shared.makeItem())   // Show Files In › Shelf, Clothesline, Finder, Don't Show
         let loginItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLogin), keyEquivalent: "")
         loginItem.target = target
@@ -236,7 +237,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// The menu closed: an update found while it was open gets its row now.
-    static func didClose(_ menu: NSMenu) { UpdateMenu.didClose(menu) }
+    static func didClose(_ menu: NSMenu) {
+        UpdateMenu.didClose(menu)
+        PhoneMenu.shared.menuClosed()
+    }
 
     @objc private func openSettings() { SettingsWindowController.shared.show() }
 

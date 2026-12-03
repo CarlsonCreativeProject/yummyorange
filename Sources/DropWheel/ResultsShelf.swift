@@ -277,8 +277,26 @@ final class MenuSnapshotView: NSView {
 
     override var isFlipped: Bool { true }
 
-    /// macOS keeps a column for checkmarks in front of the titles unless a menu turns it off.
-    private static func leading(_ menu: NSMenu) -> CGFloat { menu.showsStateColumn ? 30 : 14 }
+    /// macOS keeps a column for checkmarks in front of the titles unless a menu turns it off, and one for icons when a
+    /// row has one (wider for two-line rows' pictures).
+    private static func leading(_ menu: NSMenu) -> CGFloat {
+        let shown = menu.items.filter { !$0.isHidden && $0.view == nil && $0.image != nil }
+        let icons: CGFloat = shown.isEmpty ? 0 : shown.contains { subtitle($0) != nil } ? 36 : 22
+        return (menu.showsStateColumn ? 30 : 14) + icons
+    }
+
+    /// A row's second line (NSMenuItem.subtitle, macOS 14.4 and later).
+    private static func subtitle(_ item: NSMenuItem) -> String? {
+        if #available(macOS 14.4, *), let s = item.subtitle, !s.isEmpty { return s }
+        return nil
+    }
+
+    /// A row's height: a separator, a view's own height, two lines, or one.
+    private static func height(_ item: NSMenuItem) -> CGFloat {
+        if item.isSeparatorItem { return separatorHeight }
+        if let view = item.view { return view.frame.height }
+        return subtitle(item) != nil ? 40 : rowHeight
+    }
 
     private static func keyText(_ item: NSMenuItem) -> String {
         guard !item.keyEquivalent.isEmpty else { return "" }
@@ -296,9 +314,11 @@ final class MenuSnapshotView: NSView {
         var width: CGFloat = 0
         var height: CGFloat = 2 * inset
         for item in menu.items where !item.isHidden {
-            height += item.isSeparatorItem ? separatorHeight : rowHeight
+            height += Self.height(item)
             guard !item.isSeparatorItem else { continue }
-            let title = (item.title as NSString).size(withAttributes: [.font: font]).width
+            if let view = item.view { width = max(width, view.frame.width); continue }
+            let title = max((item.title as NSString).size(withAttributes: [.font: font]).width,
+                            ((subtitle(item) ?? "") as NSString).size(withAttributes: [.font: NSFont.menuFont(ofSize: 11)]).width)
             let key = (keyText(item) as NSString).size(withAttributes: [.font: font]).width
             let trail: CGFloat = item.submenu != nil ? 30 : key > 0 ? key + 30 : 14
             width = max(width, lead + title + trail)
@@ -319,7 +339,7 @@ final class MenuSnapshotView: NSView {
         var y = inset
         for other in menu.items where !other.isHidden {
             if other === item { return y }
-            y += other.isSeparatorItem ? separatorHeight : rowHeight
+            y += height(other)
         }
         return y
     }
@@ -369,7 +389,19 @@ final class MenuSnapshotView: NSView {
                 y += Self.separatorHeight
                 continue
             }
-            let row = CGRect(x: frame.minX + Self.inset, y: y, width: frame.width - 2 * Self.inset, height: Self.rowHeight)
+            if let view = item.view {
+                view.setFrameSize(CGSize(width: frame.width, height: view.frame.height))
+                view.layoutSubtreeIfNeeded()
+                if let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+                    view.cacheDisplay(in: view.bounds, to: rep)
+                    rep.draw(in: CGRect(x: frame.minX, y: y, width: view.bounds.width, height: view.bounds.height),
+                             from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+                }
+                y += view.frame.height
+                continue
+            }
+            let rowHeight = Self.height(item), sub = Self.subtitle(item)
+            let row = CGRect(x: frame.minX + Self.inset, y: y, width: frame.width - 2 * Self.inset, height: rowHeight)
             let highlighted = item === open
             if highlighted {
                 NSColor.controlAccentColor.setFill()
@@ -377,8 +409,23 @@ final class MenuSnapshotView: NSView {
             }
             let color: NSColor = highlighted ? .white : Self.isDrawnEnabled(item, in: menu) ? .labelColor : .tertiaryLabelColor
             let attrs: [NSAttributedString.Key: Any] = [.font: Self.font, .foregroundColor: color]
-            let textY = y + (Self.rowHeight - Self.lineHeight) / 2
+            let small = NSFont.menuFont(ofSize: 11)
+            let block = Self.lineHeight + (sub == nil ? 0 : (("Ag" as NSString).size(withAttributes: [.font: small]).height))
+            let textY = y + (rowHeight - block) / 2
             (item.title as NSString).draw(at: CGPoint(x: frame.minX + lead, y: textY), withAttributes: attrs)
+            if let sub {
+                (sub as NSString).draw(at: CGPoint(x: frame.minX + lead, y: textY + Self.lineHeight),
+                                      withAttributes: [.font: small, .foregroundColor: highlighted ? NSColor.white : NSColor.secondaryLabelColor])
+            }
+            if let image = item.image {
+                let side: CGFloat = sub == nil ? 16 : 28
+                let fit = image.size.width > 0 && image.size.height > 0 ? min(side / image.size.width, side / image.size.height) : 1
+                let size = CGSize(width: image.size.width * fit, height: image.size.height * fit)
+                let box = CGRect(x: frame.minX + lead - (sub == nil ? 22 : 36) + (side - size.width) / 2 + 1,
+                                 y: y + (rowHeight - size.height) / 2, width: size.width, height: size.height)
+                let tinted = image.isTemplate ? image.tinted(color) : image
+                tinted.draw(in: box, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+            }
             if item.state == .on {
                 ("✓" as NSString).draw(at: CGPoint(x: frame.minX + 13, y: textY),
                                       withAttributes: [.font: NSFont.menuFont(ofSize: 0).withWeight(.semibold), .foregroundColor: color])
@@ -394,7 +441,19 @@ final class MenuSnapshotView: NSView {
                              withAttributes: [.font: Self.font, .foregroundColor: highlighted ? NSColor.white : NSColor.secondaryLabelColor])
                 }
             }
-            y += Self.rowHeight
+            y += rowHeight
+        }
+    }
+}
+
+private extension NSImage {
+    /// A template symbol in one colour, as a menu draws it.
+    func tinted(_ color: NSColor) -> NSImage {
+        NSImage(size: size, flipped: false) { rect in
+            self.draw(in: rect)
+            color.set()
+            rect.fill(using: .sourceAtop)
+            return true
         }
     }
 }
