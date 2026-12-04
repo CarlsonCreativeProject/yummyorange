@@ -1,17 +1,17 @@
 import AppKit
 import QuickLookThumbnailing
-import Quartz
 import UniformTypeIdentifiers
 
 /// The menu's iPhone row. Hidden while Sync with iPhone is off, so the menu is exactly as it was. On, it heads the menu
 /// as "iPhone 17 Pro Max ›", and its submenu holds how the iPhone is linked, a search field and what went either way
-/// (PhoneHistory), newest first. Each copy opens a submenu: Open, Quick Look, Copy, Show in Finder and Share… (text:
-/// Copy and Share…).
+/// (PhoneHistory), newest first. Each copy drags straight out of the list (PhoneMenuRow), opens on a click (a text is
+/// copied), and a right-click shows Open, Copy and Show in Finder (a text: Copy) under its row, in the list, which stays
+/// open. Nothing more (the user, 5 Dec 2026: "only open, copy and show in finder").
 ///
 /// The row comes and goes only while the menu is closed (as UpdateMenu's does), so no row moves under the pointer.
 final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
     static let shared = PhoneMenu()
-    static let rowTag = 4811, separatorTag = 4812
+    static let rowTag = 4811, separatorTag = 4812, optionTag = 4813
     /// Rows listed with no search, and at most with one.
     static let recent = 10, found = 20
 
@@ -22,6 +22,8 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
     /// The list as last filled (a thumbnail that comes later finds its row there).
     private weak var filled: NSMenu?
     private var thumbs: [UUID: NSImage] = [:]
+    /// The copy whose options show under its row (right-clicked), while the list is open.
+    private var expanded: UUID?
     private var observers: [NSObjectProtocol] = []
 
     private override init() {
@@ -69,14 +71,13 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
     // MARK: The list
 
     func menuNeedsUpdate(_ menu: NSMenu) {
-        if let id = menu.identifier.flatMap({ UUID(uuidString: $0.rawValue) }) { return actions(menu, id) }
         if field == nil { field = makeField() }
         field?.stringValue = ""
+        expanded = nil
         fill(menu)
     }
 
     func menuWillOpen(_ menu: NSMenu) {
-        guard menu.identifier == nil else { return }
         list = menu
         // Typing goes into the search field, not to the menu's own type-to-select.
         DispatchQueue.main.async { [weak self] in
@@ -86,6 +87,11 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
     }
 
     func menuDidClose(_ menu: NSMenu) { if menu === list { list = nil } }
+
+    /// The copies' rows draw their own highlight: told here as the pointer or the arrow keys move.
+    func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
+        for i in menu.items { (i.view as? PhoneMenuRow)?.setHighlighted(i === item) }
+    }
 
     func controlTextDidChange(_ note: Notification) { if let list { fill(list) } }
 
@@ -116,7 +122,10 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
         let moving = query.isEmpty ? sync.moving : []
         let kept = sync.history.search(query).prefix(query.isEmpty ? Self.recent - min(moving.count, Self.recent) : Self.found)
         for r in moving.prefix(Self.recent) { items.append(movingItem(r)) }
-        for i in kept { items.append(keptItem(i)) }
+        for i in kept {
+            items.append(keptItem(i))
+            if i.id == expanded { items += optionItems(i.id) }
+        }
         if moving.isEmpty, kept.isEmpty {
             let none = NSMenuItem(title: query.isEmpty ? "Nothing Copied Yet" : "No Results", action: nil, keyEquivalent: "")
             none.isEnabled = false
@@ -165,13 +174,49 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
         let detail = i.isText ? "\(way) · \(Self.when(i.date))" : "\(way) · \(ByteCountFormatter.string(fromByteCount: Int64(i.size), countStyle: .file))"
         Self.label(item, Self.title(i), detail)
         item.image = thumbs[i.id] ?? Self.placeholder(i)
+        // Drawn by a view of its own so it can be dragged out (a menu's own rows can't). No submenu: press and pull to drag it
+        // out, click to open it (a text is copied), right-click for the rest.
+        let id = i.id
+        let row = PhoneMenuRow(id: id, title: Self.title(i), detail: detail, image: item.image, isFile: !i.isText) {
+            guard let i = PhoneSync.shared.history.items.first(where: { $0.id == id }) else { return ([], nil) }
+            return (PhoneSync.shared.history.urls(i), i.text)
+        }
+        row.click = { [weak self] in self?.choose(id) }
+        row.rightClick = { [weak self] in self?.toggleOptions(id) }
+        item.view = row
+        // Return on a row chosen with the arrow keys does what a click does.
+        item.target = self
+        item.action = #selector(chosen(_:))
         if thumbs[i.id] == nil, !i.isText { thumbnail(i) }
-        let sub = NSMenu(title: Self.title(i))
-        sub.identifier = NSUserInterfaceItemIdentifier(i.id.uuidString)
-        sub.delegate = self
-        item.submenu = sub
         item.representedObject = i.id
         return item
+    }
+
+    /// A right-click on a copy's row: its options show under it (another's close), or hide if they showed. Only those
+    /// items move; the rows stay as they are under the pointer.
+    private func toggleOptions(_ id: UUID) {
+        guard let menu = list ?? filled else { return }
+        for item in menu.items where item.tag == Self.optionTag { menu.removeItem(item) }
+        if expanded == id { expanded = nil; return }
+        expanded = id
+        guard let at = menu.items.firstIndex(where: { $0.view is PhoneMenuRow && ($0.representedObject as? UUID) == id }) else { return }
+        for (n, item) in optionItems(id).enumerated() { menu.insertItem(item, at: at + 1 + n) }
+    }
+
+    /// A copy's options as rows of the list: indented under it, each with its symbol.
+    func optionItems(_ id: UUID) -> [NSMenuItem] {
+        let m = NSMenu(title: "")
+        actions(m, id)
+        let items = m.items
+        m.removeAllItems()
+        let symbols: [Selector: String] = [#selector(open(_:)): "arrow.up.forward.app", #selector(copy(_:)): "doc.on.doc",
+                                           #selector(reveal(_:)): "folder"]
+        for item in items {
+            item.tag = Self.optionTag
+            item.indentationLevel = 1
+            item.image = item.action.flatMap { symbols[$0] }.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
+        }
+        return items
     }
 
     /// The first line of a text, the name of a file, or "3 Photos".
@@ -220,7 +265,9 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.thumbs[i.id] = image
-                self.filled?.items.first { $0.representedObject as? UUID == i.id }?.image = image
+                let row = self.filled?.items.first { $0.representedObject as? UUID == i.id }
+                row?.image = image
+                (row?.view as? PhoneMenuRow)?.image = image
             }
         }
     }
@@ -250,17 +297,9 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
             item.representedObject = id
             menu.addItem(item)
         }
-        if !urls.isEmpty {
-            add("Open", #selector(open(_:)))
-            add("Quick Look", #selector(look(_:)))
-        }
+        if !urls.isEmpty { add("Open", #selector(open(_:))) }
         if i.text != nil || !urls.isEmpty { add("Copy", #selector(copy(_:))) }
         if !urls.isEmpty { add("Show in Finder", #selector(reveal(_:))) }
-        let things: [Any] = i.text.map { [$0] } ?? urls
-        if !things.isEmpty {
-            menu.addItem(.separator())
-            menu.addItem(NSSharingServicePicker(items: things).standardShareMenuItem)
-        }
         if menu.items.isEmpty {
             let gone = NSMenuItem(title: "File Is Gone", action: nil, keyEquivalent: "")
             gone.isEnabled = false
@@ -273,14 +312,17 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
         return PhoneSync.shared.history.items.first { $0.id == id }
     }
 
+    /// A row clicked (or chosen with Return): a file opens, a text is copied.
+    private func choose(_ id: UUID) {
+        guard let i = PhoneSync.shared.history.items.first(where: { $0.id == id }) else { return }
+        if i.text != nil { PhoneSync.shared.copyAgain(i) } else { PhoneSync.shared.history.urls(i).forEach { NSWorkspace.shared.open($0) } }
+    }
+    @objc private func chosen(_ sender: NSMenuItem) { if let id = sender.representedObject as? UUID { choose(id) } }
+
+
     @objc private func open(_ sender: NSMenuItem) {
         guard let i = item(sender) else { return }
         PhoneSync.shared.history.urls(i).forEach { NSWorkspace.shared.open($0) }
-    }
-
-    @objc private func look(_ sender: NSMenuItem) {
-        guard let i = item(sender) else { return }
-        QuickLookFiles.shared.show(PhoneSync.shared.history.urls(i))
     }
 
     @objc private func copy(_ sender: NSMenuItem) {
@@ -292,23 +334,4 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
         guard let i = item(sender) else { return }
         NSWorkspace.shared.activateFileViewerSelecting(PhoneSync.shared.history.urls(i))
     }
-}
-
-/// Quick Look's panel for a few files, from a menu (YummyOrange has no window of its own to answer for them).
-final class QuickLookFiles: NSObject, QLPreviewPanelDataSource {
-    static let shared = QuickLookFiles()
-    private var urls: [URL] = []
-
-    func show(_ urls: [URL]) {
-        guard !urls.isEmpty, let panel = QLPreviewPanel.shared() else { return }
-        self.urls = urls
-        NSApp.activate(ignoringOtherApps: true)
-        panel.dataSource = self
-        panel.reloadData()
-        panel.currentPreviewItemIndex = 0
-        panel.makeKeyAndOrderFront(nil)
-    }
-
-    func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int { urls.count }
-    func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> QLPreviewItem! { urls[index] as NSURL }
 }

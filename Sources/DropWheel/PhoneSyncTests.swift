@@ -175,21 +175,26 @@ enum PhoneSyncTests {
         check(list.items.first?.title == "Wi-Fi · In Sync" && list.items.first?.isEnabled == false, "the list starts with how it is linked")
         check(list.items.dropFirst().first?.view is NSView, "then the search field")
         let rows = list.items.dropFirst(2)
-        check(rows.count == 4 && rows.allSatisfy { $0.submenu != nil }, "then the four copies, each with its actions")
+        check(rows.count == 4 && rows.allSatisfy { $0.view is PhoneMenuRow && $0.submenu == nil },
+              "then the four copies, each a row that drags out, with no submenu")
         check(rows.first?.title.hasPrefix("Meet at the north gate") == true && rows.first?.title.hasSuffix("…") == true,
               "newest first, a long text shortened")
         if #available(macOS 14.4, *) { check(rows.first?.subtitle?.hasPrefix("From iPhone · ") == true, "a row says where it came from") }
 
-        if let pdf = rows.first(where: { $0.title == "Invoice-114.pdf" })?.submenu {
-            pdf.delegate?.menuNeedsUpdate?(pdf)
-            check(pdf.items.map { $0.isSeparatorItem ? "-" : $0.title } == ["Open", "Quick Look", "Copy", "Show in Finder", "-", pdf.items.last?.title ?? "?"],
-                  "a file: Open, Quick Look, Copy, Show in Finder, then Share")
-            check(pdf.items.last?.title.hasPrefix("Share") == true, "the last action is the system's Share")
+        func id(_ item: NSMenuItem?) -> UUID? { item?.representedObject as? UUID }
+        if let pdfRow = rows.first(where: { $0.title == "Invoice-114.pdf" }), let pdf = id(pdfRow) {
+            let titles = PhoneMenu.shared.optionItems(pdf).map(\.title)
+            check(titles == ["Open", "Copy", "Show in Finder"], "a file's options: Open, Copy, Show in Finder, nothing more")
+            (pdfRow.view as? PhoneMenuRow)?.rightClick()
+            let at = list.index(of: pdfRow)
+            check(list.items.dropFirst(at + 1).prefix(titles.count).map(\.title) == titles && list.items[at + 1].indentationLevel == 1,
+                  "a right-click shows them under its row, indented, in the open list")
+            (pdfRow.view as? PhoneMenuRow)?.rightClick()
+            check(list.items.allSatisfy { $0.tag != PhoneMenu.optionTag }, "a second right-click hides them")
         } else { check(false, "the PDF's row") }
-        if let text = rows.first?.submenu {
-            text.delegate?.menuNeedsUpdate?(text)
-            check(text.items.first?.title == "Copy" && text.items.count == 3, "a text: Copy, then Share")
-        }
+        if let text = id(rows.first) {
+            check(PhoneMenu.shared.optionItems(text).map(\.title) == ["Copy"], "a text's options: Copy")
+        } else { check(false, "the text's row") }
 
         PhoneMenu.shared.search("invoice", in: list)
         check(list.items.dropFirst(2).map(\.title) == ["Invoice-114.pdf"], "searching narrows the list")
