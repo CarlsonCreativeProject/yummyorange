@@ -353,6 +353,27 @@ enum UpdaterTests {
                 "\(String(describing: fetched)) \(String(describing: downloaded))")
         c.check("requests carry a fixed Accept-Language (en), never the person’s languages",
                 UpdateTransport.fixedHeaders["Accept-Language"] == "en")
+
+        // A VPN or DNS service that can't find yummyorange.com: the same file from Vercel's name for the site.
+        let mirror = UpdateTransport.siteMirror
+        c.check("the second address is yummyorange.vercel.app, same path, for HTTPS yummyorange.com only",
+                mirror(URL(string: "https://yummyorange.com/downloads/YummyOrange-1.0.1.zip")!)?.absoluteString
+                    == "https://yummyorange.vercel.app/downloads/YummyOrange-1.0.1.zip"
+                && mirror(URL(string: "https://YummyOrange.COM/updates/appcast.json.sig")!)?.absoluteString
+                    == "https://yummyorange.vercel.app/updates/appcast.json.sig"
+                && mirror(URL(string: "https://example.com/x.zip")!) == nil && mirror(URL(string: "http://127.0.0.1:8000/x.zip")!) == nil
+                && mirror(URL(string: "https://yummyorange.vercel.app/x.zip")!) == nil)
+        c.check("a name not found, no answer, a dropped or timed-out connection read as unreachable; a cancel doesn’t",
+                [URLError.Code.cannotFindHost, .dnsLookupFailed, .cannotConnectToHost, .notConnectedToInternet, .networkConnectionLost, .timedOut]
+                    .allSatisfy(UpdateTransport.unreachableCodes.contains) && !UpdateTransport.unreachableCodes.contains(.cancelled)
+                && !UpdateTransport.unreachableCodes.contains(.serverCertificateUntrusted))
+        c.check("ffmpeg’s download says to check the connection when the site can’t be reached",
+                FFmpegHelperText.message(for: UpdateError.unreachable("A server with the specified hostname could not be found.")) == FFmpegHelperText.offline)
+        let retry = SystemUpdateUI.retryAlert("YummyOrange couldn’t download the update.", Updater.checkConnection)
+        c.check("the Try Again alert: Try Again (Return), then Cancel (Esc); it says to check the connection or VPN",
+                retry.buttons.map(\.title) == ["Try Again", "Cancel"] && retry.buttons[0].keyEquivalent == "\r"
+                && retry.buttons[1].keyEquivalent == "\u{1b}" && retry.informativeText == "Check your internet connection or VPN.",
+                retry.buttons.map { "\($0.title)=\($0.keyEquivalent.debugDescription)" }.joined(separator: " "))
     }
 
     // MARK: Code signatures
@@ -751,6 +772,13 @@ enum UpdaterTests {
             return choice
         }
         func tell(_ title: String, _ message: String) { told.append((title, message)) }
+        /// Try Again (true) or Cancel for each Try Again alert in turn; Cancel once they run out.
+        var retryAnswers: [Bool] = []
+        var retries: [(String, String)] = []
+        func retry(_ title: String, _ message: String) -> Bool {
+            retries.append((title, message))
+            return retryAnswers.isEmpty ? false : retryAnswers.removeFirst()
+        }
         func progress(_ title: String, _ fraction: Double?) { progress.append((title, fraction)) }
         func endProgress(_ text: String?) { ended.append(text) }
         func reveal(_ url: URL) { revealed.append(url) }
@@ -1549,6 +1577,58 @@ enum UpdaterTests {
         c.check("a request names the app and its version, with a fixed Accept-Language (en), and no cookie",
                 header("User-Agent") == "YummyOrange/1.0.0" && header("Accept-Language") == "en" && header("Cookie") == nil,
                 "\(echoed)")
+
+        // The site can't be reached (a port of 127.0.0.1 nobody listens on): its second address (the server here)
+        // serves the feed and the ZIP. An answer from the server, a 404 say, is the answer: no second address then.
+        let savedMirror = UpdateTransport.mirror, savedDelay = UpdateTransport.retryDelay
+        defer { UpdateTransport.mirror = savedMirror; UpdateTransport.retryDelay = savedDelay }
+        UpdateTransport.retryDelay = 0.05
+        let deadPort = LocalServer.freePort() ?? 9
+        let dead = "http://127.0.0.1:\(deadPort)"
+        UpdateTransport.mirror = { url in url.port == deadPort ? URL(string: "http://127.0.0.1:\(server.port)\(url.path)") : nil }
+        let mirroredFeed = try? UpdateTransport.fetch(URL(string: "\(dead)/updates/appcast.json")!, userAgent: "test")
+        c.check("a site that can’t be reached: the feed comes from its second address",
+                mirroredFeed != nil && mirroredFeed == (try? Data(contentsOf: feedFile)))
+        let mirroredZip = root.appendingPathComponent("mirrored.zip")
+        let mirroredDownload = error {
+            try UpdateTransport.download(URL(string: "\(dead)/downloads/YummyOrange-1.0.1.zip")!, to: mirroredZip, length: bytes.count,
+                                         loopbackHTTP: true, userAgent: "test") { _ in }
+        }
+        c.check("…and so does the ZIP, whole", mirroredDownload == nil && (try? Data(contentsOf: mirroredZip)) == bytes,
+                String(describing: mirroredDownload))
+        UpdateTransport.mirror = { url in url.port == server.port ? URL(string: "http://127.0.0.1:\(server.port)/updates/appcast.json") : nil }
+        let answered = error { _ = try UpdateTransport.fetch(URL(string: "http://127.0.0.1:\(server.port)/missing.json")!, userAgent: "test") }
+        c.check("a 404 from the site is its answer: the second address isn’t tried", answered == .server(404), String(describing: answered))
+        UpdateTransport.mirror = { _ in nil }
+        let triedFrom = Date()
+        let nowhere = error { _ = try UpdateTransport.fetch(URL(string: "\(dead)/updates/appcast.json")!, userAgent: "test") }
+        c.check("reached nowhere, twice (a moment apart): unreachable",
+                { if case .unreachable = nowhere { return true }; return false }() && Date().timeIntervalSince(triedFrom) >= 0.05,
+                String(describing: nowhere))
+
+        // Check for Updates… and Install Update when the site can't be reached: Try Again, not OK.
+        let netUI = RecordingUI()
+        updater.ui = netUI
+        let liveFeed = updater.environment.feedURL
+        updater.environment.feedURL = URL(string: "\(dead)/updates/appcast.json")!
+        netUI.retryAnswers = [true]
+        updater.check(manual: true)
+        spin(until: { netUI.retries.count >= 2 && updater.phase == .idle }, timeout: 20)
+        c.check("Check for Updates… that can’t reach the site asks to Try Again, which checks again; Cancel ends it",
+                netUI.retries.map(\.0) == ["YummyOrange couldn’t check for updates.", "YummyOrange couldn’t check for updates."]
+                && netUI.retries.allSatisfy { $0.1 == Updater.checkConnection } && netUI.told.isEmpty && updater.phase == .idle,
+                "retries \(netUI.retries.map(\.0)), told \(netUI.told.map(\.0)), phase \(updater.phase)")
+        updater.environment.feedURL = liveFeed
+        var unreachableRelease = release
+        unreachableRelease.url = URL(string: "\(dead)/downloads/YummyOrange-1.0.1.zip")!
+        updater.install(unreachableRelease)
+        spin(until: { netUI.retries.count >= 3 && updater.phase == .idle }, timeout: 20)
+        c.check("Install Update that can’t reach the site: “couldn’t download the update”, Try Again or Cancel; Cancel changes nothing",
+                netUI.retries.last?.0 == "YummyOrange couldn’t download the update." && netUI.told.isEmpty && updater.phase == .idle,
+                "retries \(netUI.retries.map(\.0)), told \(netUI.told.map(\.0)), phase \(updater.phase)")
+        updater.ui = ui
+        UpdateTransport.mirror = savedMirror
+        UpdateTransport.retryDelay = savedDelay
 
         var lowerFeed = entry(bytes, file: "YummyOrange-1.0.1.zip")
         lowerFeed["build"] = "0.5"

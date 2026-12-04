@@ -26,6 +26,10 @@ enum FFmpegHelperTests {
         // In memory only; the progress panel stays hidden while the job test runs.
         Settings.defaults = SettingsMemoryStore(["showProgressHUD": false])
         defer { Settings.defaults = savedDefaults }
+        // A server that isn't there is tried twice: a moment apart here, not 3 s.
+        let savedDelay = UpdateTransport.retryDelay
+        UpdateTransport.retryDelay = 0.05
+        defer { UpdateTransport.retryDelay = savedDelay }
         let fm = FileManager.default
         let dir = fm.temporaryDirectory.appendingPathComponent("YummyOrange helper \(UUID().uuidString.prefix(8))", isDirectory: true)
         try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -702,7 +706,7 @@ enum FFmpegHelperTests {
         refuses("an HTTP error (404) installs nothing", missing) { ($0 as? UpdateError) == .server(404) }
         let nobody = URL(string: "http://127.0.0.1:\(UpdaterTests.LocalServer.freePort() ?? 9)/downloads/helpers/")!
         refuses("no server at all installs nothing, and says to check the connection", kit.good, base: nobody, says: FFmpegHelperText.offline) {
-            if case .network? = $0 as? UpdateError { return true }
+            if case .unreachable? = $0 as? UpdateError { return true }
             return false
         }
         refuses("plain HTTP elsewhere is refused before connecting", kit.good, base: URL(string: "http://yummyorange.invalid/downloads/helpers/")!,

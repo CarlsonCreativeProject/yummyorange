@@ -240,6 +240,7 @@ enum FFmpegHelperText {
         }
         if isOutOfSpace(error) { return noSpace }
         if case .network? = error as? UpdateError { return offline }
+        if case .unreachable? = error as? UpdateError { return offline }
         if case .cannotInstall? = error as? UpdateError { return cannotSave }
         if case .cannotPlace? = error as? FFmpegHelperError { return cannotSave }
         return damaged

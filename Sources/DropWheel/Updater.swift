@@ -77,6 +77,9 @@ enum UpdateError: LocalizedError, Equatable {
     case badFeedSignature
     case insecureURL(String)
     case network(String)
+    /// The site couldn't be reached: its name wasn't found, nothing answered, or the connection dropped or timed out.
+    /// Unlike an answer from it, this may pass: on a VPN, say, or another network.
+    case unreachable(String)
     case server(Int)
     case tooLarge
     case wrongLength(expected: Int, actual: Int)
@@ -96,7 +99,7 @@ enum UpdateError: LocalizedError, Equatable {
         case .badFeed(let what): return "The update information on the YummyOrange website is damaged: \(what)."
         case .badFeedSignature: return "The update information on the YummyOrange website isn’t signed with YummyOrange’s update key."
         case .insecureURL(let url): return "YummyOrange downloads updates only over a secure connection (HTTPS), and \(url) isn’t one."
-        case .network(let message): return message
+        case .network(let message), .unreachable(let message): return message
         case .server(let code): return "The YummyOrange website answered with an error (HTTP \(code))."
         case .tooLarge: return "The download is larger than the update information says."
         case .wrongLength(let expected, let actual):
@@ -283,15 +286,57 @@ final class UpdateTransport: NSObject, URLSessionDataDelegate {
     /// this Mac (URLSession would otherwise send the person's preferred languages).
     static let fixedHeaders = ["Accept-Language": "en", "Accept": "*/*"]
 
+    /// The site's second address, serving the same files: Vercel's own name for it. A VPN or DNS service that can't
+    /// find yummyorange.com (some hold back young domains) still finds vercel.app. Where a file comes from doesn't
+    /// matter: the feed and the ZIP are checked against their Ed25519 signatures. Self-tests point it elsewhere.
+    static let siteMirror: (URL) -> URL? = { url in
+        guard url.scheme?.lowercased() == "https", url.host?.lowercased() == "yummyorange.com",
+              var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        parts.host = "yummyorange.vercel.app"
+        return parts.url
+    }
+    static var mirror = siteMirror
+    /// The wait before the second round of tries.
+    static var retryDelay: TimeInterval = 3
+
+    /// The connection errors that say the site wasn't reached, as opposed to an answer from it.
+    static let unreachableCodes: Set<URLError.Code> = [
+        .cannotFindHost, .dnsLookupFailed, .cannotConnectToHost, .notConnectedToInternet, .networkConnectionLost,
+        .timedOut, .secureConnectionFailed, .internationalRoamingOff, .dataNotAllowed, .callIsActive]
+
+    /// Tries `url`, then its mirror, and both once more a moment later (a VPN reconnecting, a network changing), until
+    /// one gets through. Only `.unreachable` moves on: an answer from the server is the answer. When the first round
+    /// took long (timeouts), there's no second.
+    static func reaching<T>(_ url: URL, cancellation: TransferCancellation?, _ attempt: (URL) throws -> T) throws -> T {
+        let addresses = [url] + [mirror(url)].compactMap { $0 }
+        let started = Date()
+        var first: UpdateError?   // the first address's words: it is the one the person knows
+        for round in 0..<2 {
+            if round == 1 {
+                guard Date().timeIntervalSince(started) < 10 else { break }
+                Thread.sleep(forTimeInterval: retryDelay)
+            }
+            for address in addresses where cancellation?.isCancelled != true {
+                do { return try attempt(address) } catch let error as UpdateError {
+                    guard case .unreachable = error else { throw error }
+                    if first == nil { first = error }
+                }
+            }
+        }
+        throw first ?? UpdateError.network("The transfer was canceled.")
+    }
+
     /// The feed (or its signature), at most `maxBytes`.
     static func fetch(_ url: URL, maxBytes: Int = UpdateFeed.maxFeedBytes, userAgent: String) throws -> Data {
-        let transport = UpdateTransport(loopbackHTTP: isLoopback(url), userAgent: userAgent, limit: maxBytes, file: nil)
-        do {
-            try transport.run(url, requestTimeout: 15, resourceTimeout: 30)
-        } catch UpdateError.tooLarge {
-            throw UpdateError.badFeed("it is larger than \(maxBytes / 1024) KB")
+        try reaching(url, cancellation: nil) { address in
+            let transport = UpdateTransport(loopbackHTTP: isLoopback(address), userAgent: userAgent, limit: maxBytes, file: nil)
+            do {
+                try transport.run(address, requestTimeout: 15, resourceTimeout: 30)
+            } catch UpdateError.tooLarge {
+                throw UpdateError.badFeed("it is larger than \(maxBytes / 1024) KB")
+            }
+            return transport.buffer
         }
-        return transport.buffer
     }
 
     /// Writes the body to `destination` (created here), which must come to exactly `length` bytes. `progress` gets
@@ -306,10 +351,13 @@ final class UpdateTransport: NSObject, URLSessionDataDelegate {
             throw UpdateError.cannotInstall("YummyOrange couldn’t save the download in a temporary folder.")
         }
         defer { try? handle.close() }
-        let transport = UpdateTransport(loopbackHTTP: loopbackHTTP, userAgent: userAgent, limit: length, file: handle)
-        transport.onProgress = progress
-        try transport.run(url, requestTimeout: 30, resourceTimeout: resourceTimeout, cancellation: cancellation)
-        guard transport.received == length else { throw UpdateError.wrongLength(expected: length, actual: transport.received) }
+        try reaching(url, cancellation: cancellation) { address in
+            try? handle.truncate(atOffset: 0)   // what a try that didn't get through wrote
+            let transport = UpdateTransport(loopbackHTTP: loopbackHTTP, userAgent: userAgent, limit: length, file: handle)
+            transport.onProgress = progress
+            try transport.run(address, requestTimeout: 30, resourceTimeout: resourceTimeout, cancellation: cancellation)
+            guard transport.received == length else { throw UpdateError.wrongLength(expected: length, actual: transport.received) }
+        }
     }
 
     private let loopbackHTTP: Bool
@@ -366,7 +414,11 @@ final class UpdateTransport: NSObject, URLSessionDataDelegate {
         session.finishTasksAndInvalidate()
         if let failure { throw failure }
         if let transportError {
-            throw UpdateError.network((transportError as NSError).localizedDescription)
+            let message = (transportError as NSError).localizedDescription
+            if let code = (transportError as? URLError)?.code, Self.unreachableCodes.contains(code) {
+                throw UpdateError.unreachable(message)
+            }
+            throw UpdateError.network(message)
         }
     }
 
@@ -1222,6 +1274,8 @@ protocol UpdateUI: AnyObject {
     /// (an automatic check found the update and no notification could say so), not after the person asked.
     func offer(_ item: UpdateItem, current: String, unprompted: Bool) -> UpdateChoice
     func tell(_ title: String, _ message: String)
+    /// The site couldn't be reached: Try Again (true) or Cancel.
+    func retry(_ title: String, _ message: String) -> Bool
     /// Progress in the HUD: a fraction, or nil for a spinner-style bar.
     func progress(_ title: String, _ fraction: Double?)
     /// Ends the progress, showing `text` for a moment when there is one.
@@ -1312,6 +1366,21 @@ final class SystemUpdateUI: UpdateUI {
         alert.runModal()
     }
 
+    func retry(_ title: String, _ message: String) -> Bool {
+        NSApp.activate(ignoringOtherApps: true)
+        return Self.retryAlert(title, message).runModal() == .alertFirstButtonReturn
+    }
+
+    /// Try Again on the trailing side, the default (the person asked for this); Cancel before it, also Esc.
+    static func retryAlert(_ title: String, _ message: String) -> NSAlert {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        alert.addButton(withTitle: "Try Again")
+        alert.addButton(withTitle: "Cancel").keyEquivalent = "\u{1b}"
+        return alert
+    }
+
     func progress(_ title: String, _ fraction: Double?) {
         if title != progressTitle {
             progressTitle = title
@@ -1380,6 +1449,8 @@ enum PendingWork {
 final class Updater {
     static let didChange = Notification.Name("DropWheelUpdaterDidChange")
     static let log = Logger(subsystem: "com.yummyorange.app", category: "updates")
+    /// What the Try Again alerts say when the site couldn't be reached, at either address.
+    static let checkConnection = "Check your internet connection or VPN."
     static let shared = Updater(environment: .app())
 
     /// What the updater works on. The app's comes from its bundle; self-tests make their own.
@@ -1719,7 +1790,12 @@ final class Updater {
             }
         case .failure(let error):
             Self.log.error("update check failed: \(error.localizedDescription, privacy: .public)")
-            if manual { ui.tell("YummyOrange couldn’t check for updates.", error.localizedDescription) }
+            guard manual else { break }
+            if case .unreachable? = error as? UpdateError {
+                if asking({ ui.retry("YummyOrange couldn’t check for updates.", Self.checkConnection) }) { check(manual: true) }
+            } else {
+                ui.tell("YummyOrange couldn’t check for updates.", error.localizedDescription)
+            }
         }
     }
 
@@ -1947,7 +2023,9 @@ final class Updater {
             phase = .idle
             Self.log.error("update failed: \(error.localizedDescription, privacy: .public)")
             ui.endProgress(nil)
-            if let updateError = error as? UpdateError, case .damagedInstall = updateError {
+            if case .unreachable? = error as? UpdateError {
+                if asking({ ui.retry("YummyOrange couldn’t download the update.", Self.checkConnection) }) { install(item) }
+            } else if let updateError = error as? UpdateError, case .damagedInstall = updateError {
                 ui.tell("YummyOrange couldn’t install the update.", error.localizedDescription)
             } else {
                 ui.tell("YummyOrange couldn’t install the update.", "\(error.localizedDescription) The version you have is unchanged.")
