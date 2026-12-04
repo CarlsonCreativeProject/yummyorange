@@ -1,12 +1,12 @@
 {
-  "build" : "17",
-  "length" : 4865200,
+  "build" : "18",
+  "length" : 4866921,
   "minimumSystemVersion" : "13.0",
-  "published" : "2026-12-03T18:18:09Z",
-  "releaseNotes" : "Sync with iPhone: copy on your iPhone and paste on your Mac, and the other way round. Photos and files from the iPhone land on the Clothesline. Turn it on in Settings › iPhone and get YummyOrange for iPhone from the App Store.",
+  "published" : "2026-12-04T02:14:48Z",
+  "releaseNotes" : "Updates now get through on a VPN or a network that can't find yummyorange.com. If a download still can't get through, choose Try Again.",
   "releaseNotesURL" : "../release-notes.html",
-  "sha256" : "0ebf5c38bfd6678740b77d5b783bc0b532fe7b7a40975aaa90ae2349f46d3e6a",
-  "signature" : "xP47pzWPvuAf77yQCggMVNRdHhgQoiYPhgRDGmLpqr+wfz1oUBflGDvu+Jpcceyn/Fq0w45lC9r2/5tu8UA7Dg==",
-  "url" : "../downloads/YummyOrange-1.0.15-17.zip",
-  "version" : "1.0.15"
+  "sha256" : "275575df2bd97ebfd2229f03a7953e8e06485ac6ea77758dd7a4e787f0d0809d",
+  "signature" : "R7K48zJUAN3qWAwp4DSADOY2P7hRSGwaogH0uqn6SRGS2K04e6olHV3wBlJyZhKmQuRAZz+POUcZZzwJWq5mDg==",
+  "url" : "../downloads/YummyOrange-1.0.16-18.zip",
+  "version" : "1.0.16"
 }
