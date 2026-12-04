@@ -1,12 +1,12 @@
 {
-  "build" : "18",
-  "length" : 4866921,
+  "build" : "19",
+  "length" : 4875153,
   "minimumSystemVersion" : "13.0",
-  "published" : "2026-12-04T02:14:48Z",
-  "releaseNotes" : "Updates now get through on a VPN or a network that can't find yummyorange.com. If a download still can't get through, choose Try Again.",
+  "published" : "2026-12-04T20:33:20Z",
+  "releaseNotes" : "Drag photos, videos, files and text straight out of the iPhone list in the menu. Click a copy to open it; right-click for Open, Copy and Show in Finder.",
   "releaseNotesURL" : "../release-notes.html",
-  "sha256" : "275575df2bd97ebfd2229f03a7953e8e06485ac6ea77758dd7a4e787f0d0809d",
-  "signature" : "R7K48zJUAN3qWAwp4DSADOY2P7hRSGwaogH0uqn6SRGS2K04e6olHV3wBlJyZhKmQuRAZz+POUcZZzwJWq5mDg==",
-  "url" : "../downloads/YummyOrange-1.0.16-18.zip",
-  "version" : "1.0.16"
+  "sha256" : "eb8ea1e1fe1c1ed03b01e3eebc7b0c945243788b3081436cbf38bab1b1eb04a9",
+  "signature" : "lxxaZb77lxwh8LucEGyagAHf5/dgM4JbWGcBHu5pEBSDv5xnEfoYIzqOByTMtm/KNokjHs/Adu3qzbbHvbZNAw==",
+  "url" : "../downloads/YummyOrange-1.0.17-19.zip",
+  "version" : "1.0.17"
 }
