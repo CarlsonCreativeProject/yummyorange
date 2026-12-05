@@ -1,11 +1,11 @@
 {
-  "build" : "22",
-  "length" : 4888837,
+  "build" : "23",
+  "length" : 4889625,
   "minimumSystemVersion" : "13.0",
-  "published" : "2026-12-05T04:38:32Z",
+  "published" : "2026-12-05T07:10:12Z",
   "releaseNotesURL" : "../release-notes.html",
-  "sha256" : "635c00f6776653158da90bbe4ebb4e00410595a00ccc22b9fd0c1295082a875c",
-  "signature" : "UU0s4h+mLW2HGum35XQKCQuaoK/6mT5SKDRmMLUPRJmD9zOaJuvnFtZgmYTz+CvzsddGDEHySjHxJDznPjelBA==",
-  "url" : "../downloads/YummyOrange-1.0.18-22.zip",
-  "version" : "1.0.18"
+  "sha256" : "836c726bb1ae8c7ce50fa6627b415ab8728b8cf6586aa69d1b59efdb16aa7361",
+  "signature" : "0QJ19GZbc2Scsn7g3V0mLZS5xHpztd0EWLKGtoZ68TGyg32Ew8+RRMF3GxkDaPH0nnB+T7vHcETPAOEUfSULAQ==",
+  "url" : "../downloads/YummyOrange-1.0.19-23.zip",
+  "version" : "1.0.19"
 }
