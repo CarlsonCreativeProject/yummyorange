@@ -28,9 +28,13 @@ enum FileKind: String {
             }
             if type.conforms(to: .audio) { return .audio }
         }
-        // Media types this macOS doesn't declare (they resolve to dyn.* types) but ffmpeg reads.
+        return undeclared(ext)
+    }
+
+    /// Media types this macOS may not declare (they resolve to dyn.* types) but ffmpeg reads (WebM on older macOS).
+    static func undeclared(_ ext: String) -> FileKind {
         switch ext {
-        case "mkv", "asf", "vob", "divx", "ogm": return .video
+        case "mkv", "webm", "asf", "vob", "divx", "ogm": return .video
         case "mka", "ape", "wv": return .audio
         default: return .other
         }

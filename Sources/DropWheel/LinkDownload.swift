@@ -411,10 +411,10 @@ enum YtDlp {
         return text
     }
 
-    /// Fetches one post: the video with its sound for MP4, otherwise the best sound (AAC first, so M4A can keep it).
-    static func fetch(_ link: LinkFiles.Link, target: LinkDownload.Target, tool: Tool, ffmpeg: URL, into work: URL,
-                      options: ToolOptions = [:], progress: @escaping (Double) -> Void) throws -> LinkDownload.Fetched {
-        var args = ["--ignore-config", "--no-playlist", "--no-mtime", "--newline", "--progress",
+    /// yt-dlp's arguments for one post. A post with several videos (X, Instagram) is a playlist to yt-dlp, whatever
+    /// --no-playlist says: only its first video is fetched.
+    static func arguments(for url: URL, target: LinkDownload.Target, ffmpeg: URL, into work: URL) -> [String] {
+        var args = ["--ignore-config", "--no-playlist", "--playlist-items", "1", "--no-mtime", "--newline", "--progress",
                     "--progress-template", "download:DWPROG %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s",
                     "--print", "after_move:DWDONE %(.{filepath,title,track,artist,uploader,channel,creator})j",
                     "--no-simulate", "--ffmpeg-location", ffmpeg.path, "-P", work.path, "-o", "%(id).80B.%(ext)s"]
@@ -423,7 +423,13 @@ enum YtDlp {
         case .m4a: args += ["-f", "ba[acodec^=mp4a]/ba/b"]
         case .mp3, .wav: args += ["-f", "ba/b"]
         }
-        args.append(link.url.absoluteString)
+        return args + [url.absoluteString]
+    }
+
+    /// Fetches one post: the video with its sound for MP4, otherwise the best sound (AAC first, so M4A can keep it).
+    static func fetch(_ link: LinkFiles.Link, target: LinkDownload.Target, tool: Tool, ffmpeg: URL, into work: URL,
+                      options: ToolOptions = [:], progress: @escaping (Double) -> Void) throws -> LinkDownload.Fetched {
+        let args = arguments(for: link.url, target: target, ffmpeg: ffmpeg, into: work)
 
         func attempt(_ extra: [String]) throws -> (ProcessResult, LinkDownload.Fetched?) {
             var stage = 0, last = 0.0

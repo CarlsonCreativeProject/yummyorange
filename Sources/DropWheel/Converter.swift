@@ -546,13 +546,18 @@ enum Converter {
         let info = ff.probe(url)
         if format == .gif || format.isVideo { try requireVideo(info, url) }
         let out = outputURL(for: url, ext: format.fileExtension)
+        // Already H.264 (and AAC): copied into the MP4 as it is. A copy ffmpeg refuses (odd time stamps) is encoded.
+        if format == .mp4, let copy = FFmpeg.mp4CopyArgs(info),
+           (try? ff.run(input: url, output: out, args: copy, duration: info.duration, progress: progress)) != nil {
+            return out
+        }
         let args: [String]
         if format == .gif {
             args = FFmpeg.gifArgs()
         } else if format.isVideo {
             // WebM's Opus audio: 5.1(side) and other layouts libopus refuses are remapped.
             let fit = format == .webm && info.hasSurroundLayout ? FFmpeg.opusLayoutFilter : nil
-            args = FFmpeg.videoArgs(for: format, audioFilter: fit)
+            args = FFmpeg.videoArgs(for: format, audioFilter: fit) + (format == .mp4 ? FFmpeg.mp4SubtitleArgs(info) : [])
         } else {
             guard info.hasAudio else { throw ConversionError.unsupported("This file has no audio track.") }
             var fit: [String] = []
@@ -647,7 +652,8 @@ enum Converter {
             return out
         case .stripMetadata:
             let out = outputURL(for: url, ext: ext, suffix: " clean")
-            try ff.run(input: url, output: out, args: ["-map", "0", "-map_metadata", "-1", "-map_metadata:s", "-1",
+            // -dn: data tracks go too (the GPS track of GoPro and DJI cameras, time codes).
+            try ff.run(input: url, output: out, args: ["-map", "0", "-dn", "-map_metadata", "-1", "-map_metadata:s", "-1",
                                                         "-map_chapters", "-1", "-c", "copy"],
                        duration: info.duration, progress: progress)
             return out

@@ -91,6 +91,14 @@ enum LinkDownloadTests {
               "Instagram sent an empty media response. Check if this post is accessible", "yt-dlp's error loses its prefix")
         check(YtDlp.needsSignIn("ERROR: [youtube] x: Sign in to confirm you’re not a bot"), "a bot check asks for sign-in")
         check(!YtDlp.needsSignIn("ERROR: [youtube] x: Video unavailable. This video has been removed"), "a removed video doesn’t")
+        // A post with several videos is a playlist to yt-dlp: without this, each one is fetched and the last one is saved.
+        for target in LinkDownload.Target.allCases {
+            let args = YtDlp.arguments(for: URL(string: "https://x.com/a/status/1")!, target: target,
+                                       ffmpeg: URL(fileURLWithPath: "/ff"), into: URL(fileURLWithPath: "/w"))
+            let at = args.firstIndex(of: "--playlist-items")
+            check(at.map { args[$0 + 1] == "1" } == true && args.last == "https://x.com/a/status/1",
+                  "\(target.rawValue): only a post's first video is fetched")
+        }
 
         return failures.isEmpty ? "PASS links: \(posts.count + notPosts.count) addresses, link files, petals"
                                 : "FAIL links:\n  " + failures.joined(separator: "\n  ")

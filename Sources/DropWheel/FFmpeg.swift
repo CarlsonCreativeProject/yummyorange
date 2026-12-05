@@ -15,7 +15,13 @@ struct FFmpeg {
         var hasAudio = false
         /// The first video stream's codec as ffmpeg names it ("h264", "av1").
         var videoCodec: String?
+        /// That stream's pixel format ("yuv420p", "yuv444p", "yuv420p10le").
+        var videoPixelFormat: String?
         var audioCodec: String?
+        /// Every audio stream's codec, in order.
+        var audioCodecs: [String] = []
+        /// Every subtitle stream's codec, in order ("subrip", "ass", "hdmv_pgs_subtitle").
+        var subtitleCodecs: [String] = []
         /// The first audio stream's channel layout as ffmpeg names it ("mono", "stereo", "5.1(side)", "6 channels").
         var audioLayout: String?
         var channels: Int?
@@ -48,14 +54,21 @@ struct FFmpeg {
             // Cover art in audio files shows up as an "attached pic" video stream; ignore it.
             if line.contains("Video:") && !line.contains("attached pic") {
                 info.hasVideo = true
-                if info.videoCodec == nil, let m = line.firstMatch(of: #/Video: ([a-z0-9_]+)/#) { info.videoCodec = String(m.1) }
+                if info.videoCodec == nil, let m = line.firstMatch(of: #/Video: ([a-z0-9_]+)/#) {
+                    info.videoCodec = String(m.1)
+                    // "Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), …": the format follows the codec.
+                    info.videoPixelFormat = line.firstMatch(of: #/Video: [^,]+, ([a-z0-9_]+)/#).map { String($0.1) }
+                }
+            }
+            if line.contains("Subtitle:") {
+                info.subtitleCodecs.append(line.firstMatch(of: #/Subtitle: ([a-z0-9_]+)/#).map { String($0.1) } ?? "")
             }
             if line.contains("Audio:") {
                 let first = !info.hasAudio
                 info.hasAudio = true
-                if info.audioCodec == nil, let m = line.firstMatch(of: #/Audio: ([a-z0-9_]+)/#) {
-                    info.audioCodec = String(m.1)
-                }
+                let codec = line.firstMatch(of: #/Audio: ([a-z0-9_]+)/#).map { String($0.1) }
+                info.audioCodecs.append(codec ?? "")
+                if info.audioCodec == nil, let codec { info.audioCodec = codec }
                 guard first else { continue }
                 // "Audio: ac3, 48000 Hz, 5.1(side), fltp, 448 kb/s": the field after the rate is the layout.
                 let fields = String(line).components(separatedBy: ", ").map { $0.trimmingCharacters(in: .whitespaces) }
@@ -210,6 +223,24 @@ struct FFmpeg {
         default:
             return []
         }
+    }
+
+    /// Subtitles that are text, which an MP4 holds as its own kind (mov_text).
+    static let textSubtitles: Set<String> = ["subrip", "srt", "ass", "ssa", "webvtt", "mov_text", "text"]
+
+    /// The source's text subtitles, as MP4 subtitles. Picture subtitles (Blu-ray, DVD) don't fit an MP4 and stay out.
+    static func mp4SubtitleArgs(_ info: MediaInfo) -> [String] {
+        let maps = info.subtitleCodecs.indices.filter { textSubtitles.contains(info.subtitleCodecs[$0]) }
+            .flatMap { ["-map", "0:s:\($0)"] }
+        return maps.isEmpty ? [] : maps + ["-c:s", "mov_text"]
+    }
+
+    /// MP4 from a video that already is H.264 in 8-bit 4:2:0 (what every player takes) with AAC sound or none: the
+    /// streams are copied, not encoded, with every sound track and the text subtitles. nil when something needs encoding.
+    static func mp4CopyArgs(_ info: MediaInfo) -> [String]? {
+        guard info.videoCodec == "h264", ["yuv420p", "yuvj420p"].contains(info.videoPixelFormat ?? ""),
+              info.audioCodecs.allSatisfy({ $0 == "aac" }) else { return nil }
+        return ["-map", "0:V:0", "-map", "0:a?", "-c:v", "copy", "-c:a", "copy"] + mp4SubtitleArgs(info) + ["-movflags", "+faststart"]
     }
 
     /// Animated GIF through a per-clip palette. GIF has square pixels (readers ignore its aspect byte), so

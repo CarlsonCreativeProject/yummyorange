@@ -97,11 +97,7 @@ enum MoreFormats: FeatureModule {
     static func kind(_ url: URL) -> FileKind {
         let k = FileKind.of(url)
         guard k == .other else { return k }
-        switch Ext.of(url) {
-        case "mkv", "asf", "vob", "divx", "ogm": return .video
-        case "mka", "ape", "wv": return .audio
-        default: return .other
-        }
+        return FileKind.undeclared(Ext.of(url))
     }
 
     private static func probe(_ url: URL) throws -> (FFmpeg, MediaProbe) {
@@ -270,6 +266,29 @@ extension MoreFormats {
             check("ffmpeg follow-up only", onlyFollowUp == "Conversion failed!", onlyFollowUp ?? "nil")
             check("ffmpeg silent", FFmpeg.failureMessage("\n") == nil)
 
+            // MP4 copies H.264 in 8-bit 4:2:0 with AAC or no sound (every sound track, text subtitles); the rest is encoded.
+            func streams(_ lines: String) -> FFmpeg.MediaInfo {
+                FFmpeg.parse("Input #0, matroska,webm, from 'x.mkv':\n  Duration: 00:00:03.00, start: 0.000000\n" + lines)
+            }
+            let h264 = "  Stream #0:0: Video: h264 (High), yuv420p(tv, progressive), 1280x720 [SAR 1:1 DAR 16:9], 25 fps, 25 tbr, 1k tbn\n"
+            let aac = "  Stream #0:1(eng): Audio: aac (LC), 48000 Hz, stereo, fltp (default)\n"
+            let subs = "  Stream #0:3(eng): Subtitle: subrip (srt)\n  Stream #0:4: Subtitle: hdmv_pgs_subtitle (pgssub), 1920x1080\n"
+                + "  Stream #0:5(jpn): Subtitle: ass (ssa)\n"
+            let copy = FFmpeg.mp4CopyArgs(streams(h264 + aac + "  Stream #0:2(fra): Audio: aac (LC), 48000 Hz, 5.1, fltp\n" + subs))
+            check("mp4 copy", copy == ["-map", "0:V:0", "-map", "0:a?", "-c:v", "copy", "-c:a", "copy",
+                                       "-map", "0:s:0", "-map", "0:s:2", "-c:s", "mov_text", "-movflags", "+faststart"], "\(copy ?? [])")
+            check("mp4 copy without sound", FFmpeg.mp4CopyArgs(streams(h264)) != nil)
+            let cover = "  Stream #0:0: Video: mjpeg (Baseline), yuvj420p(pc, bt470bg/unknown/unknown), 600x600, 90k tbn (attached pic)\n"
+            check("mp4 copy past cover art", FFmpeg.mp4CopyArgs(streams(cover + h264 + aac)) != nil)
+            for (what, lines) in [("4:4:4", h264.replacingOccurrences(of: "yuv420p(", with: "yuv444p(") + aac),
+                                  ("10-bit", h264.replacingOccurrences(of: "yuv420p(", with: "yuv420p10le(") + aac),
+                                  ("hevc", "  Stream #0:0: Video: hevc (Main), yuv420p(tv), 1920x1080, 25 fps\n" + aac),
+                                  ("mp3 track", h264 + aac + "  Stream #0:2: Audio: mp3 (mp3float), 44100 Hz, stereo, fltp, 192 kb/s\n")] {
+                check("mp4 encodes \(what)", FFmpeg.mp4CopyArgs(streams(lines)) == nil)
+            }
+            check("mp4 subtitles when encoding", FFmpeg.mp4SubtitleArgs(streams(h264 + subs)) == ["-map", "0:s:0", "-map", "0:s:2", "-c:s", "mov_text"])
+            check("webm is video on any macOS", FileKind.undeclared("webm") == .video)
+
             // .ts: TypeScript source is not video; packets with a 0x47 sync byte every 188 (or 192) bytes are.
             let fm = FileManager.default
             let dir = fm.temporaryDirectory.appendingPathComponent("dropwheel-probe-\(UUID().uuidString)")
@@ -304,7 +323,7 @@ extension MoreFormats {
                 check("ffmpeg filters are probed (scale, crop, atempo, pan)",
                       ["scale", "crop", "atempo", "pan"].allSatisfy(caps.hasFilter) && !caps.hasFilter("=") && !caps.hasFilter("no-such-filter"))
             }
-            return failures.isEmpty ? "OK media-probe: frame rates, channel layouts, damaged files, ffmpeg errors, .ts sniffing, filters"
+            return failures.isEmpty ? "OK media-probe: frame rates, channel layouts, damaged files, ffmpeg errors, MP4 copy, WebM, .ts sniffing, filters"
                                     : "FAIL media-probe:\n" + failures.joined(separator: "\n")
         }
     }

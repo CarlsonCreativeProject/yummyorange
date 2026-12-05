@@ -14,6 +14,7 @@ import AVFoundation
 /// - Channels: which tone ends up in which channel for every layout, video copied, choices per channel count (Merge,
 ///   which takes its place for several files, is tested by `--selftest media-merge`).
 /// - Visualize: size, length, sound, colours of the page, the band, the drawing and its reflection, never blank.
+/// - Strip Metadata leaves out data tracks; MP4 copies H.264 + AAC with every sound track and text subtitles.
 /// Plus error messages for bad options, and the inputs unchanged.
 enum MediaToolsTests {
     typealias Checker = MediaTestSupport.Checker
@@ -47,6 +48,7 @@ enum MediaToolsTests {
         lateSound(t, dir)
         oldContainers(t, dir)
         visualizeClock(t, dir)
+        stripAndMP4(t, dir)
 
         for name in all { t.check(MediaMeasure.sha256(url(name)) == before[name], "\(name) unchanged") }
         for name in names {
@@ -583,6 +585,56 @@ enum MediaToolsTests {
                         "\(name) old.flv (flv1): \(out.lastPathComponent), \(r.videoCodec ?? "no picture"), \(got) of \(frames) frames")
             } catch { t.check(false, "\(name) old.flv (flv1): \(error.localizedDescription)") }
         }
+    }
+
+    // MARK: Strip Metadata and MP4 (Converter)
+
+    /// Strip Metadata leaves out a data track (a time code here; the GPS of GoPro and DJI files is one too). MP4 copies an
+    /// H.264 + AAC MKV as it is, with both sound tracks and its SubRip as mov_text; H.264 4:4:4 (which Apple's players
+    /// can't show) is encoded, and keeps its subtitles too.
+    private static func stripAndMP4(_ t: Checker, _ dir: URL) {
+        guard let ff = FFmpeg.shared else { return }
+        func make(_ args: [String]) -> Bool {
+            (try? ProcessRunner.run(ff.tool, ["-hide_banner", "-loglevel", "error", "-nostdin", "-y"] + args))?.status == 0
+        }
+        func report(_ url: URL) -> String { (try? ProcessRunner.run(ff.tool, ["-hide_banner", "-nostdin", "-i", url.path]))?.stderr ?? "" }
+        let p = dir.path + "/"
+        let srt = dir.appendingPathComponent("subs.srt"), tc = dir.appendingPathComponent("timecode.mov")
+        let mkv = dir.appendingPathComponent("tracks.mkv"), odd = dir.appendingPathComponent("odd subs.mkv")
+        var made = [srt, tc, mkv, odd]
+        defer { remove(made) }
+        guard (try? Data("1\n00:00:00,500 --> 00:00:02,000\nHello\n\n".utf8).write(to: srt)) != nil,
+              make(["-i", p + "clip.mp4", "-map", "0", "-c", "copy", "-timecode", "01:00:00:00", "-metadata", "location=+51.5+000.1/", tc.path]),
+              make(["-i", p + "clip.mp4", "-i", p + "st.wav", "-i", srt.path, "-map", "0:v", "-map", "0:a", "-map", "1:a", "-map", "2",
+                    "-c:v", "copy", "-c:a", "aac", "-c:s", "srt", mkv.path]),
+              make(["-i", p + "odd.mkv", "-i", srt.path, "-map", "0", "-map", "1", "-c", "copy", odd.path])
+        else { t.check(false, "make timecode.mov, tracks.mkv and odd subs.mkv"); return }
+
+        do {
+            let out = try Converter.run(.stripMetadata, on: tc, kind: .video) { _ in }
+            made.append(out)
+            let before = report(tc), after = report(out)
+            t.check(before.contains("Data:") && before.contains("location") && !after.contains("Data:") && !after.contains("location")
+                    && after.contains("Video: h264") && after.contains("Audio: aac") && streamHash(out) == streamHash(tc),
+                    "Strip Metadata timecode.mov: the time code track and location go, picture (copied) and sound stay")
+        } catch { t.check(false, "Strip Metadata timecode.mov: \(error.localizedDescription)") }
+
+        do {
+            let out = try Converter.convertMedia(mkv, kind: .video, to: .mp4) { _ in }
+            made.append(out)
+            let r = ff.probe(out)
+            t.check(streamHash(out) != nil && streamHash(out) == streamHash(mkv) && r.audioCodecs == ["aac", "aac"]
+                    && r.subtitleCodecs == ["mov_text"] && abs((r.duration ?? 0) - 4) < 0.1,
+                    "MP4 from tracks.mkv (H.264 + 2 AAC + SubRip): picture copied, \(r.audioCodecs) \(r.subtitleCodecs), \(r.duration ?? 0) s")
+        } catch { t.check(false, "MP4 from tracks.mkv: \(error.localizedDescription)") }
+
+        do {
+            let out = try Converter.convertMedia(odd, kind: .video, to: .mp4) { _ in }
+            made.append(out)
+            let r = ff.probe(out)
+            t.check(r.videoCodec == "h264" && r.videoPixelFormat == "yuv420p" && r.subtitleCodecs == ["mov_text"],
+                    "MP4 from odd subs.mkv (H.264 4:4:4): encoded, \(r.videoCodec ?? "?") \(r.videoPixelFormat ?? "?"), \(r.subtitleCodecs)")
+        } catch { t.check(false, "MP4 from odd subs.mkv: \(error.localizedDescription)") }
     }
 
     /// Visualize draws on the file's clock: a click at 2 s in a WMA (whose decoder starts its sound at 0.092 s) shows
