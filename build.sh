@@ -121,6 +121,12 @@ if [[ -n "$SIGN_IDENTITY" && "$SIGN_IDENTITY" != - ]] && ! { security find-ident
 fi
 
 source_tarballs=""
+FFMPEG_MODE_PLIST=""
+if [[ "$BUILD_ARCH" == x86_64 ]]; then
+  media_mode=external
+  [[ -n "${INTEL_HELPER_DIR:-}" ]] && media_mode=bundled
+  FFMPEG_MODE_PLIST="  <key>YummyOrangeFFmpegMode</key><string>$media_mode</string>"
+fi
 if [[ "$BUILD_ARCH" == x86_64 && -n "${INTEL_HELPER_DIR:-}" ]]; then
   if [[ ! -d "${INTEL_HELPER_SOURCE_DIR:-}" ]]; then
     echo "build.sh: INTEL_HELPER_SOURCE_DIR must contain the matching source tarballs for the bundled helper" >&2
@@ -199,6 +205,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>NSBonjourServices</key><array><string>_yummyorange._tcp</string></array>
 $UPDATE_FEED_PLIST
 $UPDATE_KEY_PLIST
+$FFMPEG_MODE_PLIST
 </dict>
 </plist>
 PLIST
