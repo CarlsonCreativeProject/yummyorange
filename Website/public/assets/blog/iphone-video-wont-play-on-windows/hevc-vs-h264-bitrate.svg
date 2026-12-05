@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="t">
+<title id="t">For the same picture quality, H.264 needs about twice the bitrate of HEVC.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}</style>
+<rect width="960" height="300" fill="#fff"/>
+<text x="40" y="44" font-size="22" class="b">Bitrate needed for the same picture quality</text>
+<text x="40" y="110" font-size="20" class="b">HEVC</text>
+<rect x="170" y="84" width="330" height="40" rx="6" fill="#1a7f37"/>
+<text x="514" y="111" font-size="20">1×</text>
+<text x="40" y="182" font-size="20" class="b">H.264</text>
+<rect x="170" y="156" width="660" height="40" rx="6" fill="#b35c00"/>
+<text x="844" y="183" font-size="20">≈ 2×</text>
+<text x="40" y="252" font-size="16" style="fill:#424245">Approximate; varies by video. Sources: Fraunhofer HHI; Ohm, Sullivan et al., IEEE TCSVT, 2012.</text>
+</svg>

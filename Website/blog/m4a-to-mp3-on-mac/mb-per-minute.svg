@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="t">
+<title id="t">Bar chart of megabytes per minute: CD audio about 10.6 MB, MP3 at 320 kbps 2.4 MB, at 192 kbps 1.44 MB and at 128 kbps 0.96 MB.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}.m{fill:#424245}</style>
+<rect width="960" height="380" fill="#fff"/>
+<text x="40" y="44" font-size="22" class="b">Megabytes per minute of audio</text>
+<line x1="200" y1="70" x2="200" y2="294" stroke="#e5e5ea"/><text x="200" y="316" font-size="15" class="m" text-anchor="middle">0</text>
+<line x1="320" y1="70" x2="320" y2="294" stroke="#e5e5ea"/><text x="320" y="316" font-size="15" class="m" text-anchor="middle">2 MB</text>
+<line x1="440" y1="70" x2="440" y2="294" stroke="#e5e5ea"/><text x="440" y="316" font-size="15" class="m" text-anchor="middle">4 MB</text>
+<line x1="560" y1="70" x2="560" y2="294" stroke="#e5e5ea"/><text x="560" y="316" font-size="15" class="m" text-anchor="middle">6 MB</text>
+<line x1="680" y1="70" x2="680" y2="294" stroke="#e5e5ea"/><text x="680" y="316" font-size="15" class="m" text-anchor="middle">8 MB</text>
+<line x1="800" y1="70" x2="800" y2="294" stroke="#e5e5ea"/><text x="800" y="316" font-size="15" class="m" text-anchor="middle">10 MB</text>
+<text x="40" y="107" font-size="19" class="b">CD audio</text>
+<rect x="200" y="82" width="635" height="36" rx="6" fill="#c7c7cc"/>
+<text x="823" y="107" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">10.6 MB</text>
+<text x="40" y="163" font-size="19" class="b">MP3 320 kbps</text>
+<rect x="200" y="138" width="144" height="36" rx="6" fill="#1a7f37"/>
+<text x="356" y="163" font-size="18">2.4 MB</text>
+<text x="40" y="219" font-size="19" class="b">MP3 192 kbps</text>
+<rect x="200" y="194" width="86" height="36" rx="6" fill="#1a7f37"/>
+<text x="298" y="219" font-size="18">1.44 MB</text>
+<text x="40" y="275" font-size="19" class="b">MP3 128 kbps</text>
+<rect x="200" y="250" width="58" height="36" rx="6" fill="#1a7f37"/>
+<text x="270" y="275" font-size="18">0.96 MB</text>
+<text x="40" y="358" font-size="15" class="m">kbps × 60 ÷ 8,000. CD audio is 1,411 kbps.</text>
+</svg>

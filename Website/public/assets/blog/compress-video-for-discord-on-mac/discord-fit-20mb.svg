@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 376" width="960" height="376" role="img" aria-labelledby="t">
+<title id="t">Estimated longest clip that fits in 20 MB: about 11 to 17 seconds at 1080p, 44 to 63 seconds at 720p, 75 to 100 seconds at 540p and 133 to 200 seconds at 360p.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}.m{fill:#424245}.w{fill:#fff;font-weight:600}</style>
+<rect width="960" height="376" fill="#fff"/>
+<text x="40" y="44" font-size="22" class="b">Longest clip that fits in 20 MB (estimate)</text>
+<line x1="150" y1="70" x2="150" y2="300" stroke="#e5e5ea"/><text x="150" y="322" font-size="15" class="m" text-anchor="middle">0</text>
+<line x1="367" y1="70" x2="367" y2="300" stroke="#e5e5ea"/><text x="367" y="322" font-size="15" class="m" text-anchor="middle">1 min</text>
+<line x1="584" y1="70" x2="584" y2="300" stroke="#e5e5ea"/><text x="584" y="322" font-size="15" class="m" text-anchor="middle">2 min</text>
+<line x1="801" y1="70" x2="801" y2="300" stroke="#e5e5ea"/><text x="801" y="322" font-size="15" class="m" text-anchor="middle">3 min</text>
+<text x="40" y="107" font-size="20" class="b">1080p</text>
+<rect x="190" y="82" width="22" height="36" rx="6" fill="#1a7f37"/>
+<text x="224" y="107" font-size="18" text-anchor="start">11–17 s</text>
+<text x="40" y="163" font-size="20" class="b">720p</text>
+<rect x="309" y="138" width="69" height="36" rx="6" fill="#1a7f37"/>
+<text x="390" y="163" font-size="18" text-anchor="start">44 s – 1:03</text>
+<text x="40" y="219" font-size="20" class="b">540p</text>
+<rect x="421" y="194" width="90" height="36" rx="6" fill="#1a7f37"/>
+<text x="524" y="219" font-size="18" text-anchor="start">1:15 – 1:40</text>
+<text x="40" y="275" font-size="20" class="b">360p</text>
+<rect x="631" y="250" width="242" height="36" rx="6" fill="#1a7f37"/>
+<text x="619" y="275" font-size="18" text-anchor="end">2:13 – 3:20</text>
+<text x="40" y="356" font-size="15" class="m">Our arithmetic from Apple’s per-minute sizes for iPhone video (Apple Support, Aug 2026). Mac exports vary: always check the file.</text>
+</svg>

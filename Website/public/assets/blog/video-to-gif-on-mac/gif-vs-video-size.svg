@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 324" width="960" height="324" role="img" aria-labelledby="t">
+<title id="t">Bar chart of one sample animation: 3.7 MB as a GIF, 551 KB as an MP4 and 341 KB as WebM.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}.m{fill:#424245}</style>
+<rect width="960" height="324" fill="#fff"/>
+<text x="40" y="44" font-size="22" class="b">One sample animation, saved three ways</text>
+<line x1="200" y1="70" x2="200" y2="238" stroke="#e5e5ea"/><text x="200" y="260" font-size="15" class="m" text-anchor="middle">0</text>
+<line x1="365" y1="70" x2="365" y2="238" stroke="#e5e5ea"/><text x="365" y="260" font-size="15" class="m" text-anchor="middle">1 MB</text>
+<line x1="530" y1="70" x2="530" y2="238" stroke="#e5e5ea"/><text x="530" y="260" font-size="15" class="m" text-anchor="middle">2 MB</text>
+<line x1="695" y1="70" x2="695" y2="238" stroke="#e5e5ea"/><text x="695" y="260" font-size="15" class="m" text-anchor="middle">3 MB</text>
+<line x1="860" y1="70" x2="860" y2="238" stroke="#e5e5ea"/><text x="860" y="260" font-size="15" class="m" text-anchor="middle">4 MB</text>
+<text x="40" y="107" font-size="19" class="b">GIF</text>
+<rect x="200" y="82" width="610" height="36" rx="6" fill="#b35c00"/>
+<text x="798" y="107" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">3,700 KB</text>
+<text x="40" y="163" font-size="19" class="b">MP4</text>
+<rect x="200" y="138" width="91" height="36" rx="6" fill="#1a7f37"/>
+<text x="303" y="163" font-size="18">551 KB</text>
+<text x="40" y="219" font-size="19" class="b">WebM</text>
+<rect x="200" y="194" width="56" height="36" rx="6" fill="#1a7f37"/>
+<text x="268" y="219" font-size="18">341 KB</text>
+<text x="40" y="302" font-size="15" class="m">One sample file, not a study. Source: web.dev, Djirdeh and Wagner.</text>
+</svg>

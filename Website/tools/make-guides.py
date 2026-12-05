@@ -19,6 +19,7 @@ import re
 
 SITE = "https://yummyorange.com"
 PUBLIC = pathlib.Path(__file__).resolve().parent.parent / "public"
+BLOG = PUBLIC.parent / "blog"  # claude-blog articles: blog/<slug>/<slug>.md, built into public/<slug>.html by build-blog.py
 TODAY = "2026-11-28"
 ORG = {"@type": "Organization", "@id": f"{SITE}/#org", "name": "Epoxlab LLC", "url": "https://epoxlab.com"}
 
@@ -1819,8 +1820,18 @@ def text(s):
     return html.unescape(re.sub(r"<[^>]+>", "", s))
 
 
+def blog_meta(slug):
+    """Frontmatter of the claude-blog article for a guide, or {} if the guide has none."""
+    md = BLOG / slug / f"{slug}.md"
+    if not md.exists():
+        return {}
+    head = md.read_text(encoding="utf-8").split("\n---", 1)[0]
+    return {k.strip(): v.strip().strip('"') for k, v in (l.split(":", 1) for l in head.splitlines()[1:] if ":" in l)}
+
+
 def updated(g):
-    return g.get("updated", TODAY)
+    meta = blog_meta(g["slug"])
+    return meta.get("lastUpdated") or meta.get("date") or g.get("updated", TODAY)
 
 
 def long_date(iso):
@@ -2051,7 +2062,9 @@ def llms_txt():
         "## Guides",
         "",
     ]
-    lines += [f"- [{g['h1']}]({SITE}/{g['slug']}): {text(g['desc'])}" for g in GUIDES]
+    for g in GUIDES:
+        meta = blog_meta(g["slug"])
+        lines.append(f"- [{meta.get('title') or g['h1']}]({SITE}/{g['slug']}): {meta.get('description') or text(g['desc'])}")
     lines += [
         "",
         "## More",
@@ -2155,6 +2168,8 @@ def main():
                                      ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     check()
     for g in GUIDES:
+        if blog_meta(g["slug"]):
+            continue  # written by build-blog.py from the claude-blog article
         (PUBLIC / f"{g['slug']}.html").write_text(guide_page(g), encoding="utf-8")
     (PUBLIC / "guides.html").write_text(hub_page(), encoding="utf-8")
     (PUBLIC / "sitemap.xml").write_text(sitemap(), encoding="utf-8")

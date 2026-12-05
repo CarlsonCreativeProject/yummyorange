@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="t">
+<title id="t">If the codec is H.264, rename the MOV to MP4. If it is HEVC or anything else, re-encode it to an H.264 MP4.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}</style>
+<rect width="960" height="380" fill="#fff"/>
+<rect x="250" y="20" width="460" height="76" rx="14" fill="#f2f2f4" stroke="#c7c7cc"/>
+<text x="480" y="52" font-size="22" text-anchor="middle" class="b">Finder › Get Info › More Info</text>
+<text x="480" y="80" font-size="18" text-anchor="middle">Read the Codecs line</text>
+<path d="M400 96 L240 214" stroke="#6e6e73" stroke-width="3" fill="none"/><path d="M240 214 l4 -15 l9 10 z" fill="#6e6e73"/>
+<path d="M560 96 L720 214" stroke="#6e6e73" stroke-width="3" fill="none"/><path d="M720 214 l-13 -5 l9 -10 z" fill="#6e6e73"/>
+<text x="290" y="150" font-size="20" text-anchor="end" class="b">H.264</text>
+<text x="670" y="150" font-size="20" class="b">HEVC or other</text>
+<rect x="30" y="222" width="420" height="128" rx="14" fill="#e7f5ec" stroke="#1a7f37" stroke-width="2"/>
+<text x="240" y="270" font-size="24" text-anchor="middle" class="b" style="fill:#14632c">Rename .mov to .mp4</text>
+<text x="240" y="304" font-size="18" text-anchor="middle">No re-encoding, no quality loss</text>
+<text x="240" y="330" font-size="16" text-anchor="middle" style="fill:#424245">Method 1</text>
+<rect x="510" y="222" width="420" height="128" rx="14" fill="#fff3e6" stroke="#b35c00" stroke-width="2"/>
+<text x="720" y="270" font-size="24" text-anchor="middle" class="b" style="fill:#8a4600">Re-encode to H.264 MP4</text>
+<text x="720" y="304" font-size="18" text-anchor="middle">iMovie, QuickTime + rename, app, FFmpeg</text>
+<text x="720" y="330" font-size="16" text-anchor="middle" style="fill:#424245">Methods 2 to 5</text>
+</svg>

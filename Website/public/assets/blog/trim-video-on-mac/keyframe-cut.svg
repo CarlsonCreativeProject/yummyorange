@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" width="960" height="350" role="img" aria-labelledby="t">
+<title id="t">A lossless cut starts at the keyframe before your mark, while a re-encoded cut starts exactly on the mark.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}.m{fill:#424245}.w{fill:#fff;font-weight:600}</style>
+<rect width="960" height="350" fill="#fff"/>
+<text x="40" y="40" font-size="22" class="b">Why a lossless trim can start early</text>
+<rect x="60" y="130" width="40" height="110" rx="5" fill="#1a7f37"/>
+<rect x="108" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="156" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="204" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="252" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="300" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="348" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="396" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="444" y="130" width="40" height="110" rx="5" fill="#1a7f37"/>
+<rect x="492" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="540" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="588" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="636" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="684" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="732" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="780" y="180" width="40" height="60" rx="5" fill="#c7c7cc"/>
+<rect x="828" y="130" width="40" height="110" rx="5" fill="#1a7f37"/>
+<line x1="296" y1="82" x2="296" y2="250" stroke="#b35c00" stroke-width="3" stroke-dasharray="6 5"/>
+<text x="296" y="74" font-size="18" class="b" text-anchor="middle" style="fill:#b35c00">Your mark</text>
+<text x="308" y="112" font-size="16" style="fill:#b35c00">Frame-exact cut (re-encoded) starts here</text>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a7f37"/></marker></defs>
+<line x1="296" y1="270" x2="66" y2="270" stroke="#1a7f37" stroke-width="3" marker-end="url(#a)"/>
+<text x="60" y="298" font-size="16" style="fill:#1a7f37" class="b">Lossless cut starts here, at the keyframe before your mark</text>
+<rect x="560" y="316" width="16" height="16" rx="3" fill="#1a7f37"/><text x="584" y="330" font-size="15">Keyframe (full picture)</text><rect x="760" y="316" width="16" height="16" rx="3" fill="#c7c7cc"/><text x="784" y="330" font-size="15">Changes only</text>
+</svg>

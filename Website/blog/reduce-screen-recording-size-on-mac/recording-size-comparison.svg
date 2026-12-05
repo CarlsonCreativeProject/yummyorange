@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290" width="960" height="290" role="img" aria-labelledby="t">
+<title id="t">In one 46-second test at 2560x1440, the Mac's built-in recorder made a file of about 105 MB and OBS at 2,500 kbps about 13.7 MB.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}.m{fill:#424245}.w{fill:#fff;font-weight:600}</style>
+<rect width="960" height="290" fill="#fff"/>
+<text x="40" y="44" font-size="22" class="b">Same 46-second screen recording, two recorders</text>
+<text x="40" y="111" font-size="20" class="b">Mac's built-in recorder</text>
+<rect x="300" y="84" width="500" height="40" rx="6" fill="#b35c00"/>
+<text x="814" y="111" font-size="20">≈ 105 MB</text>
+<text x="40" y="183" font-size="20" class="b">OBS at 2,500 kbps</text>
+<rect x="300" y="156" width="65" height="40" rx="6" fill="#1a7f37"/>
+<text x="379" y="183" font-size="20">≈ 13.7 MB</text>
+<text x="40" y="262" font-size="15" class="m">One test at 2560x1440, November 2021. Source: MacMost, “Creating Smaller Screen Capture Recordings On a Mac”.</text>
+</svg>

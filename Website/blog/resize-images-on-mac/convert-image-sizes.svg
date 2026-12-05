@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="t">
+<title id="t">Bar chart of the long edge after Finder&#x27;s Convert Image: Actual Size 4032 pixels, Large 1280, Medium 640, Small 320.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}.m{fill:#424245}</style>
+<rect width="960" height="380" fill="#fff"/>
+<text x="40" y="44" font-size="22" class="b">Finder&#x27;s Convert Image sizes, from a 4032 x 3024 photo</text>
+<line x1="200" y1="70" x2="200" y2="294" stroke="#e5e5ea"/><text x="200" y="316" font-size="15" class="m" text-anchor="middle">0</text>
+<line x1="357" y1="70" x2="357" y2="294" stroke="#e5e5ea"/><text x="357" y="316" font-size="15" class="m" text-anchor="middle">1000</text>
+<line x1="514" y1="70" x2="514" y2="294" stroke="#e5e5ea"/><text x="514" y="316" font-size="15" class="m" text-anchor="middle">2000</text>
+<line x1="671" y1="70" x2="671" y2="294" stroke="#e5e5ea"/><text x="671" y="316" font-size="15" class="m" text-anchor="middle">3000</text>
+<line x1="829" y1="70" x2="829" y2="294" stroke="#e5e5ea"/><text x="829" y="316" font-size="15" class="m" text-anchor="middle">4000 px</text>
+<text x="40" y="107" font-size="19" class="b">Actual Size</text>
+<rect x="200" y="82" width="634" height="36" rx="6" fill="#c7c7cc"/>
+<text x="822" y="107" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">4032 px</text>
+<text x="40" y="163" font-size="19" class="b">Large</text>
+<rect x="200" y="138" width="201" height="36" rx="6" fill="#1a7f37"/>
+<text x="389" y="163" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">1280 px</text>
+<text x="40" y="219" font-size="19" class="b">Medium</text>
+<rect x="200" y="194" width="101" height="36" rx="6" fill="#1a7f37"/>
+<text x="313" y="219" font-size="18">640 px</text>
+<text x="40" y="275" font-size="19" class="b">Small</text>
+<rect x="200" y="250" width="50" height="36" rx="6" fill="#1a7f37"/>
+<text x="262" y="275" font-size="18">320 px</text>
+<text x="40" y="358" font-size="15" class="m">Long edge in pixels. Source: MacMost, November 2021.</text>
+</svg>

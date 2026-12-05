@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-labelledby="t">
+<title id="t">About a quarter of an email size limit goes to encoding: a 64 MB limit carries about 48 MB of files, and a 25 MB limit about 18.75 MB of video.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}.m{fill:#424245}.w{fill:#fff;font-weight:600}</style>
+<rect width="960" height="320" fill="#fff"/>
+<text x="40" y="44" font-size="22" class="b">What fits once email encoding is counted</text>
+<text x="40" y="111" font-size="20" class="b">64 MB limit</text>
+<rect x="300" y="84" width="450" height="40" rx="6" fill="#1a7f37"/><text x="314" y="111" font-size="18" class="w">≈ 48 MB of video or files</text>
+<rect x="750" y="84" width="150" height="40" rx="6" fill="#b35c00"/><text x="762" y="111" font-size="18" class="w">≈ 16 MB</text>
+<text x="40" y="191" font-size="20" class="b">25 MB limit</text>
+<rect x="300" y="164" width="450" height="40" rx="6" fill="#1a7f37"/><text x="314" y="191" font-size="18" class="w">≈ 18.75 MB of video or files</text>
+<rect x="750" y="164" width="150" height="40" rx="6" fill="#b35c00"/><text x="762" y="191" font-size="18" class="w">≈ 6.25 MB</text>
+<rect x="40" y="250" width="16" height="16" rx="3" fill="#1a7f37"/><text x="64" y="264" font-size="16">Your attachment</text><rect x="230" y="250" width="16" height="16" rx="3" fill="#b35c00"/><text x="254" y="264" font-size="16">Encoding overhead (every 3 bytes become 4 characters)</text>
+<text x="40" y="300" font-size="15" class="m">64 MB: Microsoft Learn, Exchange size limits (Apr 2025). 25 MB: our estimate from RFC 2045.</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 548" width="960" height="548" role="img" aria-labelledby="t">
+<title id="t">Bar chart of the oldest macOS each converter runs on: Permute 4 needs macOS 26 on Apple silicon, YummyOrange 13 on Apple silicon, Frame 12, Shutter Encoder 11.3 on Apple silicon, HandBrake 10.13, VLC 10.7.5 and Adapter 10.7.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}.m{fill:#424245}</style>
+<rect width="960" height="548" fill="#fff"/>
+<text x="40" y="44" font-size="22" class="b">Oldest macOS each converter runs on</text>
+<text x="40" y="107" font-size="19" class="b">Permute 4</text>
+<rect x="200" y="82" width="660" height="36" rx="6" fill="#b35c00"/>
+<text x="848" y="107" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">macOS 26</text>
+<text x="40" y="163" font-size="19" class="b">YummyOrange</text>
+<rect x="200" y="138" width="566" height="36" rx="6" fill="#b35c00"/>
+<text x="754" y="163" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">macOS 13</text>
+<text x="40" y="219" font-size="19" class="b">Frame</text>
+<rect x="200" y="194" width="471" height="36" rx="6" fill="#1a7f37"/>
+<text x="659" y="219" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">macOS 12</text>
+<text x="40" y="275" font-size="19" class="b">Shutter Encoder</text>
+<rect x="200" y="250" width="377" height="36" rx="6" fill="#b35c00"/>
+<text x="565" y="275" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">macOS 11.3</text>
+<text x="40" y="331" font-size="19" class="b">HandBrake</text>
+<rect x="200" y="306" width="283" height="36" rx="6" fill="#1a7f37"/>
+<text x="471" y="331" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">macOS 10.13</text>
+<text x="40" y="387" font-size="19" class="b">VLC</text>
+<rect x="200" y="362" width="189" height="36" rx="6" fill="#1a7f37"/>
+<text x="377" y="387" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">macOS 10.7.5</text>
+<text x="40" y="443" font-size="19" class="b">Adapter 2.1.6</text>
+<rect x="200" y="418" width="94" height="36" rx="6" fill="#1a7f37"/>
+<text x="306" y="443" font-size="18">macOS 10.7</text>
+<text x="40" y="526" font-size="15" class="m">Longer bar = needs a newer Mac. Orange: Apple silicon only. Green: Intel Macs too.</text>
+</svg>

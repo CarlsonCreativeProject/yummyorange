@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 268" width="960" height="268" role="img" aria-labelledby="t">
+<title id="t">Bar chart of YouTube&#x27;s recommended 1080p upload bitrates: video 8 Mbps, stereo audio 0.384 Mbps, about 4.6% of the total.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}.m{fill:#424245}</style>
+<rect width="960" height="268" fill="#fff"/>
+<text x="40" y="44" font-size="22" class="b">Picture vs sound in a 1080p upload</text>
+<line x1="200" y1="70" x2="200" y2="182" stroke="#e5e5ea"/><text x="200" y="204" font-size="15" class="m" text-anchor="middle">0</text>
+<line x1="355" y1="70" x2="355" y2="182" stroke="#e5e5ea"/><text x="355" y="204" font-size="15" class="m" text-anchor="middle">2</text>
+<line x1="511" y1="70" x2="511" y2="182" stroke="#e5e5ea"/><text x="511" y="204" font-size="15" class="m" text-anchor="middle">4</text>
+<line x1="666" y1="70" x2="666" y2="182" stroke="#e5e5ea"/><text x="666" y="204" font-size="15" class="m" text-anchor="middle">6</text>
+<line x1="821" y1="70" x2="821" y2="182" stroke="#e5e5ea"/><text x="821" y="204" font-size="15" class="m" text-anchor="middle">8 Mbps</text>
+<text x="40" y="107" font-size="19" class="b">Video</text>
+<rect x="200" y="82" width="621" height="36" rx="6" fill="#1a7f37"/>
+<text x="809" y="107" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">8 Mbps</text>
+<text x="40" y="163" font-size="19" class="b">Stereo audio</text>
+<rect x="200" y="138" width="30" height="36" rx="6" fill="#b35c00"/>
+<text x="242" y="163" font-size="18">0.384 Mbps (about 4.6%)</text>
+<text x="40" y="246" font-size="15" class="m">YouTube&#x27;s recommended upload settings for 1080p SDR.</text>
+</svg>

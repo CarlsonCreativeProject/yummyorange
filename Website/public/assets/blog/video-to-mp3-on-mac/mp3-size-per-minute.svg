@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="t">
+<title id="t">MP3 file size per minute: 128 kbps about 0.96 MB, 192 kbps about 1.44 MB, 256 kbps about 1.92 MB, 320 kbps about 2.4 MB.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}.m{fill:#424245}</style>
+<rect width="960" height="380" fill="#fff"/>
+<text x="40" y="44" font-size="22" class="b">MP3 size per minute of audio</text>
+<line x1="200" y1="70" x2="200" y2="294" stroke="#e5e5ea"/><text x="200" y="316" font-size="15" class="m" text-anchor="middle">0</text>
+<line x1="454" y1="70" x2="454" y2="294" stroke="#e5e5ea"/><text x="454" y="316" font-size="15" class="m" text-anchor="middle">1 MB</text>
+<line x1="708" y1="70" x2="708" y2="294" stroke="#e5e5ea"/><text x="708" y="316" font-size="15" class="m" text-anchor="middle">2 MB</text>
+<text x="40" y="107" font-size="19" class="b">128 kbps</text>
+<rect x="200" y="82" width="244" height="36" rx="6" fill="#1a7f37"/>
+<text x="432" y="107" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">0.96 MB</text>
+<text x="40" y="163" font-size="19" class="b">192 kbps</text>
+<rect x="200" y="138" width="366" height="36" rx="6" fill="#1a7f37"/>
+<text x="554" y="163" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">1.44 MB</text>
+<text x="40" y="219" font-size="19" class="b">256 kbps</text>
+<rect x="200" y="194" width="487" height="36" rx="6" fill="#1a7f37"/>
+<text x="675" y="219" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">1.92 MB</text>
+<text x="40" y="275" font-size="19" class="b">320 kbps</text>
+<rect x="200" y="250" width="609" height="36" rx="6" fill="#1a7f37"/>
+<text x="797" y="275" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">2.4 MB</text>
+<text x="40" y="358" font-size="15" class="m">Our arithmetic: kbps × 60 ÷ 8, with 1 MB = 1,000,000 bytes. Higher bitrate, bigger file.</text>
+</svg>
