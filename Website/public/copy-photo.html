@@ -35,6 +35,8 @@ p { margin: 14px 8px 0; color: var(--soft); font-size: .88em; }
 </main>
 <script>
 const button = document.getElementById('copy'), note = document.getElementById('note');
+// ?check: the app's proof copy after Settings.
+if (location.search.includes('check')) note.textContent = 'If iPhone doesn’t ask about paste, it’s allowed.';
 button.addEventListener('click', async () => {
   try {
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': fetch('assets/copy-photo.png').then(r => r.blob()) })]);
