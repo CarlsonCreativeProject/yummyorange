@@ -294,6 +294,7 @@ fi
 codesign --verify --deep --strict "$APP"
 mkdir -p "$BUILD_DIR"
 if [[ "$BUILD_ARCH" == x86_64 ]]; then
+  cp -p LICENSE "$STAGE/YummyOrange-LICENSE.txt"
   if [[ -n "$source_tarballs" ]]; then
     mkdir -p "$STAGE/FFmpeg-Source/sources"
     cp -p Tools/helpers/build-ffmpeg-helper.sh "$STAGE/FFmpeg-Source/"
