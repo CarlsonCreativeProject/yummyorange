@@ -1480,8 +1480,9 @@ final class Updater {
         /// and its own code signature.
         static func app(bundle: Bundle = .main, environment env: [String: String] = ProcessInfo.processInfo.environment) -> Environment {
             let info = bundle.infoDictionary ?? [:]
-            let feed = (info["DWUpdateFeedURL"] as? String).flatMap(URL.init(string:))
-            let keys = UpdateArchiveCheck.publicKeys(base64: info["DWUpdatePublicKey"] as? String)
+            let localIntel = bundle.bundleIdentifier == "com.carlsoncreativeproject.yummyorange.intel"
+            let feed = localIntel ? nil : (info["DWUpdateFeedURL"] as? String).flatMap(URL.init(string:))
+            let keys = localIntel ? [] : UpdateArchiveCheck.publicKeys(base64: info["DWUpdatePublicKey"] as? String)
             let signer = CodeSigner.running()
             let fm = FileManager.default
             // Downloads first (where people look); ~/Applications when macOS keeps YummyOrange out of Downloads; last, a
@@ -1499,7 +1500,9 @@ final class Updater {
             #endif
             let loopbackFeed = feed.map(UpdateTransport.isLoopback) ?? false
             result.localTestMode = signer.teamID == nil && loopbackFeed && (debug || env["DW_UPDATE_LOCAL_TEST"] == "1")
-            if bundle.bundleURL.pathExtension != "app" || bundle.bundleIdentifier == nil {
+            if localIntel {
+                result.unavailableReason = "Automatic and manual updates are disabled in this local Intel build."
+            } else if bundle.bundleURL.pathExtension != "app" || bundle.bundleIdentifier == nil {
                 result.unavailableReason = "Updates are available when YummyOrange runs as an app."
             } else if let feed, !UpdateTransport.isAllowed(feed, loopbackHTTP: true) {
                 result.unavailableReason = "This copy of YummyOrange has an update address that isn’t secure (\(feed.absoluteString))."

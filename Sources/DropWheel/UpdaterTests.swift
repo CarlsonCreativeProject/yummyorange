@@ -48,6 +48,7 @@ enum UpdaterTests {
         let kit = TestApps(dir.appendingPathComponent("kit", isDirectory: true))
         c.notes += kit.notes
         codeSignature(c, kit)
+        localIntelUpdates(c, kit)
         permissions(c, kit)
         replace(c, kit)
         policy(c)
@@ -374,6 +375,34 @@ enum UpdaterTests {
                 retry.buttons.map(\.title) == ["Try Again", "Cancel"] && retry.buttons[0].keyEquivalent == "\r"
                 && retry.buttons[1].keyEquivalent == "\u{1b}" && retry.informativeText == "Check your internet connection or VPN.",
                 retry.buttons.map { "\($0.title)=\($0.keyEquivalent.debugDescription)" }.joined(separator: " "))
+    }
+
+    static func localIntelUpdates(_ c: Checker, _ kit: TestApps) {
+        let folder = kit.dir.appendingPathComponent("local Intel", isDirectory: true)
+        let key = Curve25519.Signing.PrivateKey().publicKey.rawRepresentation.base64EncodedString()
+        guard let app = kit.make("local", in: folder, bundleID: "com.carlsoncreativeproject.yummyorange.intel",
+                                 version: "1.0.0", build: "1", signing: .adHoc,
+                                 extraInfo: ["DWUpdateFeedURL": "http://127.0.0.1:8000/updates/appcast.json",
+                                             "DWUpdatePublicKey": key]),
+              let bundle = Bundle(url: app) else {
+            c.check("local Intel update fixture builds", false, kit.notes.joined(separator: ", "))
+            return
+        }
+        let environment = Updater.Environment.app(bundle: bundle, environment: ["DW_UPDATE_LOCAL_TEST": "1"])
+        let updater = Updater(environment: environment)
+        let ui = RecordingUI()
+        updater.ui = ui
+        updater.start()
+        updater.check(manual: false)
+        updater.check(manual: true)
+        updater.install(item())
+        let reason = UpdateError.notAvailable("Automatic and manual updates are disabled in this local Intel build.")
+        c.check("local Intel builds ignore feed credentials, skip scheduling and refuse checks and installs",
+                environment.feedURL == nil && environment.publicKeys.isEmpty && !environment.localTestMode
+                && !updater.isScheduled && updater.phase == .idle && ui.progress.isEmpty
+                && ui.told.map(\.0) == ["YummyOrange can’t check for updates.", "YummyOrange can’t install updates."]
+                && error { _ = try updater.fetch() } == reason
+                && error { _ = try updater.prepare(item()) } == reason)
     }
 
     // MARK: Code signatures
