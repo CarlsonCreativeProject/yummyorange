@@ -3,8 +3,9 @@ import QuickLookThumbnailing
 import UniformTypeIdentifiers
 
 /// The menu's iPhone row. Hidden while Sync with iPhone is off, so the menu is exactly as it was. On, it heads the menu
-/// as "iPhone 17 Pro Max ›", and its submenu holds how the iPhone is linked, a search field and what went either way
-/// (PhoneHistory), newest first. Each copy drags straight out of the list (PhoneMenuRow), opens on a click (a text is
+/// as "iPhone 17 Pro Max ›", and its submenu holds a search field and what went either way (PhoneHistory), newest first.
+/// No line about how the iPhone is linked (the user, 5 Dec 2026: "we don't need to tell stupid info to user"); Settings ›
+/// iPhone says why, when something is wrong. Each copy drags straight out of the list (PhoneMenuRow), opens on a click (a text is
 /// copied), and a right-click shows Open, Copy and Show in Finder (a text: Copy) under its row, in the list, which stays
 /// open. Nothing more (the user, 5 Dec 2026: "only open, copy and show in finder").
 ///
@@ -17,6 +18,8 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
 
     private weak var row: NSMenuItem?, separator: NSMenuItem?
     private var field: NSSearchField?
+    /// The field's place at the top of the list (its menu item's view). Kept here: a view doesn't keep its superview.
+    private var well: SearchWell?
     /// The open submenu, while it is open.
     private weak var list: NSMenu?
     /// The list as last filled (a thumbnail that comes later finds its row there).
@@ -71,7 +74,7 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
     // MARK: The list
 
     func menuNeedsUpdate(_ menu: NSMenu) {
-        if field == nil { field = makeField() }
+        if field == nil { let w = SearchWell(makeField()); well = w; field = w.field }
         field?.stringValue = ""
         expanded = nil
         fill(menu)
@@ -101,21 +104,15 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
         fill(menu)
     }
 
-    /// How the iPhone is linked, the search field, then the copies (or why there are none).
+    /// The search field, then the copies (or why there are none).
     private func fill(_ menu: NSMenu) {
         filled = menu
         let sync = PhoneSync.shared, query = field?.stringValue ?? ""
         var items: [NSMenuItem] = []
 
-        let header = sync.connected ? "\(sync.status) · In Sync" : sync.status == "Off" ? "Off" : "Looking for \(sync.phoneName)…"
-        let status = NSMenuItem(title: header, action: nil, keyEquivalent: "")
-        status.isEnabled = false
-        status.image = Self.symbol(for: sync.status).flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
-        items.append(status)
-
         // The field's row stays as it is (it holds the typing); everything around it is replaced.
-        let search = menu.items.first { $0.view != nil && $0.view === field?.superview } ?? {
-            let item = NSMenuItem(); item.view = field?.superview; return item
+        let search = menu.items.first { $0.view != nil && $0.view === well } ?? {
+            let item = NSMenuItem(); item.view = well; return item
         }()
         items.append(search)
 
@@ -137,25 +134,12 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
     }
 
     private func makeField() -> NSSearchField {
-        let box = NSView(frame: CGRect(x: 0, y: 0, width: 280, height: 30))
-        let field = NSSearchField(frame: CGRect(x: 14, y: 4, width: 252, height: 22))
+        let field = NSSearchField(frame: .zero)
         field.placeholderString = "Search"
         field.setAccessibilityLabel("Search copies")
         field.delegate = self
         field.sendsSearchStringImmediately = true
-        field.autoresizingMask = [.width]
-        box.addSubview(field)
         return field
-    }
-
-    static func symbol(for status: String) -> String? {
-        switch status {
-        case "Wi-Fi": return "wifi"
-        case "Cable": return "cable.connector"
-        case "Bluetooth": return "dot.radiowaves.left.and.right"
-        case "iCloud": return "icloud"
-        default: return nil
-        }
     }
 
     /// A copy still on its way (or that didn't go): shown, not chosen.
@@ -333,5 +317,74 @@ final class PhoneMenu: NSObject, NSMenuDelegate, NSSearchFieldDelegate {
     @objc private func reveal(_ sender: NSMenuItem) {
         guard let i = item(sender) else { return }
         NSWorkspace.shared.activateFileViewerSelecting(PhoneSync.shared.history.urls(i))
+    }
+}
+
+/// The search field's place at the top of the iPhone list. It takes the list's full width (NSMenu widens a view that
+/// resizes with its width; the old fixed 280 pt box left the field short of the rows' right edge), and draws a quiet
+/// filled shape whose edges are the rows' highlight: 5 pt in on both sides, 6 pt corners, 28 pt tall like the rows'
+/// pictures, in a row as tall as theirs. The field inside has no bezel: its grey line read as a form field dropped into
+/// the menu (the user, 5 Dec 2026: "ugly"). System fills follow light, dark and Increase Contrast, which adds an outline.
+final class SearchWell: NSView {
+    static let height: CGFloat = 36, inset: CGFloat = 5, side: CGFloat = 28, radius: CGFloat = 6
+    let field: NSSearchField
+    private var observer: NSObjectProtocol?
+
+    init(_ field: NSSearchField) {
+        self.field = field
+        super.init(frame: CGRect(x: 0, y: 0, width: 280, height: Self.height))
+        autoresizingMask = [.width]
+        field.isBezeled = false
+        field.isBordered = false
+        field.drawsBackground = false
+        field.focusRingType = .none   // the caret shows where typing goes; a ring round a fill looked boxed in
+        field.font = .menuFont(ofSize: 13)
+        // Without a bezel the cell draws its magnifier and Clear button in solid black (lost in dark mode): the system's
+        // greys instead, as a bezelled search field shows them.
+        if let cell = field.cell as? NSSearchFieldCell {
+            func symbol(_ name: String, _ color: NSColor, _ label: String?) -> NSImage? {
+                NSImage(systemSymbolName: name, accessibilityDescription: label)?.withSymbolConfiguration(
+                    NSImage.SymbolConfiguration(pointSize: 13, weight: .regular).applying(NSImage.SymbolConfiguration(paletteColors: [color])))
+            }
+            // The alternate images too: the cell shows those once there is text (and while Clear is pressed).
+            for (button, name, color, pressed, label) in [(cell.searchButtonCell, "magnifyingglass", NSColor.secondaryLabelColor, NSColor.secondaryLabelColor, nil),
+                                                          (cell.cancelButtonCell, "xmark.circle.fill", .tertiaryLabelColor, .secondaryLabelColor, "Clear")] {
+                button?.image = symbol(name, color, label)
+                button?.alternateImage = symbol(name, pressed, label)
+            }
+        }
+        addSubview(field)
+        observer = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.needsDisplay = true
+        }
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    deinit { observer.map(NSWorkspace.shared.notificationCenter.removeObserver) }
+
+    /// The filled shape, in the row: the rows' highlight's edges, centred top to bottom.
+    var shape: CGRect {
+        CGRect(x: Self.inset, y: ((bounds.height - Self.side) / 2).rounded(), width: bounds.width - 2 * Self.inset, height: Self.side)
+    }
+
+    override func layout() {
+        super.layout()
+        // The field at its own height, centred in the shape, so its text and magnifier sit on the shape's middle.
+        let h = ceil(field.intrinsicContentSize.height), s = shape
+        field.frame = CGRect(x: s.minX + 2, y: (s.midY - h / 2).rounded(), width: s.width - 4, height: h)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        let path = NSBezierPath(roundedRect: shape, xRadius: Self.radius, yRadius: Self.radius)
+        if #available(macOS 14, *) { NSColor.tertiarySystemFill.setFill() } else { NSColor.quaternaryLabelColor.setFill() }
+        path.fill()
+        if NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast {
+            let line = NSBezierPath(roundedRect: shape.insetBy(dx: 0.5, dy: 0.5), xRadius: Self.radius - 0.5, yRadius: Self.radius - 0.5)
+            line.lineWidth = 1
+            NSColor.separatorColor.setStroke()
+            line.stroke()
+        }
     }
 }

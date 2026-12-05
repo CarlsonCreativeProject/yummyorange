@@ -390,8 +390,13 @@ final class MenuSnapshotView: NSView {
                 continue
             }
             if let view = item.view {
-                view.setFrameSize(CGSize(width: frame.width, height: view.frame.height))
+                // As NSMenu does: only a view that resizes with its width gets the menu's width; any other keeps its own.
+                if view.autoresizingMask.contains(.width) { view.setFrameSize(CGSize(width: frame.width, height: view.frame.height)) }
                 view.layoutSubtreeIfNeeded()
+                // A view outside any window draws in the app's appearance: give it the menu's (dark included), as the menu would.
+                let own = view.appearance
+                view.appearance = effectiveAppearance
+                defer { view.appearance = own }
                 if let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
                     view.cacheDisplay(in: view.bounds, to: rep)
                     rep.draw(in: CGRect(x: frame.minX, y: y, width: view.bounds.width, height: view.bounds.height),

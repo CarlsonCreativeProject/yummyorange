@@ -182,9 +182,9 @@ enum PhoneSyncTests {
         check(!row.isHidden && on.items.first { !$0.isHidden } === row, "on: the iPhone row heads the menu")
         check(row.title == "iPhone 17 Pro Max", "the row is named after the iPhone")
         list.delegate?.menuNeedsUpdate?(list)
-        check(list.items.first?.title == "Wi-Fi · In Sync" && list.items.first?.isEnabled == false, "the list starts with how it is linked")
-        check(list.items.dropFirst().first?.view is NSView, "then the search field")
-        let rows = list.items.dropFirst(2)
+        check(list.items.first?.view is SearchWell, "the list starts with the search field (no line about how it is linked)")
+        check(!list.items.contains { $0.title.contains("In Sync") || $0.title.contains("Wi-Fi") }, "nothing says how the iPhone is linked")
+        let rows = list.items.dropFirst()
         check(rows.count == 4 && rows.allSatisfy { $0.view is PhoneMenuRow && $0.submenu == nil },
               "then the four copies, each a row that drags out, with no submenu")
         check(rows.first?.title.hasPrefix("Meet at the north gate") == true && rows.first?.title.hasSuffix("…") == true,
@@ -207,18 +207,28 @@ enum PhoneSyncTests {
         } else { check(false, "the text's row") }
 
         PhoneMenu.shared.search("invoice", in: list)
-        check(list.items.dropFirst(2).map(\.title) == ["Invoice-114.pdf"], "searching narrows the list")
+        check(list.items.dropFirst().map(\.title) == ["Invoice-114.pdf"], "searching narrows the list")
         PhoneMenu.shared.search("zebra", in: list)
         check(list.items.last?.title == "No Results", "no match says so")
         PhoneMenu.shared.search("", in: list)
-        check(list.items.count == 6, "clearing the search brings everything back")
+        check(list.items.count == 5, "clearing the search brings everything back")
 
         phone.history = PhoneHistory(folder: tmp.appendingPathComponent("empty-history"))
         list.delegate?.menuNeedsUpdate?(list)
         check(list.items.last?.title == "Nothing Copied Yet", "an empty list says so")
         phone.stand = ("iPhone", "Looking…", false)
         list.delegate?.menuNeedsUpdate?(list)
-        check(list.items.first?.title == "Looking for iPhone…", "not linked: it says it is looking")
+        check(list.items.first?.view is SearchWell && !list.items.contains { $0.title.hasPrefix("Looking for") },
+              "not linked: still the search field first, and no line about looking")
+        if let well = list.items.first?.view as? SearchWell {
+            well.setFrameSize(CGSize(width: 400, height: SearchWell.height)); well.layoutSubtreeIfNeeded()
+            check(well.autoresizingMask.contains(.width), "the search field's row takes the list's full width")
+            check(well.shape.minX == 5 && well.shape.maxX == 395 && well.shape.height == 28,
+                  "its shape lines up with the rows' highlight, 5 pt in on both sides, 28 pt tall")
+            check(well.field.frame.minX >= well.shape.minX && well.field.frame.maxX <= well.shape.maxX
+                  && abs(well.field.frame.midY - well.shape.midY) <= 1, "the field sits inside the shape, centred")
+            check(!well.field.isBezeled && !well.field.isBordered, "no bezel line around the field")
+        }
     }
 
     // MARK: The one question, and Settings
