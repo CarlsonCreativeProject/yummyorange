@@ -9,13 +9,24 @@ const W = 900, H = 800, DPR = 2;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Site patches for files the demo doesn't have (HEIC, MOV): the name, and the formats it offers.
-const PATCH = {
-  heic: (js) => js.replace("lake: { name: 'lake.png'", "lake: { name: 'IMG_2041.heic'")
-    .replace("convert: 'jpg heic webp tiff avif gif bmp pdf pptx'", "convert: 'jpg png webp tiff avif gif bmp pdf pptx'"),
-  mov: (js) => js.replace("sunset: { name: 'sunset.mp4'", "sunset: { name: 'sunset.mov'")
-    .replace("convert: 'mov mkv webm gif mp3 m4a wma avi wmv'", "convert: 'mp4 mkv webm gif mp3 m4a wma avi wmv'"),
+// A file renamed for a scene: its name in the demo's data and on the page, and (when its extension changes) the
+// formats it offers.
+const VIDEO_TO = "convert: 'mov mkv webm gif mp3 m4a wma avi wmv'";
+const RENAME = {
+  heic: ['lake.png', 'IMG_2041.heic', "convert: 'jpg heic webp tiff avif gif bmp pdf pptx'", "convert: 'jpg png webp tiff avif gif bmp pdf pptx'"],
+  mov: ['sunset.mp4', 'sunset.mov', VIDEO_TO, "convert: 'mp4 mkv webm gif mp3 m4a wma avi wmv'"],
+  iphone: ['sunset.mp4', 'IMG_4127.MOV', VIDEO_TO, "convert: 'mp4 mkv webm gif mp3 m4a wma avi wmv'"],
+  mkv: ['sunset.mp4', 'sunset.mkv', VIDEO_TO, "convert: 'mp4 mov webm gif mp3 m4a wma avi wmv'"],
+  screen: ['sunset.mp4', 'Screen Recording.mov', VIDEO_TO, "convert: 'mp4 mkv webm gif mp3 m4a wma avi wmv'"],
+  holiday: ['sunset.mp4', 'holiday.mp4'],
+  clip: ['sunset.mp4', 'clip.mp4'],
+  photo: ['lake.png', 'IMG_2041.jpg', "convert: 'jpg heic webp tiff avif gif bmp pdf pptx'", "convert: 'png heic webp tiff avif gif bmp pdf pptx'"],
 };
-const LABEL = { heic: ['lake.png', 'IMG_2041.heic'], mov: ['sunset.mp4', 'sunset.mov'] };
+const PATCH = Object.fromEntries(Object.entries(RENAME).map(([k, [from, to, cf, ct]]) => [k, (js) => {
+  js = js.replace(`name: '${from}'`, `name: '${to}'`);
+  return cf ? js.replace(cf, ct) : js;
+}]));
+const LABEL = Object.fromEntries(Object.entries(RENAME).map(([k, [from, to]]) => [k, [from, to]]));
 
 const pg = (file, key, petal, patch) => ({ area: '#scene', patch, run: (p) => wheelDrag(p, `#scene .file[data-file="${file}"] .file-icon`, key, '#wheel-layer', petal, { dx: 70, dy: 46 }) });
 const link = (site, petal = 'MP4 video') => ({ area: '#link-desk', site, run: (p) => linkDrag(p, site, petal) });
@@ -31,6 +42,19 @@ const SCENES = {
   'download-instagram-videos-on-mac': link('instagram'),
   'download-tiktok-videos-on-mac': link('tiktok', 'MP3 sound'),
   'download-videos-from-links-on-mac': link('youtube'),
+  'iphone-video-wont-play-on-windows': pg('sunset', 'Shift', 'MP4', 'iphone'),
+  'convert-video-to-mp4-on-mac': pg('sunset', 'Shift', 'MP4', 'mkv'),
+  'compress-video-for-email-on-mac': pg('sunset', 'Meta', 'Compress to', 'holiday'),
+  'reduce-screen-recording-size-on-mac': pg('sunset', 'Meta', 'Compress', 'screen'),
+  'compress-video-for-discord-on-mac': pg('sunset', 'Meta', 'Compress to', 'clip'),
+  'compress-pdf-to-1mb-on-mac': pg('estimate', 'Meta', 'Compress to'),
+  'pdf-to-jpg-on-mac': pg('estimate', 'Shift', 'JPG'),
+  'remove-metadata-on-mac': pg('lake', 'Meta', 'Strip Metadata', 'photo'),
+  'download-x-twitter-videos-on-mac': link('x'),
+  'download-threads-videos-on-mac': link('threads'),
+  'tangerine-alternative': pg('lake', 'Shift', 'WEBP'),
+  'permute-alternative': pg('sunset', 'Shift', 'GIF'),
+  'best-free-file-converter-for-mac': pg('budget', 'Shift', 'PDF'),
 };
 
 // ---------- Pointer helpers (eased, in real time, so the page's springs see real velocities) ----------
@@ -50,7 +74,8 @@ const center = (page, sel) => page.$eval(sel, (el) => { const r = el.getBounding
 const petalCenter = (page, layer, title) => page.evaluate(({ layer, title }) => {
   const L = document.querySelector(layer);
   const items = [...L.querySelectorAll('[role="menuitem"], [role="option"]')];
-  const i = items.findIndex((d) => d.textContent.trim() === title);
+  const key = (s) => s.replace(/[\s…]+/g, '').toLowerCase();   // labels can wrap ("Compress\nTo")
+  const i = items.findIndex((d) => key(d.textContent) === key(title));
   const path = L.querySelectorAll('.w-petal')[i];
   if (!path) return null;
   const len = path.getTotalLength(), m = path.getScreenCTM();

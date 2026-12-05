@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Remove location from photos and videos on Mac – YummyOrange</title>
+  <meta name="description" content="Remove the location, date and camera details from photos, videos and PDFs on a Mac before you share them: in one drag, or with Photos, Preview or exiftool.">
+  <meta name="author" content="Epoxlab LLC">
+  <link rel="canonical" href="https://yummyorange.com/remove-metadata-on-mac">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FBF8F5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141113" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="YummyOrange">
+  <meta property="og:title" content="Remove location from photos and videos on Mac – YummyOrange">
+  <meta property="og:description" content="Remove the location, date and camera details from photos, videos and PDFs on a Mac before you share them: in one drag, or with Photos, Preview or exiftool.">
+  <meta property="og:url" content="https://yummyorange.com/remove-metadata-on-mac">
+  <meta property="og:image" content="https://yummyorange.com/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/config.js"></script>
+  <script src="js/analytics.js" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Remove location and metadata on a Mac","item":"https://yummyorange.com/remove-metadata-on-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does it remove the location from photos?","acceptedAnswer":{"@type":"Answer","text":"Yes. The clean copy has no GPS location and none of the other EXIF, TIFF, IPTC or XMP details: no date taken, camera or lens. Only the picture is saved, turned upright."}},{"@type":"Question","name":"Can I remove metadata from a video without losing quality?","acceptedAnswer":{"@type":"Answer","text":"Yes. Strip Metadata copies the video and sound as they are, without re-encoding, and drops the file’s tags, such as location and date, and its chapters. The copy keeps the format: “clip clean.mov”. Every track is kept, subtitle and data tracks too, and some action cameras and drones record their GPS in a data track; check those videos with exiftool before you share them."}},{"@type":"Question","name":"Does a photo lose quality?","acceptedAnswer":{"@type":"Answer","text":"A JPEG or HEIC is saved again at 95% quality, so it changes slightly; a PNG or TIFF loses nothing. Camera RAW and WebP photos come out as PNG."}},{"@type":"Question","name":"What does it remove from a PDF?","acceptedAnswer":{"@type":"Answer","text":"Its title, author, subject, keywords and the app it came from, and the names and dates on comments. The pages, links and bookmarks stay."}},{"@type":"Question","name":"Does converting or compressing remove the location?","acceptedAnswer":{"@type":"Answer","text":"No. Converting a photo to JPG, PNG or HEIC, and Compress, Half Size and Rotate, keep its date, camera details and location. Only Strip Metadata removes them."}},{"@type":"Question","name":"Can I clean many files at once?","acceptedAnswer":{"@type":"Answer","text":"Yes, one kind at a time: all photos, all videos or all PDFs. Select them and drag them together; each gets its own clean copy."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes, free and open source under the MIT licence, with its code on GitHub."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/remove-metadata-on-mac","url":"https://yummyorange.com/remove-metadata-on-mac","name":"Remove location from photos and videos on Mac – YummyOrange","description":"Remove the location, date and camera details from photos, videos and PDFs on a Mac before you share them: in one drag, or with Photos, Preview or exiftool.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-12-05","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://yummyorange.com/assets/guides/remove-metadata-on-mac.webp","width":800,"height":500,"caption":"The Tools wheel open under a dragged photo, the pointer on Strip Metadata, with Compress, Resize, Crop, Redact and the other image tools around it."}}</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="./" aria-label="YummyOrange home">
+      <img src="assets/icon-256.webp" width="28" height="28" alt="">
+      <span>YummyOrange</span>
+    </a>
+    <nav class="topnav" aria-label="Site">
+      <a href="guides">Guides</a>
+      <a href="./#faq">Questions</a>
+    </nav>
+    <a class="btn btn-small" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download</span></a>
+  </div>
+</header>
+
+<main id="main" class="wrap doc-page guide">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="guides">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Converting</span></nav>
+  <h1>Remove location and metadata on a Mac</h1>
+  <p class="doc-meta">Last changed <time datetime="2026-12-05">5 December 2026</time></p>
+  <p class="doc-lede">To remove the location and other metadata from a photo or video on a Mac, drag it, press <strong>⌘ Command</strong> and let go on <strong>Strip Metadata</strong> in YummyOrange. A clean copy is saved beside the original; a video is copied without re-encoding, so it looks exactly the same. <strong>Metadata</strong> is what a file stores besides the picture: where and when it was taken, the camera, a PDF’s author.</p>
+  <div class="guide-cta">
+    <a class="btn" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download YummyOrange</span></a>
+    <p>Free and open source (MIT) · macOS 13 Ventura or later · Apple silicon · about 7 MB</p>
+  </div>
+  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/remove-metadata-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/remove-metadata-on-mac.webp" width="800" height="500" alt="The Tools wheel open under a dragged photo, the pointer on Strip Metadata, with Compress, Resize, Crop, Redact and the other image tools around it." decoding="async"></picture></span></figure>
+
+  <h2>How to remove metadata from a photo or video on a Mac</h2>
+  <ol class="steps">
+    <li>Open YummyOrange from the menu bar.</li>
+    <li>Select the photos (or the videos, or the PDFs) in Finder, start dragging them and press <strong>⌘ Command</strong>. The Tools wheel opens.</li>
+    <li>Let go on <strong>Strip Metadata</strong>.</li>
+    <li>A clean copy of each file, such as “IMG_0412 clean.heic”, is saved beside it. The original keeps its details.</li>
+  </ol>
+
+  <h2>Ways to remove location and metadata on a Mac</h2>
+  <div class="guide-table-wrap"><table class="guide-table guide-ways">
+    <thead><tr><th scope="col">Way</th><th scope="col">How, and when it fits</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">YummyOrange Strip Metadata</th><td>One drag for photos, videos, sound files and PDFs, many at once. A photo’s copy has no location, date taken, camera or other EXIF, IPTC and XMP details. Video and sound are copied as they are, without re-encoding; a data track some cameras use for GPS is kept.</td></tr>
+      <tr><th scope="row">Photos</th><td>For pictures in your library: select them and choose <strong>Image › Location › Hide Location</strong>; the Info window shows the location. Photos › Settings › General has an option to include location information when you share or export. See <a href="https://support.apple.com/guide/personal-safety/manage-location-metadata-in-photos-ips0d7a5df82/web">Apple’s guide to location metadata in Photos</a> and <a href="https://support.apple.com/guide/photos/photos-settings-pht5156cc968/mac">Photos settings</a>.</td></tr>
+      <tr><th scope="row">iPhone share sheet</th><td>When you share from an iPhone or iPad, tap the Share button, then <strong>Options</strong>, and turn off <strong>Location</strong>. “Location Not Included” then shows above Options. See <a href="https://support.apple.com/guide/personal-safety/manage-location-metadata-in-photos-ips0d7a5df82/web">Apple’s guide</a>.</td></tr>
+      <tr><th scope="row">Preview</th><td>For one photo: choose <strong>Tools › Show Location Info</strong> to see where it was taken, then click <strong>Remove Location Info</strong> in the GPS section. Duplicate the photo first if you want to keep one with its location. See <a href="https://support.apple.com/guide/preview/prvw19865/mac">Apple’s guide to a photo’s location in Preview</a>.</td></tr>
+      <tr><th scope="row">exiftool</th><td>For Terminal users: <code>exiftool -all= photo.jpg</code> deletes a photo’s metadata without re-encoding the picture, and keeps the original as “photo.jpg_original”. For MOV and MP4, <a href="https://exiftool.org/">ExifTool’s site</a> says it removes most top-level metadata, not all.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>More to check before you share</h2>
+  <ul class="doc-list">
+    <li><strong>Redact…</strong> covers faces, names or numbers in a photo with black, blur or pixelate; in a video, for a time range.</li>
+    <li><strong>Crop…</strong> cuts away the edges of a photo or video.</li>
+    <li><strong>Add Password</strong> locks a PDF before you send it.</li>
+  </ul>
+
+  <h2>Questions</h2>
+  <div class="faq">
+    <details>
+      <summary>Does it remove the location from photos?</summary>
+      <p>Yes. The clean copy has no GPS location and none of the other EXIF, TIFF, IPTC or XMP details: no date taken, camera or lens. Only the picture is saved, turned upright.</p>
+    </details>
+    <details>
+      <summary>Can I remove metadata from a video without losing quality?</summary>
+      <p>Yes. Strip Metadata copies the video and sound as they are, without re-encoding, and drops the file’s tags, such as location and date, and its chapters. The copy keeps the format: “clip clean.mov”. Every track is kept, subtitle and data tracks too, and some action cameras and drones record their GPS in a data track; check those videos with exiftool before you share them.</p>
+    </details>
+    <details>
+      <summary>Does a photo lose quality?</summary>
+      <p>A JPEG or HEIC is saved again at 95% quality, so it changes slightly; a PNG or TIFF loses nothing. Camera RAW and WebP photos come out as PNG.</p>
+    </details>
+    <details>
+      <summary>What does it remove from a PDF?</summary>
+      <p>Its title, author, subject, keywords and the app it came from, and the names and dates on comments. The pages, links and bookmarks stay.</p>
+    </details>
+    <details>
+      <summary>Does converting or compressing remove the location?</summary>
+      <p>No. Converting a photo to JPG, PNG or HEIC, and Compress, Half Size and Rotate, keep its date, camera details and location. Only Strip Metadata removes them.</p>
+    </details>
+    <details>
+      <summary>Can I clean many files at once?</summary>
+      <p>Yes, one kind at a time: all photos, all videos or all PDFs. Select them and drag them together; each gets its own clean copy.</p>
+    </details>
+    <details>
+      <summary>Is it free?</summary>
+      <p>Yes, free and open source under the MIT licence, with <a href="https://github.com/furqan4545/yummyorange">its code on GitHub</a>.</p>
+    </details>
+  </div>
+
+  <h2>More guides</h2>
+  <ul class="guide-tiles" role="list">
+    <li><a class="guide-tile" href="heic-to-jpg-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/heic-to-jpg-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/heic-to-jpg-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/heic-to-jpg-on-mac.mp4" data-dark-src="assets/guides/heic-to-jpg-on-mac-dark.mp4" data-start="3.85"></video></span><span class="gt-title">HEIC to JPG</span></a></li>
+    <li><a class="guide-tile" href="blur-part-of-video-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/blur-part-of-video-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/blur-part-of-video-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture></span><span class="gt-title">Blur part of a video</span></a></li>
+    <li><a class="guide-tile" href="convert-files-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/convert-files-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/convert-files-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/convert-files-on-mac.mp4" data-dark-src="assets/guides/convert-files-on-mac-dark.mp4" data-start="3.85"></video></span><span class="gt-title">Convert any file</span></a></li>
+  </ul>
+  <p class="guide-all"><a href="guides">All guides</a></p>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand" href="./"><img src="assets/icon-256.webp" width="24" height="24" alt="" loading="lazy"><span>YummyOrange</span></a>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="./#download">Download</a>
+      <a href="guides">Guides</a>
+      <a href="release-notes">Release notes</a>
+      <a href="privacy">Privacy policy</a>
+      <a href="./#faq">Questions</a>
+      <a data-config-mailto="supportEmail" hidden>Talk to the founder</a>
+      <a href="https://github.com/furqan4545/yummyorange">GitHub</a>
+    </nav>
+    <p class="footer-legal"><span>© 2026 <a href="https://epoxlab.com">Epoxlab LLC</a>, maker of YummyOrange.</span> <span>Mac and macOS are trademarks of Apple Inc.</span></p>
+  </div>
+</footer>
+<script src="js/site.js" defer></script>
+</body>
+</html>
