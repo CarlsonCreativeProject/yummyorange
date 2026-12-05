@@ -304,8 +304,14 @@ final class Capabilities {
 
     private init() {
         probe = FFmpegProbe.first(of: FFmpegLookup.currentCandidates())
+        #if arch(x86_64)
+        // The Intel helper supplies both encoders, with the same isolated lookup as audio and video.
+        cwebp = nil
+        img2webp = nil
+        #else
         cwebp = Capabilities.findTool("cwebp")
         img2webp = Capabilities.findTool("img2webp")
+        #endif
         imageIOTypes = Set((CGImageDestinationCopyTypeIdentifiers() as? [String]) ?? [])
     }
 

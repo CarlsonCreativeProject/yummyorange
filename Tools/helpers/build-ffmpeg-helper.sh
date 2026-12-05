@@ -1,21 +1,21 @@
 #!/bin/bash
 # build-ffmpeg-helper.sh
 #
-# Rebuilds YummyOrange's ffmpeg helper, YummyOrange-ffmpeg-9.0.2-2-arm64.zip, from the seven source tarballs
-# published next to it (https://yummyorange.com/licenses/ffmpeg.html). This is the "how to rebuild" that the
-# GNU LGPL asks for: the same sources and the same configure lines give the same program.
+# Rebuilds YummyOrange's LGPL ffmpeg helper from the pinned source tarballs.
+# The upstream ARM64 sources are at https://yummyorange.com/licenses/ffmpeg.html.
+# The Intel build also needs the pinned dav1d tarball listed below.
 #
-# What it makes: a folder "ffmpeg-helper" with ffmpeg (FFmpeg 9.0.2, LGPL 2.1 or later, static, arm64, macOS 13 or
+# What it makes: a folder "ffmpeg-helper" with ffmpeg (FFmpeg 9.0.2, LGPL 2.1 or later, static, macOS 13 or
 # later, linked only to macOS's own libraries), LICENSE.md and BUILD.md, zipped with ditto. Revision 2 leaves out
 # ffprobe (YummyOrange never runs it) and adds the notices of FFmpeg's files under other licenses to LICENSE.md.
 #
-# Needs: an Apple-silicon Mac with the Xcode Command Line Tools (clang, make, libtool, strip, codesign) and
-# /usr/bin/python3 (part of the Command Line Tools). Nothing is downloaded and nothing is installed system-wide.
+# Needs: Xcode Command Line Tools and /usr/bin/python3. Intel builds also require NASM, Meson, Ninja,
+# and Rosetta when run on Apple silicon. Nothing is downloaded or installed system-wide.
 #
 # Usage:
 #   ./build-ffmpeg-helper.sh                 sources in ./sources, build in ./work, zip in .
 #   SOURCES=dir WORK=dir OUT=dir ./build-ffmpeg-helper.sh
-#   JOBS=8 ./build-ffmpeg-helper.sh          parallel make jobs (default: all cores)
+#   BUILD_ARCH=x86_64 JOBS=4 ./build-ffmpeg-helper.sh    Intel build with bounded parallel jobs
 #
 # WORK is wiped of its own build folders (build, prefix, tools, stage) at the start; other files in it are left alone.
 
@@ -30,8 +30,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 SOURCES="${SOURCES:-$HERE/sources}"
 WORK="${WORK:-$HERE/work}"
 OUT="${OUT:-$HERE}"
-JOBS="${JOBS:-$(sysctl -n hw.ncpu)}"
-ZIP_NAME="YummyOrange-ffmpeg-${FFMPEG_VERSION}-${HELPER_REVISION}-arm64.zip"
+BUILD_ARCH="${BUILD_ARCH:-arm64}"
+ZIP_NAME="YummyOrange-ffmpeg-${FFMPEG_VERSION}-${HELPER_REVISION}-$BUILD_ARCH.zip"
 FIXED_STAMP=202611260000          # every file in the zip gets this date, so the same build gives the same zip
 FIXED_DATE_TEXT="2026-11-26 00:00"
 
@@ -53,23 +53,44 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 # Checks
 
 [ "$(uname -s)" = Darwin ] || die "this builds a macOS program; run it on a Mac"
-[ "$(uname -m)" = arm64 ] || die "run it on an Apple-silicon Mac (the helper is arm64 only)"
+case "$BUILD_ARCH" in
+  arm64)
+    [ "$(uname -m)" = arm64 ] || die "run the arm64 recipe on an Apple-silicon Mac"
+    FFMPEG_ARCH=aarch64
+    ;;
+  x86_64)
+    FFMPEG_ARCH=x86_64
+    DAV1D_VERSION=1.5.3
+    TARBALLS+=("dav1d|dav1d-1.5.3.tar.xz|732010aa5ef461fa93355ed2c6c5fedb48ddc4b74e697eaabe8907eaeb943011|https://download.videolan.org/pub/videolan/dav1d/1.5.3/dav1d-1.5.3.tar.xz")
+    ;;
+  *) die "BUILD_ARCH must be arm64 or x86_64" ;;
+esac
 for tool in clang make libtool strip codesign ditto shasum tar /usr/bin/python3 xcrun otool lipo strings; do
   command -v "$tool" >/dev/null || die "missing $tool (install the Xcode Command Line Tools: xcode-select --install)"
 done
 if [ -d /usr/local/include ] || [ -d /usr/local/lib ]; then
-  echo "note: /usr/local/include or /usr/local/lib exists; clang searches them by default. The final linkage check"
-  echo "      below fails the build if anything from there gets linked."
+  echo "note: /usr/local/include or /usr/local/lib exists; clang searches them by default. The final linkage check" >&2
+  echo "      below fails the build if anything from there gets linked." >&2
 fi
 
-say "Checking the source tarballs in $SOURCES"
+VERIFY_SOURCES_ONLY="${VERIFY_SOURCES_ONLY:-0}"
+if [ "$VERIFY_SOURCES_ONLY" != 1 ]; then say "Checking the source tarballs in $SOURCES"; fi
 for entry in "${TARBALLS[@]}"; do
   IFS='|' read -r name file sum url <<<"$entry"
   [ -f "$SOURCES/$file" ] || die "missing $SOURCES/$file (from $url)"
   got="$(shasum -a 256 "$SOURCES/$file" | awk '{print $1}')"
   [ "$got" = "$sum" ] || die "$file: SHA-256 is $got, expected $sum"
-  echo "ok  $file  $sum"
+  if [ "$VERIFY_SOURCES_ONLY" = 1 ]; then echo "$file"; else echo "ok  $file  $sum"; fi
 done
+if [ "$VERIFY_SOURCES_ONLY" = 1 ]; then exit 0; fi
+JOBS="${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
+
+if [ "$BUILD_ARCH" = x86_64 ]; then
+  arch -x86_64 /usr/bin/true || die "Rosetta is required to verify the Intel helper on Apple silicon"
+  for tool in nasm meson ninja; do
+    command -v "$tool" >/dev/null || die "missing $tool for the Intel build"
+  done
+fi
 
 # ---------------------------------------------------------------------------------------------------------------
 # Layout. Libraries are installed with prefix /usr/local into a staging folder ($PREFIX_ROOT, like DESTDIR), so no
@@ -318,7 +339,7 @@ for text, files in sorted(blocks.items(), key=lambda kv: (kv[1][0], kv[0])):
 PYEOF2
 
 # ---------------------------------------------------------------------------------------------------------------
-# Toolchain: arm64, macOS 13 minimum, the SDK's own headers.
+# Toolchain: target architecture, macOS 13 minimum, the SDK's own headers.
 
 export MACOSX_DEPLOYMENT_TARGET="$MIN_MACOS"
 # Reproducible: archive members and the linker's debug map get date 0 (libvorbis compiles with -g), and
@@ -329,8 +350,8 @@ export PKG_CONFIG_LIBDIR="$DEPS/lib/pkgconfig"
 export PKG_CONFIG_SYSROOT_DIR="$PREFIX_ROOT"
 unset PKG_CONFIG_PATH CPATH C_INCLUDE_PATH LIBRARY_PATH CPPFLAGS CXXFLAGS OBJCFLAGS
 export CC=clang CXX=clang++
-LIB_CFLAGS="-arch arm64 -mmacosx-version-min=$MIN_MACOS -O2 -g0"   # -g0: libvorbis adds -g, which records build paths
-LIB_LDFLAGS="-arch arm64 -mmacosx-version-min=$MIN_MACOS"
+LIB_CFLAGS="-arch $BUILD_ARCH -mmacosx-version-min=$MIN_MACOS -O2 -g0"   # -g0: libvorbis adds -g, which records build paths
+LIB_LDFLAGS="-arch $BUILD_ARCH -mmacosx-version-min=$MIN_MACOS"
 
 # The configure line of every library, exactly as run (BUILD.md lists them from these arrays).
 LAME_CONFIGURE=(./configure --prefix=/usr/local --enable-static --disable-shared --disable-frontend --disable-decoder
@@ -343,7 +364,7 @@ OPUS_CONFIGURE=(./configure --prefix=/usr/local --enable-static --disable-shared
 WEBP_CONFIGURE=(./configure --prefix=/usr/local --enable-static --disable-shared --enable-libwebpmux --enable-libwebpdemux
   --disable-png --disable-jpeg --disable-tiff --disable-gif --disable-wic --disable-gl --disable-sdl
   --disable-dependency-tracking)
-VPX_CONFIGURE=(./configure --prefix=/usr/local --target=arm64-darwin22-gcc "--extra-cflags=-mmacosx-version-min=$MIN_MACOS"
+VPX_CONFIGURE=(./configure --prefix=/usr/local "--target=$BUILD_ARCH-darwin22-gcc" "--extra-cflags=-mmacosx-version-min=$MIN_MACOS"
   --enable-static --disable-shared --enable-pic --enable-runtime-cpu-detect --disable-vp8 --disable-vp9-decoder
   --enable-vp9-encoder --disable-examples --disable-tools --disable-docs --disable-unit-tests --disable-debug-libs)
 
@@ -354,9 +375,9 @@ VPX_CONFIGURE=(./configure --prefix=/usr/local --target=arm64-darwin22-gcc "--ex
 # Not --enable-small: it makes FFmpeg's own AAC and FLAC encoders about 1.6x and 1.8x slower.
 FFMPEG_CONFIGURE=(./configure
   --pkg-config=../../tools/pkg-config --pkg-config-flags=--static
-  --cc=clang --arch=aarch64 --target-os=darwin
-  "--extra-cflags=-arch arm64 -mmacosx-version-min=$MIN_MACOS -I../../prefix/usr/local/include"
-  "--extra-ldflags=-arch arm64 -mmacosx-version-min=$MIN_MACOS -L../../prefix/usr/local/lib"
+  --cc=clang "--arch=$FFMPEG_ARCH" --target-os=darwin
+  "--extra-cflags=-arch $BUILD_ARCH -mmacosx-version-min=$MIN_MACOS -I../../prefix/usr/local/include"
+  "--extra-ldflags=-arch $BUILD_ARCH -mmacosx-version-min=$MIN_MACOS -L../../prefix/usr/local/lib"
   --extra-libs=-liconv "--extra-ldexeflags=-Wl,-dead_strip -Wl,-oso_prefix,."
   --enable-static --disable-shared
   --disable-autodetect --enable-pthreads --enable-zlib --enable-bzlib --enable-iconv
@@ -366,6 +387,31 @@ FFMPEG_CONFIGURE=(./configure
   --disable-devices --enable-indev=lavfi
   --enable-ffmpeg --disable-ffprobe --disable-ffplay
   --disable-doc --disable-debug)
+
+if [ "$BUILD_ARCH" = x86_64 ]; then
+  # Use generic Intel baselines with runtime-dispatched SIMD implementations.
+  FFMPEG_CONFIGURE+=(--cpu=x86-64 --enable-libdav1d)
+  cat >"$TOOLS/darwin-x86_64.ini" <<EOF
+[binaries]
+c = 'clang'
+ar = 'ar'
+strip = 'strip'
+nasm = 'nasm'
+pkg-config = '$PKG_CONFIG'
+
+[host_machine]
+system = 'darwin'
+cpu_family = 'x86_64'
+cpu = 'x86_64'
+endian = 'little'
+
+[built-in options]
+c_args = ['-arch', 'x86_64', '-mmacosx-version-min=$MIN_MACOS']
+c_link_args = ['-arch', 'x86_64', '-mmacosx-version-min=$MIN_MACOS']
+EOF
+  DAV1D_CONFIGURE=(meson setup build --cross-file "$TOOLS/darwin-x86_64.ini"
+    --prefix=/usr/local --libdir=lib --buildtype=release --default-library=static -Denable_tools=false -Denable_tests=false)
+fi
 
 autotools_build() { # dir, configure array name
   local dir="$1"; shift
@@ -388,6 +434,13 @@ say "libvpx"
   CFLAGS= LDFLAGS= "${VPX_CONFIGURE[@]}" >configure.log 2>&1 || { tail -40 configure.log; exit 1; }
   make -j"$JOBS" >make.log 2>&1 || { tail -40 make.log; exit 1; }
   make install DESTDIR="$PREFIX_ROOT" >install.log 2>&1 || { tail -40 install.log; exit 1; } )
+if [ "$BUILD_ARCH" = x86_64 ]; then
+  say "dav1d"
+  ( cd "$BUILD/dav1d-$DAV1D_VERSION"
+    "${DAV1D_CONFIGURE[@]}" >configure.log 2>&1 || { tail -50 configure.log; exit 1; }
+    meson compile -C build -j "$JOBS" >make.log 2>&1 || { tail -50 make.log; exit 1; }
+    DESTDIR="$PREFIX_ROOT" meson install -C "$PWD/build" --no-rebuild >install.log 2>&1 || { tail -40 install.log; exit 1; } )
+fi
 rm -f "$DEPS"/lib/*.dylib "$DEPS"/lib/*.la   # static only
 
 say "FFmpeg $FFMPEG_VERSION"
@@ -416,8 +469,8 @@ for prog in ffmpeg; do
   [ -z "$bad" ] || die "$prog links to libraries outside macOS: $bad"
   minos="$(otool -l "$HELPER/$prog" | awk '/LC_BUILD_VERSION/{f=1} f&&/minos/{print $2; exit}')"
   [ "$minos" = "$MIN_MACOS" ] || die "$prog: minimum macOS is $minos, expected $MIN_MACOS"
-  lipo -archs "$HELPER/$prog" | grep -qx arm64 || die "$prog is not arm64 only"
-  echo "ok  $prog: arm64, minos $minos, $(otool -L "$HELPER/$prog" | tail -n +2 | wc -l | tr -d ' ') system libraries"
+  lipo -archs "$HELPER/$prog" | grep -qx "$BUILD_ARCH" || die "$prog is not $BUILD_ARCH only"
+  echo "ok  $prog: $BUILD_ARCH, minos $minos, $(otool -L "$HELPER/$prog" | tail -n +2 | wc -l | tr -d ' ') system libraries"
 done
 for prog in ffmpeg; do
   "$HELPER/$prog" -hide_banner -L | grep -q "GNU Lesser General Public" || die "$prog -L doesn't say LGPL"
@@ -445,7 +498,7 @@ license_text() { # title, file...
   cat <<EOF
 # ffmpeg helper for YummyOrange: licenses
 
-This folder holds \`ffmpeg\` from FFmpeg $FFMPEG_VERSION, built for Apple-silicon Macs running macOS $MIN_MACOS or later (helper
+This folder holds \`ffmpeg\` from FFmpeg $FFMPEG_VERSION, built for $(if [ "$BUILD_ARCH" = arm64 ]; then echo Apple-silicon; else echo Intel; fi) Macs running macOS $MIN_MACOS or later (helper
 revision $HELPER_REVISION). It is a separate program. YummyOrange runs it for audio and video work and contains none of its
 code.
 
@@ -469,16 +522,21 @@ under the terms of that license (its full text is below).
 | libogg | $(version_of libogg) | BSD 3-Clause | Ogg (used by libvorbis) |
 | libvorbis (libvorbis, libvorbisenc) | $(version_of libvorbis) | BSD 3-Clause | Vorbis encoding |
 | libwebp (libwebp, libwebpmux, libsharpyuv) | $(version_of libwebp) | BSD 3-Clause, with Google's patent grant | WebP stills and animated WebP |
+$(if [ "$BUILD_ARCH" = x86_64 ]; then printf '| dav1d | %s | BSD 2-Clause | AV1 software decoding |\n' "$DAV1D_VERSION"; fi)
 
 It also uses macOS's own zlib, bzip2, iconv, VideoToolbox (H.264/HEVC hardware encoding) and AudioToolbox (AAC
 encoding) libraries, which are part of macOS and not included here.
 
 ## Source code
 
-The exact source of everything in this program, the seven original tarballs with their SHA-256 checksums, and the
-script that rebuilds this folder from them (\`build-ffmpeg-helper.sh\`) are available at:
-
-**$SOURCE_URL**
+$(if [ "$BUILD_ARCH" = x86_64 ]; then
+    echo "The original tarballs and rebuild script produced with the Intel app are in its FFmpeg-Source folder."
+  else
+    echo "The exact source of everything in this program, the seven original tarballs with their SHA-256 checksums, and the"
+    echo "script that rebuilds this folder from them (\`build-ffmpeg-helper.sh\`) are available at:"
+    echo
+    echo "**$SOURCE_URL**"
+  fi)
 
 The tarballs are unchanged from their projects' own releases (listed in BUILD.md with their checksums). BUILD.md has
 every configure line used. One build-time edit is made: libvorbis's configure script has the obsolete
@@ -496,6 +554,9 @@ EOF
   license_text "libogg $(version_of libogg): COPYING" "$BUILD/libogg-1.3.6/COPYING"
   license_text "libvorbis $(version_of libvorbis): COPYING" "$BUILD/libvorbis-1.3.7/COPYING"
   license_text "libwebp $(version_of libwebp): COPYING and PATENTS" "$BUILD/libwebp-1.6.0/COPYING" "$BUILD/libwebp-1.6.0/PATENTS"
+  if [ "$BUILD_ARCH" = x86_64 ]; then
+    license_text "dav1d $DAV1D_VERSION: COPYING" "$BUILD/dav1d-$DAV1D_VERSION/COPYING"
+  fi
   cat <<EOF
 
 ## Notices for FFmpeg files under other licenses
@@ -513,12 +574,12 @@ cmdline() { local a out=""; for a in "$@"; do out+="$(printf '%q' "$a") "; done;
   cat <<EOF
 # How this ffmpeg helper was built
 
-FFmpeg $FFMPEG_VERSION for YummyOrange, helper revision $HELPER_REVISION: \`ffmpeg\`, arm64, macOS $MIN_MACOS or later, static, LGPL 2.1
+FFmpeg $FFMPEG_VERSION for YummyOrange, helper revision $HELPER_REVISION: \`ffmpeg\`, $BUILD_ARCH, macOS $MIN_MACOS or later, static, LGPL 2.1
 or later. Built with $(clang --version | head -1) and the macOS $(xcrun --sdk macosx --show-sdk-version) SDK.
 
-To rebuild: put the seven tarballs below in a folder \`sources\` next to \`build-ffmpeg-helper.sh\` (both from
-$SOURCE_URL) and run \`./build-ffmpeg-helper.sh\`. It checks the checksums, runs exactly the commands
-below and makes the same zip.
+To rebuild, put the tarballs below in a folder \`sources\` next to \`build-ffmpeg-helper.sh\`
+and run \`BUILD_ARCH=$BUILD_ARCH JOBS=4 ./build-ffmpeg-helper.sh\`. It checks the source hashes.
+$(if [ "$BUILD_ARCH" = x86_64 ]; then printf 'The Intel toolchain also uses %s, Meson %s and Ninja %s.\n' "$(nasm -v)" "$(meson --version)" "$(ninja --version)"; fi)
 
 ## Sources
 
@@ -531,7 +592,8 @@ EOF
   done
   cat <<EOF
 
-The checksums are the same as Homebrew's formulas for these versions.
+$(if [ "$BUILD_ARCH" = x86_64 ]; then echo "dav1d's checksum is published by VideoLAN."; fi)
+The other checksums match Homebrew's formulas.
 
 ## Environment
 
@@ -587,6 +649,11 @@ libvpx $(version_of libvpx) (CFLAGS and LDFLAGS empty; libvpx sets its own):
 $(cmdline "${VPX_CONFIGURE[@]}")
 \`\`\`
 
+$(if [ "$BUILD_ARCH" = x86_64 ]; then
+    printf 'dav1d %s (run in its unpacked source folder):\n\n```sh\n' "$DAV1D_VERSION"
+    cmdline "${DAV1D_CONFIGURE[@]/$TOOLS/<work>/tools}"
+    printf 'meson compile -C build -j "$JOBS"\nDESTDIR=<work>/prefix meson install -C "$PWD/build" --no-rebuild\n```\n\n'
+  fi)
 FFmpeg $FFMPEG_VERSION, run in the unpacked ffmpeg-$FFMPEG_VERSION folder, which sits in \`<work>/build\` (no CFLAGS;
 the paths are relative to that folder), then \`make -j\`:
 
@@ -595,7 +662,7 @@ $(cmdline "${FFMPEG_CONFIGURE[@]}")
 \`\`\`
 
 The program is copied out, stripped (\`strip\`) and signed ad hoc (\`codesign -s - -f --options runtime\`). The
-script checks that it is arm64, links only to /usr/lib and /System/Library, has minimum macOS $MIN_MACOS, says LGPL in
+script checks that it is $BUILD_ARCH, links only to /usr/lib and /System/Library, has minimum macOS $MIN_MACOS, says LGPL in
 \`-L\`, and records no path of the build Mac. LICENSE.md's notices for FFmpeg's files under other licenses come from
 the comment blocks of the files the objects were compiled from (\`notices.py\`, written by the script).
 

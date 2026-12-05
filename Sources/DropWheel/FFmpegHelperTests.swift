@@ -39,6 +39,7 @@ enum FFmpegHelperTests {
                 !FFmpegHelper.shared.canFetch && !FFmpegHelper.shared.config.enabled)
         pin(c)
         lookup(c, dir)
+        intelLookup(c, dir)
         policy(c)
         words(c)
         aboutRows(c)
@@ -142,6 +143,36 @@ enum FFmpegHelperTests {
                 Array(folders.suffix(4)) == [home + "/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin"], "\(folders)")
         c.check("YummyOrange’s copies live in ~/Library/Application Support/YummyOrange/Helpers",
                 FFmpegLookup.defaultRoot().path == home + "/Library/Application Support/YummyOrange/Helpers", FFmpegLookup.defaultRoot().path)
+    }
+
+    static func intelLookup(_ c: Checker, _ dir: URL) {
+        let fm = FileManager.default
+        let resources = dir.appendingPathComponent("Intel Resources")
+        let home = dir.appendingPathComponent("Intel Home")
+        let bundled = resources.appendingPathComponent("Tools/ffmpeg")
+        let external = home.appendingPathComponent(".local/bin/ffmpeg")
+        for url in [bundled, external] {
+            try? fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        }
+
+        // macOS supplies true with an Intel slice on either host architecture.
+        try? fm.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"), to: external)
+        func chosen(_ mode: FFmpegLookup.IntelMode) -> [URL] {
+            FFmpegLookup.intelCandidates(mode: mode, resources: resources, home: home).map(\.ffmpeg)
+        }
+        c.check("external Intel mode accepts the executable Intel slice under its local bin", chosen(.external) == [external])
+        c.check("missing bundled helper cannot fall back to an existing Intel external helper", chosen(.bundled).isEmpty)
+        script(bundled, "exec /usr/bin/true")
+        c.check("bundled shell wrapper cannot mask an invalid Intel package", chosen(.bundled).isEmpty)
+        try? fm.removeItem(at: bundled)
+        // The ARM64 Mach-O magic and CPU type, without code. Only the lookup reads this fixture.
+        try? Data([0xcf, 0xfa, 0xed, 0xfe, 0x0c, 0x00, 0x00, 0x01]).write(to: bundled)
+        try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: bundled.path)
+        c.check("ARM-only bundled helper is rejected even when an Intel external helper exists", chosen(.bundled).isEmpty)
+        try? fm.removeItem(at: bundled)
+        try? fm.copyItem(at: external, to: bundled)
+        c.check("bundled Intel mode uses exactly its own helper", chosen(.bundled) == [bundled])
+        c.check("external Intel mode still uses only its own documented location", chosen(.external) == [external])
     }
 
     // MARK: Policy and words

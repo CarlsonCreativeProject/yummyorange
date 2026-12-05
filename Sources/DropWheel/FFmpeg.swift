@@ -91,6 +91,14 @@ struct FFmpeg {
         full += extraInputs
         full += args
         full += ["-progress", "pipe:1", "-nostats", output.path]
+        #if arch(x86_64)
+        if ProcessInfo.processInfo.environment["DW_TRACE_FFMPEG"] == "1" {
+            let beforeInput = decode + inputOptions
+            let hardware = beforeInput.firstIndex(of: "-hwaccel").flatMap { beforeInput.dropFirst($0 + 1).first } ?? "default"
+            let encoder = args.firstIndex(of: "-c:v").flatMap { args.dropFirst($0 + 1).first } ?? "default"
+            fputs("ffmpeg: \(tool.path); hardware decode: \(hardware); video encoder: \(encoder)\n", stderr)
+        }
+        #endif
         let result = try ProcessRunner.run(tool, full) { line in
             guard let duration, duration > 0, line.hasPrefix("out_time_us=") || line.hasPrefix("out_time_ms="),
                   let micros = Double(line.split(separator: "=").last ?? "") else { return }
@@ -118,7 +126,7 @@ struct FFmpeg {
         + "or install a full ffmpeg (for example with Homebrew)."
 
     /// Input options for reading `url`: `-hwaccel videotoolbox` for an AV1 video when this Mac's ffmpeg decodes AV1
-    /// only with the Mac's hardware (YummyOrange's own copy, which has no dav1d; M3 and later decode AV1). Empty
+    /// only with the Mac's hardware (the ARM64 managed helper has no dav1d; M3 and later decode AV1). Empty
     /// otherwise; nothing is probed when the ffmpeg decodes AV1 itself or the file isn't a video.
     func decodeOptions(for url: URL) -> [String] {
         guard MoreFormats.kind(url) == .video, !Capabilities.shared.decodesAV1InSoftware else { return [] }

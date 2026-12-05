@@ -304,11 +304,10 @@ enum YtDlp {
 
     /// YummyOrange's own copy first (it keeps it current), then one the person installed.
     static func find() -> Tool? {
-        let fm = FileManager.default
-        if fm.isExecutableFile(atPath: ownTool.path) { return Tool(url: ownTool, own: true) }
+        if FFmpegLookup.canRunOptionalHelper(ownTool) { return Tool(url: ownTool, own: true) }
         for dir in FFmpegLookup.userFolders() {
             let candidate = dir.appendingPathComponent("yt-dlp")
-            if fm.isExecutableFile(atPath: candidate.path) { return Tool(url: candidate, own: false) }
+            if FFmpegLookup.canRunOptionalHelper(candidate) { return Tool(url: candidate, own: false) }
         }
         return nil
     }
@@ -359,8 +358,11 @@ enum YtDlp {
             throw ConversionError.toolFailed("The yt-dlp download didn’t match its published checksum, so YummyOrange didn’t keep it. Try again later.")
         }
         try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: staging.path)
-        try? fm.removeItem(at: ownTool)
-        try fm.moveItem(at: staging, to: ownTool)
+        guard FFmpegLookup.canRunOptionalHelper(staging) else {
+            throw ConversionError.toolFailed("The yt-dlp download can’t run on this Mac.")
+        }
+        // Staging and destination share a directory. A failed update leaves the previous executable in place.
+        guard rename(staging.path, ownTool.path) == 0 else { throw POSIXError(.init(rawValue: errno) ?? .EIO) }
         DragMonitor.log.notice("yt-dlp installed at \(ownTool.path, privacy: .public)")
         return ownTool
     }
@@ -459,7 +461,12 @@ enum YtDlp {
         // Sites change often and yt-dlp follows: YummyOrange's own copy updates itself (at most every six hours) and
         // tries again.
         if result.status != 0, tool.own, !needsSignIn(result.stderr), mayUpdate() {
+            #if arch(x86_64)
+            // Verify the replacement still has an Intel slice before storing it.
+            _ = try? install(progress: { _ in })
+            #else
             _ = try? ProcessRunner.run(tool.url, ["-U"])
+            #endif
             (result, done) = try attempt([])
         }
         // A post only signed-in visitors see: once more with the cookies of the browser it came from, if the person agrees.

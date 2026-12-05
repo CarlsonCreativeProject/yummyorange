@@ -1,4 +1,5 @@
 import AppKit
+import MachO
 import Network
 import SwiftUI
 import os
@@ -137,7 +138,69 @@ enum FFmpegLookup {
 
     /// The candidates on this Mac now.
     static func currentCandidates() -> [Found] {
-        candidates(userFolders: userFolders(), hideUser: hidesUserFFmpeg(), helpers: defaultRoot(), pinned: FFmpegHelper.pinnedBuild.version)
+        #if DEBUG
+        if let path = ProcessInfo.processInfo.environment["DW_TEST_FFMPEG"] {
+            guard path.hasPrefix("/") else { return [] }
+            #if arch(x86_64)
+            let cpu = UInt32(CPU_TYPE_X86_64)
+            #else
+            let cpu = UInt32(CPU_TYPE_ARM64)
+            #endif
+            let executable = URL(fileURLWithPath: path)
+            guard hasExecutableSlice(executable, cpu: cpu) else { return [] }
+            return [Found(ffmpeg: executable, source: .user)]
+        }
+        #endif
+        #if arch(x86_64)
+        let setting = Bundle.main.object(forInfoDictionaryKey: "YummyOrangeFFmpegMode") as? String ?? "external"
+        guard let mode = IntelMode(rawValue: setting) else { return [] }
+        return intelCandidates(mode: mode, resources: Bundle.main.resourceURL, home: FileManager.default.homeDirectoryForCurrentUser)
+        #else
+        return candidates(userFolders: userFolders(), hideUser: hidesUserFFmpeg(), helpers: defaultRoot(),
+                          pinned: FFmpegHelper.pinnedBuild.version)
+        #endif
+    }
+
+    enum IntelMode: String { case bundled, external }
+
+    /// Keep the Intel package isolated from ARM64 Homebrew and the ARM-only managed download.
+    static func intelCandidates(mode: IntelMode, resources: URL?, home: URL) -> [Found] {
+        let executable: URL?
+        switch mode {
+        case .bundled: executable = resources?.appendingPathComponent("Tools/ffmpeg")
+        case .external: executable = home.appendingPathComponent(".local/bin/ffmpeg")
+        }
+        guard let executable, hasExecutableSlice(executable, cpu: UInt32(CPU_TYPE_X86_64)) else { return [] }
+        return [Found(ffmpeg: executable, source: .user)]
+    }
+
+    static func canRunOptionalHelper(_ executable: URL) -> Bool {
+        #if arch(x86_64)
+        return hasExecutableSlice(executable, cpu: UInt32(CPU_TYPE_X86_64))
+        #else
+        return FileManager.default.isExecutableFile(atPath: executable.path)
+        #endif
+    }
+
+    /// A Rosetta process can spawn a native ARM64 executable. Read the Mach-O header so that
+    /// a runnable ARM-only binary or shell script cannot pass the Intel lookup on Apple silicon.
+    static func hasExecutableSlice(_ file: URL, cpu: UInt32) -> Bool {
+        let resolved = file.resolvingSymlinksInPath()
+        guard FileManager.default.isExecutableFile(atPath: resolved.path),
+              (try? resolved.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+              let handle = try? FileHandle(forReadingFrom: resolved) else { return false }
+        defer { try? handle.close() }
+        guard let header = try? handle.read(upToCount: 4096), header.count >= 8 else { return false }
+        func word(at offset: Int) -> UInt32 {
+            header.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self) }
+        }
+        let magic = word(at: 0)
+        if magic == MH_MAGIC_64 { return word(at: 4) == cpu }
+        guard magic == FAT_CIGAM || magic == FAT_CIGAM_64 else { return false }
+        let entrySize = magic == FAT_CIGAM ? 20 : 32
+        let count = Int(word(at: 4).byteSwapped)
+        guard count <= (header.count - 8) / entrySize else { return false }
+        return (0..<count).contains { word(at: 8 + $0 * entrySize).byteSwapped == cpu }
     }
 
     /// YummyOrange's copy: the pinned version when it is installed, else the newest other complete one.
