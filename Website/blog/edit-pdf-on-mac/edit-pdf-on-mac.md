@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 Preview can't change the words already in a PDF. Apple's own guide says "you can't edit the text of a PDF in Preview" ([Apple Preview User Guide](https://support.apple.com/guide/preview/annotate-a-pdf-prvw11580/mac)). It can only add new text on top.
 
-To change existing text, edit the PDF in an app that rewrites the PDF itself, or convert it to [Word](/pdf-to-word-on-mac) or Google Docs, fix it there and save a new PDF. The popular shortcut, a white box over the old words, leaves them in the file.
+To change existing text, edit the PDF in an app that rewrites the PDF itself, or convert it to Word or Google Docs, fix it there and save a new PDF. The popular shortcut, a white box over the old words, leaves them in the file.
 
 > **Key Takeaways**
 >

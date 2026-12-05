@@ -156,6 +156,4 @@ DENSO WAVE announced the QR Code in 1994, in work led by Masahiro Hara. The comp
 
 ## Next steps
 
-- [Copy text out of a scanned page](/copy-text-from-scanned-pdf-on-mac) when you need the words, not a code.
-- [Strip location data from photos](/remove-metadata-on-mac) before you share them.
-- [Convert any file on your Mac](/convert-files-on-mac) without uploading it.
+[Convert any file on your Mac](/convert-files-on-mac) without uploading it.

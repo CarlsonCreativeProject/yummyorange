@@ -70,7 +70,7 @@ HandBrake is a free, open-source video converter. Version 1.11.2 came out on 7 J
 
 - **Always re-encodes,** so it takes a while and loses some quality. It can also export MKV or WebM.
 - **The preset name is the output:** Fast 1080p30 makes 1080p video at up to 30 frames a second. Match it to your video.
-- **Protected videos won't work:** HandBrake doesn't get around copy protection or DRM ([HandBrake docs](https://handbrake.fr/docs/en/1.7.0/workflow/open-video-source.html)).
+- **Protected videos won't work:** HandBrake doesn't get around copy protection or DRM ([HandBrake docs](https://github.com/HandBrake/handbrake-docs/blob/master/source/docs/en/1.7.0/workflow/open-video-source.markdown)).
 
 ## Method 3: VLC
 
@@ -161,7 +161,7 @@ Only re-encoding does. A remux copies the video and sound into the new container
 
 ## Will subtitles and extra audio tracks carry over?
 
-Text subtitles can. Picture subtitles can't: HandBrake's docs say MP4 can't carry Blu-ray PGS subtitles as a separate track, so you either burn one track into the picture or keep the MKV ([HandBrake docs](https://handbrake.fr/docs/en/1.9.0/advanced/subtitles.html)).
+Text subtitles can. Picture subtitles can't: HandBrake's docs say MP4 can't carry Blu-ray PGS subtitles as a separate track, so you either burn one track into the picture or keep the MKV ([HandBrake docs](https://github.com/HandBrake/handbrake-docs/blob/master/source/docs/en/1.9.0/advanced/subtitles.markdown)).
 
 - **Subtitles in the app:** text subtitles (SRT, ASS, WebVTT) are kept. Picture subtitles (PGS, DVD) are left out.
 - **Audio tracks in the app:** every track is kept when the video is copied, and only the first when it's re-encoded.

@@ -102,7 +102,7 @@ QuickTime Player can shrink a video or make it play on more devices. It can't ma
 
 - Sending it to other people or devices? Greater Compatibility is the safer choice.
 - Audio Only saves an AAC audio file, not an MP3. For MP3, see [video to MP3 on a Mac](/video-to-mp3-on-mac).
-- Need MP4, MKV or WebM? [HandBrake](https://handbrake.fr/) is free, open source and runs on macOS ([HandBrake docs](https://handbrake.fr/docs/en/1.8.0/technical/containers.html)).
+- Need MP4, MKV or WebM? [HandBrake](https://handbrake.fr/) is free, open source and runs on macOS ([HandBrake docs](https://github.com/HandBrake/handbrake-docs/blob/master/source/docs/en/1.8.0/technical/containers.markdown)).
 - iPhone MOV file? Follow [MOV to MP4 on a Mac](/mov-to-mp4-on-mac).
 
 ![Meme of a hand covering a face in a facepalm, captioned 'Asks QuickTime for an MP4, gets 4K, 1080p, 720p, 480p and Audio Only'.](meme-quicktime-no-mp4.jpg)

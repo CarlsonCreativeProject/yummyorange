@@ -13,6 +13,7 @@ After rendering, the page is adjusted only where the site needs it:
   app-still.webp the existing still.
 - Body images get lazy loading and their pixel size, as claude-blog's reviewer asked.
 - A site bar (home, Guides, Get the app) goes above the article and a site footer (with the Compare links) below it.
+- The BlogPosting's author becomes an Organization (the byline is a team) with a publisher, and a BreadcrumbList is added.
 - FAQPage markup is added for the article's FAQ section.
 Markdown fix before rendering: a list right after a bold line in a quote box (Key Takeaways) needs a blank quote line,
 or the renderer prints the bullets as one paragraph.
@@ -81,6 +82,29 @@ def faq_ld(page):
         return ""
     data = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items}, ensure_ascii=False)
     return '<script type="application/ld+json">' + data.replace("</", "<\\/") + "</script>\n"
+
+
+ORG = {"@type": "Organization", "@id": f"{SITE}/#org", "name": "Epoxlab LLC", "url": "https://epoxlab.com"}  # as on the home page
+
+
+def schema(page, slug):
+    """The renderer's BlogPosting names the byline "YummyOrange Team" as a Person and gives no publisher; make the
+    author an Organization, add the publisher (the home page's Organization) and a BreadcrumbList that matches the
+    site bar (YummyOrange > Guides > this guide)."""
+    m = re.search(r'<script type="application/ld\+json">(\{[^<]*"@type": "BlogPosting".*?)</script>', page)
+    if not m:
+        sys.exit(f"{slug}: no BlogPosting JSON-LD; update build-blog.py")
+    post = json.loads(m.group(1))
+    post["author"] = {"@type": "Organization", "name": post["author"]["name"], "url": f"{SITE}/",
+                      "parentOrganization": {"@id": ORG["@id"]}}
+    post["publisher"] = ORG
+    post["isPartOf"] = {"@id": f"{SITE}/#site"}
+    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "YummyOrange", "item": f"{SITE}/"},
+        {"@type": "ListItem", "position": 2, "name": "Guides", "item": f"{SITE}/guides"},
+        {"@type": "ListItem", "position": 3, "name": post["headline"], "item": f"{SITE}/{slug}"}]}
+    ld = lambda d: '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+    return page.replace(m.group(0), ld(post) + "\n" + ld(crumbs), 1)
 
 
 def site_foot(slug):
@@ -165,6 +189,7 @@ def build(slug):
 
     page = re.sub(r'<p>(<img\b[^>]*src="app-demo(?:-[a-z0-9-]+)?\.gif"[^>]*>)</p>', r"\1", page)
     page = re.sub(r'<img\b(?![^>]*fetchpriority)[^>]*>', image, page)
+    page = schema(page, slug)
     page = page.replace("</head>", faq_ld(page) + EXTRA_CSS + "\n</head>", 1)
     for old, new in (("<body>\n<article>", "<body>\n" + SITE_BAR + "\n<main id=\"main\">\n<article>"),
                      ("</article>\n</body>", "</article>\n</main>\n" + site_foot(slug) + "\n</body>")):

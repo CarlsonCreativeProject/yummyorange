@@ -1,6 +1,6 @@
 ---
 title: "Best Free File Converters for Mac: Pick by File Type"
-description: "The best free file converters for Mac, matched to images, video, audio, documents and ebooks, with each app's limits, privacy trade-offs and Intel-only warnings."
+description: "Best free file converters for Mac by file type: images, video, audio, documents and ebooks, with each app's limits, privacy trade-offs and Intel warnings."
 date: "2026-12-05"
 author: "YummyOrange Team"
 canonical: "https://yummyorange.com/best-free-file-converter-for-mac"

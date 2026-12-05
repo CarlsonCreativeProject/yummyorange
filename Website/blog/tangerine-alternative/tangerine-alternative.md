@@ -96,6 +96,7 @@ Disclosure: we make it.
 - Free, open source (MIT), no file limit, no account. It converts on your Mac, and nothing is uploaded.
 - Extras: compress (or compress to a size in MB), trim, split, merge, crop, speed, bleep, redact, strip metadata, [edit PDF text](/edit-pdf-on-mac) and [save videos from links](/download-videos-from-links-on-mac).
 - **Catch:** macOS 13 or later on Apple silicon only. No Intel.
+- Feature by feature: [Tangerine vs YummyOrange compared](/tangerine-vs-yummyorange).
 - [Download it free](/#download) (about 7 MB) or [read the code on GitHub](https://github.com/furqan4545/yummyorange).
 
 ![A dragged photo opens a ring of format buttons under the pointer on a Mac, with WebP highlighted and JPG, HEIC, TIFF, AVIF, GIF, BMP, PDF and PPTX around it.](app-demo.gif)
