@@ -139,7 +139,8 @@ enum PDFExtrasSelfTest {
         check(c.flow.itemSize.width == 320, "organizer UI: size slider sets thumbnails to 300 pt")
         let out = try c.saveCopy()
         let doc = PDFDocument(url: out)
-        check(doc?.pageCount == 7 && doc?.page(at: 0)?.rotation == 90 && doc?.page(at: 1)?.bounds(for: .mediaBox).width ?? 0 > 800,
+        let imageBounds = doc?.page(at: 1)?.bounds(for: .mediaBox) ?? .zero
+        check(doc?.pageCount == 7 && doc?.page(at: 0)?.rotation == 90 && imageBounds.width > imageBounds.height,
               "organizer UI: Save writes \(out.lastPathComponent) with 7 pages, page 1 at 90°, the image as a landscape page")
         c.select(Set(0..<7)); c.deleteSelected()
         check(c.pages.isEmpty, "organizer UI: deleting every page leaves an empty grid")
