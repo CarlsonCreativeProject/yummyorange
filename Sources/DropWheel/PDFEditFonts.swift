@@ -658,6 +658,7 @@ enum PDFTransplant {
         let segments: [[Segment]]
         /// Code bytes → text per scratch font, from Core Text's string indices.
         let pairs: [Int: [[UInt8]: String]]
+        let ambiguous: [Int: Set<[UInt8]>]
     }
 
     static func isEmoji(_ text: String) -> Bool {
@@ -735,13 +736,19 @@ enum PDFTransplant {
             }
         }
         var pairs: [Int: [[UInt8]: String]] = [:]
+        var ambiguous: [Int: Set<[UInt8]>] = [:]
         for (k, r) in requests.enumerated() {
             guard !segments[k].isEmpty else {
                 throw ConversionError.unsupported("“\(r.text)” can’t be drawn with the fonts on this Mac.")
             }
             let codes = codesPerLine[k], texts = ctGlyphTexts[k]
             if codes.count == texts.count {
-                for (c, t) in zip(codes, texts) where !t.text.isEmpty { pairs[c.font, default: [:]][c.bytes] = t.text }
+                for (c, t) in zip(codes, texts) where !t.text.isEmpty {
+                    if let old = pairs[c.font]?[c.bytes], !old.utf16.elementsEqual(t.text.utf16) {
+                        ambiguous[c.font, default: []].insert(c.bytes)
+                    }
+                    pairs[c.font, default: [:]][c.bytes] = t.text
+                }
             }
             // A glyph Core Text drew that never reached the PDF as text (an image, say) means the text is incomplete.
             let drawn = segments[k].reduce(0) { $0 + $1.bytes.count }
@@ -761,7 +768,36 @@ enum PDFTransplant {
                 segments[k][i].text = text.isEmpty ? r.text : text
             }
         }
-        return Result(scratch: scratch, fonts: fonts, segments: segments, pairs: pairs)
+        return Result(scratch: scratch, fonts: fonts, segments: segments, pairs: pairs, ambiguous: ambiguous)
+    }
+
+    /// Quartz may map a glyph to a compatibility character such as ⽇ instead of the source 日.
+    /// Keep Quartz's map except where a glyph code unambiguously came from equivalent source text.
+    static func restoredUnicode(_ existing: PDFSVGCMap, source: [[UInt8]: String],
+                                ambiguous: Set<[UInt8]>, codeLength: Int) -> [[UInt8]: String]? {
+        // The scratch map uses one fixed-width code space. A mixed-width or inherited map
+        // cannot be reproduced by the fixed-width writer below.
+        guard existing.codespace.count == 1, let space = existing.codespace.first,
+              space.length == codeLength, space.low.allSatisfy({ $0 == 0 }),
+              space.high.allSatisfy({ $0 == 255 }), existing.cids.isEmpty, !existing.vertical
+        else { return nil }
+        var corrected = existing.unicode
+        var changed = false
+        for (bytes, text) in source where bytes.count == codeLength && !ambiguous.contains(bytes) {
+            let code = bytes.reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
+            guard let old = existing.unicode[code], old != text,
+                  old.precomposedStringWithCompatibilityMapping == text.precomposedStringWithCompatibilityMapping
+            else { continue }
+            corrected[code] = text
+            changed = true
+        }
+        guard changed, corrected.keys.allSatisfy({ $0 < (1 << (8 * codeLength)) }) else { return nil }
+        var result: [[UInt8]: String] = [:]
+        for (code, text) in corrected {
+            let bytes = (0..<codeLength).reversed().map { UInt8(truncatingIfNeeded: code >> ($0 * 8)) }
+            result[bytes] = text
+        }
+        return result
     }
 
     /// A ToUnicode CMap for codes of the given byte length.

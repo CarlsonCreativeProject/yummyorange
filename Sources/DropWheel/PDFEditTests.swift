@@ -899,6 +899,19 @@ enum PDFEditTests {
         let id = try s.addText("Added: Grüße · 日本語", page: 0, at: CGPoint(x: 72, y: 100), style: style)
         let d = s.candidateData
         c.check(text(d, 0).contains("Added: Grüße · 日本語"), "add text: reads back (Japanese from a fallback font)")
+
+        let scratchMap = PDFSVGCMap(Data("""
+            begincmap
+            1 begincodespacerange <0000> <FFFF> endcodespacerange
+            1 beginbfrange <0010> <0011> <2F47> endbfrange
+            2 beginbfchar <0020> <00FC> <0021> <00DF> endbfchar
+            endcmap
+            """.utf8))
+        let restored = PDFTransplant.restoredUnicode(scratchMap,
+            source: [[0, 16]: "日", [0, 17]: "曰", [0, 32]: "u"], ambiguous: [[0, 17]], codeLength: 2)
+        c.check(restored?[[0, 16]] == "日" && restored?[[0, 17]] == "⽈" &&
+                restored?[[0, 32]] == "ü" && restored?[[0, 33]] == "ß",
+                "add text: compatibility restoration preserves ambiguous and unrelated CMap entries")
         let quad = s.addedTexts.first { $0.id == id }?.quad ?? []
         let area = PDFEditGeometry.bounds(quad)
         c.check(!quad.isEmpty && abs(area.minX - 72) < 2 && area.minY < 100 && area.maxY > 108, "add text: outline at \(area.integral)")

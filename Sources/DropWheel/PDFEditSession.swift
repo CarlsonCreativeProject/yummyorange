@@ -291,7 +291,8 @@ final class PDFEditSession {
         self.url = url
         originalData = data
         let name = url.lastPathComponent
-        guard let doc = PDFDocument(data: data) else { throw ConversionError.unreadable(name) }
+        guard FileKind.startsLikePDF(data), let doc = PDFDocument(data: data)
+        else { throw ConversionError.unreadable(name) }
         if doc.isEncrypted || doc.isLocked {
             throw ConversionError.unsupported("\(name) is encrypted, so its text can’t be edited. Use Remove Password first.")
         }
@@ -1956,13 +1957,23 @@ final class PDFEditBuilder {
         if let n = copiedFonts[sf] { return n }
         guard let t = transplant else { throw ConversionError.toolFailed("Couldn’t prepare the replacement characters.") }
         let n = try copy(sf, from: t.scratch)
-        // Quartz writes CID-keyed CFF fonts without ToUnicode: write one from Core Text's string indices.
-        if var d = update.currentValue(n)?.dict, d["ToUnicode"] == nil, let pairs = t.pairs[sf], !pairs.isEmpty {
+        if var d = update.currentValue(n)?.dict, let source = t.pairs[sf], !source.isEmpty {
             let length = d["Subtype"]?.name == "Type0" ? 2 : 1
-            let cmapNumber = update.allocate()
-            update.putStream(cmapNumber, dict: PDFDict(), decoded: PDFTransplant.toUnicodeCMap(pairs, codeLength: length))
-            d["ToUnicode"] = .ref(cmapNumber, 0)
-            update.put(n, .dict(d), generation: 0)
+            // Quartz can omit the map for CFF fonts or use a compatibility character in it.
+            let pairs: [[UInt8]: String]?
+            if let cmap = t.scratch.object(sf)?.value.dict?["ToUnicode"]?.ref?.number,
+               let decoded = try? t.scratch.decodedStream(cmap) {
+                pairs = PDFTransplant.restoredUnicode(PDFSVGCMap(Data(decoded)), source: source,
+                                                      ambiguous: t.ambiguous[sf] ?? [], codeLength: length)
+            } else {
+                pairs = d["ToUnicode"] == nil ? source : nil
+            }
+            if let pairs {
+                let cmapNumber = update.allocate()
+                update.putStream(cmapNumber, dict: PDFDict(), decoded: PDFTransplant.toUnicodeCMap(pairs, codeLength: length))
+                d["ToUnicode"] = .ref(cmapNumber, 0)
+                update.put(n, .dict(d), generation: 0)
+            }
         }
         copiedFonts[sf] = n
         return n

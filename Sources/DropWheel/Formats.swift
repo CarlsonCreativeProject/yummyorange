@@ -57,7 +57,11 @@ enum FileKind: String {
         guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
         defer { try? handle.close() }
         guard let data = try? handle.read(upToCount: 1024) else { return false }
-        return data.range(of: Data("%PDF-".utf8)) != nil
+        return startsLikePDF(data)
+    }
+
+    static func startsLikePDF(_ data: Data) -> Bool {
+        data.prefix(1024).range(of: Data("%PDF-".utf8)) != nil
     }
 
     /// The handler types of a QuickTime / MP4 file's tracks ('vide', 'soun'), read from moov/trak/mdia/hdlr
