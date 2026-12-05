@@ -6,6 +6,7 @@
 # folder outside the project (printed at the end): the project sits in iCloud Desktop, whose file provider puts deleted
 # files back as "name 2", which broke the output-count checks when they ran inside .build/test-run.
 # DW_TEST_BIN=<debug binary> tests that binary instead of building one here (a build kept outside the project).
+# DW_TEST_FFMPEG=<absolute ffmpeg path> uses that helper for both passes. It must match the test binary's architecture.
 set -u
 setopt pipefail
 cd "${0:A:h:h}"
@@ -17,6 +18,32 @@ else
   swift build 2>&1 | grep -E "error|Build complete" || { echo "build failed"; exit 1; }
   # The SwiftPM product keeps its internal name, DropWheel (the app bundle calls its executable YummyOrange).
   BIN="$PWD/.build/debug/DropWheel"
+fi
+binary_archs=$(lipo -archs "$BIN") || exit 1
+host_arch=$(uname -m)
+if [[ " $binary_archs " == *" $host_arch "* ]]; then
+  test_arch=$host_arch
+elif [[ "$binary_archs" == x86_64 ]]; then
+  test_arch=x86_64
+else
+  echo "FAIL test binary: $BIN ($binary_archs) is incompatible with $host_arch"
+  exit 1
+fi
+echo "Test architecture: $test_arch ($BIN)"
+if [[ -n "${DW_TEST_FFMPEG:-}" ]]; then
+  if [[ "$DW_TEST_FFMPEG" != /* || ! -x "$DW_TEST_FFMPEG" ]]; then
+    echo "FAIL helper ffmpeg: DW_TEST_FFMPEG must be an absolute path to an executable"
+    exit 1
+  fi
+  helper_archs=$(lipo -archs "$DW_TEST_FFMPEG") || exit 1
+  if [[ " $helper_archs " != *" $test_arch "* ]]; then
+    echo "FAIL helper ffmpeg: $DW_TEST_FFMPEG ($helper_archs) lacks $test_arch"
+    exit 1
+  fi
+  echo "Explicit helper ffmpeg: $DW_TEST_FFMPEG ($helper_archs)"
+elif [[ "$test_arch" != arm64 ]]; then
+  echo "FAIL helper ffmpeg: $test_arch tests require DW_TEST_FFMPEG; the pinned download is arm64"
+  exit 1
 fi
 failed=0
 
@@ -53,22 +80,35 @@ for t in appshell gesture settings wheel mainthread holdkey image-extras image-e
   selftest $t ""
 done
 
-# Again with YummyOrange's own ffmpeg: the LGPL build that a Mac without ffmpeg downloads, which has no libx264,
-# boxblur or dav1d, so anything that needs one of them fails here. It is unpacked from the pinned ZIP in the website
-# folder (checked against FFmpegHelper.pinnedBuild's SHA-256 first) into this run's folder, and this Mac's own ffmpeg is
-# hidden (the DEBUG seams DW_HELPER_HIDE_USER_FFMPEG and DW_HELPER_ROOT).
-pin() { sed -nE "s/^ *$1: \"([^\"]+)\",?\)?\$/\\1/p" Sources/DropWheel/FFmpegHelper.swift | head -1 }
-helper_zip="Website/public/downloads/helpers/$(pin fileName)"
-if [[ ! -f "$helper_zip" || "$(shasum -a 256 "$helper_zip" 2>/dev/null | awk '{print $1}')" != "$(pin sha256)" ]]; then
-  failed=1
-  echo "FAIL helper ffmpeg: $helper_zip is missing or isn't the pinned build (FFmpegHelper.pinnedBuild's SHA-256)"
+# The native default also checks the pinned LGPL ARM64 download. An explicit helper bypasses that
+# download and remains in effect for the targeted helper suites through the DEBUG lookup.
+ours=()
+if [[ -n "${DW_TEST_FFMPEG:-}" ]]; then
+  ours=(DW_HELPER_HIDE_USER_FFMPEG=1 "DW_TEST_FFMPEG=$DW_TEST_FFMPEG")
 else
-  H="$RUN/helper/Helpers"
-  mkdir -p "$RUN/helper/unzip" "$H"
-  ditto -x -k --noqtn "$helper_zip" "$RUN/helper/unzip" && mv "$RUN/helper/unzip/"*(/[1]) "$H/ffmpeg-$(pin version)"
-  ours=(DW_HELPER_HIDE_USER_FFMPEG=1 "DW_HELPER_ROOT=$H")
-  env "${ours[@]}" DW_WORK="$RUN/core-helper" zsh Tests/regress-core.sh "$BIN" | head -12 | sed 's/^/[helper ffmpeg] /' || failed=1
-  env "${ours[@]}" DW_WORK="$RUN/features-helper" zsh Tests/features.sh "$BIN" | tail -12 | sed 's/^/[helper ffmpeg] /' || failed=1
+  pin() { sed -nE "s/^ *$1: \"([^\"]+)\",?\)?\$/\\1/p" Sources/DropWheel/FFmpegHelper.swift | head -1 }
+  helper_zip="Website/public/downloads/helpers/$(pin fileName)"
+  if [[ ! -f "$helper_zip" || "$(shasum -a 256 "$helper_zip" 2>/dev/null | awk '{print $1}')" != "$(pin sha256)" ]]; then
+    echo "FAIL helper ffmpeg: $helper_zip is missing or isn't the pinned build (FFmpegHelper.pinnedBuild's SHA-256)"
+    failed=1
+  else
+    H="$RUN/helper/Helpers"
+    mkdir -p "$RUN/helper/unzip" "$H"
+    if ditto -x -k --noqtn "$helper_zip" "$RUN/helper/unzip" && mv "$RUN/helper/unzip/"*(/[1]) "$H/ffmpeg-$(pin version)"; then
+      echo "Pinned helper ffmpeg: $H/ffmpeg-$(pin version)/ffmpeg ($(lipo -archs "$H/ffmpeg-$(pin version)/ffmpeg"))"
+      ours=(DW_HELPER_HIDE_USER_FFMPEG=1 "DW_HELPER_ROOT=$H")
+    else
+      echo "FAIL helper ffmpeg: could not stage $helper_zip"
+      failed=1
+    fi
+  fi
+fi
+
+if (( ${#ours[@]} )); then
+  if [[ -z "${DW_TEST_FFMPEG:-}" ]]; then
+    env "${ours[@]}" DW_WORK="$RUN/core-helper" zsh Tests/regress-core.sh "$BIN" | head -12 | sed 's/^/[helper ffmpeg] /' || failed=1
+    env "${ours[@]}" DW_WORK="$RUN/features-helper" zsh Tests/features.sh "$BIN" | tail -12 | sed 's/^/[helper ffmpeg] /' || failed=1
+  fi
   for t in more-formats media-probe target-size media-trim media-tools media-split media-merge media-frame; do
     selftest $t " (helper ffmpeg)" "${ours[@]}"
   done
