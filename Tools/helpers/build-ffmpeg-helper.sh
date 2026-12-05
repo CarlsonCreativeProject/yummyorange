@@ -389,6 +389,12 @@ FFMPEG_CONFIGURE=(./configure
   --disable-doc --disable-debug)
 
 if [ "$BUILD_ARCH" = x86_64 ]; then
+  # Autotools otherwise probes the Arm host instead of enabling x86-specific code such as Opus SIMD.
+  LAME_CONFIGURE+=(--host=x86_64-apple-darwin)
+  OGG_CONFIGURE+=(--host=x86_64-apple-darwin)
+  VORBIS_CONFIGURE+=(--host=x86_64-apple-darwin)
+  OPUS_CONFIGURE+=(--host=x86_64-apple-darwin)
+  WEBP_CONFIGURE+=(--host=x86_64-apple-darwin)
   # Use generic Intel baselines with runtime-dispatched SIMD implementations.
   FFMPEG_CONFIGURE+=(--cpu=x86-64 --enable-libdav1d)
   cat >"$TOOLS/darwin-x86_64.ini" <<EOF
@@ -476,7 +482,7 @@ for prog in ffmpeg; do
   "$HELPER/$prog" -hide_banner -L | grep -q "GNU Lesser General Public" || die "$prog -L doesn't say LGPL"
   if "$HELPER/$prog" -hide_banner -buildconf | grep -qE -- '--enable-(gpl|version3|nonfree)'; then die "$prog: GPL, version3 or nonfree enabled"; fi
 done
-if strings -a "$HELPER/ffmpeg" | grep -qF "$WORK"; then die "a build path is recorded in ffmpeg"; fi
+if strings -a "$HELPER/ffmpeg" | grep -F "$WORK" >/dev/null; then die "a build path is recorded in ffmpeg"; fi
 
 # ---------------------------------------------------------------------------------------------------------------
 # LICENSE.md and BUILD.md
