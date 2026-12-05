@@ -41,9 +41,12 @@ final class PhoneSync {
     }()
 
     /// `YummyOrange --phone-check`: can this copy link with the iPhone? Says whether it has the iCloud entitlement,
-    /// whether iCloud is signed in, and whether the iPhone app has left its pairing record there. It only reads.
+    /// whether iCloud is signed in, this Mac's pair code and iCloud's (the iPhone shows iCloud's once it has paired). It only
+    /// reads: no key is made or written.
     static func check(_ say: @escaping (String) -> Void, done: @escaping (Bool) -> Void) {
         say("iCloud entitlement: \(hasCloud ? "yes" : "no")")
+        let mine = UserDefaults(suiteName: suite)?.string(forKey: "pairKey").flatMap { Data(base64Encoded: $0) }.flatMap { $0.count == 32 ? Pairing.code(for: $0) : nil }
+        say("This Mac’s pair code: \(mine ?? "none yet (turn on Sync with iPhone)")")
         guard hasCloud else { return done(false) }
         CKContainer(identifier: Pairing.container).accountStatus { status, error in
             DispatchQueue.main.async {
@@ -56,13 +59,15 @@ final class PhoneSync {
                 }
                 guard status == .available else { return done(false) }
                 Pairing.useCloud = true
-                Pairing.peek { found, error in
+                Pairing.peek { found, code, error in
                     switch found {
-                    case true?: say("iPhone app’s pairing record: found")
-                    case false?: say("iPhone app’s pairing record: not there yet (open YummyOrange on the iPhone)")
+                    case true?:
+                        let same = code == nil || mine == nil ? "" : code == mine ? " (the same as this Mac’s)" : " (NOT this Mac’s: open Settings › iPhone, or quit and reopen YummyOrange)"
+                        say("iCloud’s pair code: \(code ?? "unreadable")\(same)")
+                    case false?: say("iCloud’s pair code: none yet (open YummyOrange on the iPhone)")
                     case nil:
                         let code = (error as? CKError).map { " [CKError \($0.code.rawValue)]" } ?? ""
-                        say("iPhone app’s pairing record: couldn’t check: \(error.map { String(describing: $0) } ?? "no answer")\(code)")
+                        say("iCloud’s pair code: couldn’t check: \(error.map { String(describing: $0) } ?? "no answer")\(code)")
                     }
                     done(found != nil)
                 }
@@ -91,8 +96,10 @@ final class PhoneSync {
         let center = NotificationCenter.default
         center.addObserver(forName: Settings.didChange, object: nil, queue: .main) { [weak self] _ in self?.follow() }
         center.addObserver(forName: Pairing.changed, object: nil, queue: .main) { [weak self] _ in self?.relink() }
+        center.addObserver(forName: Pairing.checked, object: nil, queue: .main) { [weak self] _ in self?.post() }
+        center.addObserver(forName: .CKAccountChanged, object: nil, queue: .main) { [weak self] _ in self?.settle() }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-            self?.sync?.cloud?.nudge(); self?.offerIfWanted()
+            self?.sync?.cloud?.nudge(); self?.settle(); self?.offerIfWanted()
         }
         // Old copies go after 30 days even while sync is off.
         if FileManager.default.fileExists(atPath: Self.historyFolder.path) { _ = history }
@@ -109,14 +116,28 @@ final class PhoneSync {
             running = true
             awake = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Syncs the clipboard with the iPhone")
             if sync.on { sync.resume() } else { sync.on = true }
-            if Pairing.useCloud { Pairing.settle(log: { [weak sync] in sync?.say($0) }) }
+            settle()
         } else if !want, running {
             running = false
+            settleTimer?.invalidate(); settleTimer = nil
             sync.on = false
             if let awake { ProcessInfo.processInfo.endActivity(awake) }; awake = nil
         }
         post()
     }
+
+    /// Agrees the pair key with iCloud now, and keeps at it: every 30 seconds until it has, then every 15 minutes (and on
+    /// wake or an Apple Account change). A Mac that started before iCloud could answer (a login at startup, no network yet)
+    /// pairs as soon as it can, and one whose iCloud key was replaced takes the new one, without being reopened.
+    private func settle() {
+        guard running, Pairing.useCloud else { return }
+        Pairing.settle(log: { [weak self] in self?.sync?.say($0) }) { [weak self] ok in
+            guard let self, self.running else { return }
+            self.settleTimer?.invalidate()
+            self.settleTimer = Timer.scheduledTimer(withTimeInterval: ok ? 900 : 30, repeats: false) { [weak self] _ in self?.settle() }
+        }
+    }
+    private var settleTimer: Timer?
 
     /// Self-tests make the engine themselves: a private clipboard, nothing nearby, no iCloud.
     var engine: (() -> Sync)?
@@ -174,6 +195,35 @@ final class PhoneSync {
         return "Looking…"
     }
     var connected: Bool { stand?.connected ?? sync.map { $0.on && $0.reach.1 } ?? false }
+
+    /// Why the iPhone isn't linked, the most useful first, and the System Settings page that fixes it (if one does).
+    struct Why: Equatable { let text: String; var fix: String? = nil; var url: URL? = nil }
+    /// nil while linked or off.
+    var why: Why? {
+        guard stand == nil, let sync, sync.on, !connected else { return nil }
+        let near = sync.near as? MacNear, privacy = "x-apple.systempreferences:com.apple.preference.security?"
+        if !Pairing.useCloud { return Why(text: "This copy of YummyOrange can’t use iCloud, so it can’t pair with your iPhone.") }
+        if sync.cloudNote == "Not Signed In" {
+            return Why(text: "Sign in to iCloud on this Mac, with the same Apple Account as your iPhone.",
+                       fix: "Open Apple Account Settings…", url: URL(string: "x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings"))
+        }
+        // Never paired through iCloud: nothing nearby can match until it has. Paired before: the key in hand still works
+        // nearby without iCloud (offline, say), so what blocks nearby comes first.
+        if !Pairing.settled, case .failed(let w) = Pairing.check { return Why(text: "Can’t reach iCloud to pair with your iPhone: \(w). Trying again.") }
+        if !Pairing.settled, Pairing.check == .notYet { return Why(text: "Pairing with your iPhone through iCloud…") }
+        if near?.bluetooth == "Not Allowed" {
+            return Why(text: "Allow YummyOrange to use Bluetooth, so your iPhone can find this Mac.", fix: "Open Privacy & Security…", url: URL(string: privacy + "Privacy_Bluetooth"))
+        }
+        if near?.localNetworkDenied == true {
+            return Why(text: "Allow YummyOrange on the local network, so your iPhone can reach this Mac over Wi-Fi.", fix: "Open Privacy & Security…", url: URL(string: privacy + "Privacy_LocalNetwork"))
+        }
+        if sync.accountNote == "Different Accounts" { return Why(text: "Your iPhone uses another Apple Account. Sign both in to the same one.") }
+        if near?.bluetooth == "Off" {
+            return Why(text: "Bluetooth is off. Turn it on, or put your iPhone on the same Wi-Fi as this Mac.", fix: "Open Bluetooth Settings…", url: URL(string: "x-apple.systempreferences:com.apple.BluetoothSettings"))
+        }
+        if case .failed(let w) = Pairing.check { return Why(text: "Can’t reach iCloud: \(w). Trying again.") }
+        return Why(text: "Open YummyOrange on your iPhone. It needs the same Apple Account as this Mac.")
+    }
     /// Copies on their way, not kept yet: shown above the history.
     var moving: [Row] { (sync?.rows ?? []).filter { ($0.end == .sending || $0.end == .failed) && !history.has($0.id) } }
 
@@ -223,7 +273,7 @@ final class PhoneSync {
         if let lastPeek, Date().timeIntervalSince(lastPeek) < 86400 { return }
         lastPeek = Date()
         Pairing.useCloud = !args.bool(forKey: "phoneNoCloud")
-        Pairing.peek { found, _ in
+        Pairing.peek { found, _, _ in
             guard found == true, !Settings.syncWithIPhone, !Settings.iPhoneOfferAnswered else { return }
             PhoneOffer.show()
         }

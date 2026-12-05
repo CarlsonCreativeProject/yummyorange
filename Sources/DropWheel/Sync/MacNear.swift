@@ -5,6 +5,10 @@ import Network
 /// The Mac looks for the iPhone over Bluetooth, and listens on Wi-Fi.
 final class MacNear: Near, CBCentralManagerDelegate, CBPeripheralDelegate {
     var useBluetooth = true, useWifi = true, name = Pairing.tag
+    /// For Settings › iPhone: "On", "Off", "Not Allowed", or "" before macOS has said (or without Bluetooth).
+    private(set) var bluetooth = ""
+    /// macOS keeps the Wi-Fi listener from being found: Local Network is off for YummyOrange in Privacy & Security.
+    private(set) var localNetworkDenied = false
     private var cm: CBCentralManager?, phone: CBPeripheral?, down: CBCharacteristic?, out: [Data] = [], writing = false, join = Joiner()
     private var listener: NWListener?, line: NWConnection?, files: [UUID: URL] = [:], openPSM: UInt16?
     /// The iPhone said where its Bluetooth stream is: open it, and keep it while connected (an idle stream costs nothing extra).
@@ -43,11 +47,21 @@ final class MacNear: Near, CBCentralManagerDelegate, CBPeripheralDelegate {
         listener?.cancel(); listener = nil; line?.cancel(); line = nil; super.stop()
     }
     private func listen() {
-        guard let l = try? NWListener(using: Near.params(wifiOnly: false)) else { return }
+        guard let l = try? NWListener(using: Near.params(wifiOnly: false)) else { return sync.say("wifi listener couldn't start") }
         l.service = .init(name: name, type: Near.bonjour)
         l.newConnectionHandler = { [weak self] c in c.start(queue: self?.net ?? .main); self?.serve(c) }
-        l.stateUpdateHandler = { [weak self] s in DispatchQueue.main.async { guard let self else { return }; self.sync.say("wifi listener \(s)"); if case .failed = s { self.listener = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 3) { if self.sync.on { self.listen() } } } } }
+        l.stateUpdateHandler = { [weak self] s in DispatchQueue.main.async { guard let self else { return }; self.sync.say("wifi listener \(s)"); self.noLocal(s); if case .failed = s { self.listener = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 3) { if self.sync.on { self.listen() } } } } }
         l.start(queue: net); listener = l
+    }
+    /// Local Network denied shows as a DNS policy error (kDNSServiceErr_PolicyDenied) while the listener waits or fails.
+    private func noLocal(_ s: NWListener.State) {
+        var denied = localNetworkDenied
+        switch s {
+        case .ready: denied = false
+        case .waiting(let e), .failed(let e): if case .dns(let code) = e { denied = code == -65570 }
+        default: break
+        }
+        if denied != localNetworkDenied { localNetworkDenied = denied; sync.objectWillChange.send() }
     }
     /// M: messages. G + id: hand over a file. P + length + description: take a file.
     private func serve(_ c: NWConnection) {
@@ -127,6 +141,7 @@ final class MacNear: Near, CBCentralManagerDelegate, CBPeripheralDelegate {
     // MARK: Bluetooth
     func centralManagerDidUpdateState(_ c: CBCentralManager) {
         sync.say("bluetooth \(c.state == .poweredOn ? "on" : c.state == .unauthorized ? "not allowed" : "off")")
+        bluetooth = c.state == .poweredOn ? "On" : c.state == .unauthorized ? "Not Allowed" : c.state == .poweredOff ? "Off" : ""; sync.objectWillChange.send()
         if c.state != .poweredOn { opening = false; openPSM = nil; tries = 0; pipe?.close() }
         if c.state == .poweredOn { c.scanForPeripherals(withServices: [Near.service]) } else { down = nil; linked.remove(.bluetooth) }
     }

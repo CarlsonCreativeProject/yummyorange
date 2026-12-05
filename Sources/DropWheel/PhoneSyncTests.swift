@@ -24,9 +24,18 @@ enum PhoneSyncTests {
         history(check, tmp)
         menu(check, tmp)
         offer(check)
+        pairCode(check)
 
-        return failures.isEmpty ? "PASS phone-sync: \(checks) checks (off by default, engine on and off, arrivals, history, menu, offer)"
+        return failures.isEmpty ? "PASS phone-sync: \(checks) checks (off by default, engine on and off, arrivals, history, menu, offer, pair code)"
                                 : "FAIL phone-sync:\n  " + failures.joined(separator: "\n  ")
+    }
+
+    /// The pair code: four characters both devices make the same way from the key, none that reads like another.
+    /// NAHU and KCJN were worked out separately (SHA-256 of "yummyorange pair code" + the key, first four bytes).
+    private static func pairCode(_ check: (Bool, String) -> Void) {
+        let a = Data(repeating: 7, count: 32), b = Data(repeating: 8, count: 32), code = Pairing.code(for: a)
+        check(code.count == 4 && code.allSatisfy { "ACDEFHJKMNPRTUVWXY3479".contains($0) }, "the pair code is four plain characters")
+        check(code == "NAHU" && Pairing.code(for: b) == "KCJN", "the pair code is made the way the iPhone makes it")
     }
 
     /// A Sync like the Mac's, on a private pasteboard, with nothing nearby and no iCloud.
@@ -59,6 +68,7 @@ enum PhoneSyncTests {
         check(made == 1 && phone.sync?.on == true, "turned on: the engine is made and runs")
         check(!Pairing.useCloud, "a test engine never touches iCloud")
         check(phone.status == "Looking…", "on, with no iPhone: Looking…")
+        check(phone.why?.text.contains("can’t use iCloud") == true, "on without iCloud: Settings › iPhone says it can't pair, not \"open the iPhone app\"")
         phone.follow()
         check(made == 1, "following again makes no second engine")
 

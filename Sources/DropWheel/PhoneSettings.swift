@@ -21,7 +21,13 @@ struct PhoneSettingsPane: View {
                     LabeledContent {
                         Text(phone.status).foregroundStyle(.secondary)
                     } label: {
-                        SettingLabel(phone.name, phone.note)
+                        SettingLabel(phone.name, phone.why?.text)
+                    }
+                    if let why = phone.why, let fix = why.fix, let url = why.url {
+                        HStack {
+                            Spacer(minLength: 0)
+                            Button(fix) { NSWorkspace.shared.open(url) }
+                        }
                     }
                 }
             }
@@ -52,15 +58,10 @@ final class PhoneSettingsModel: ObservableObject {
     }
 
     var name: String { PhoneSync.shared.phoneName }
-    /// "Wi-Fi", "Bluetooth", "Cable", "iCloud", or "Looking for iPhone".
+    /// "Wi-Fi", "Bluetooth", "Cable", "iCloud", or "Looking…".
     var status: String { PhoneSync.shared.status }
-    /// Why it can't link through iCloud, when that is the reason.
-    var note: String? {
-        guard let sync = PhoneSync.shared.sync, !PhoneSync.shared.connected else { return nil }
-        if sync.cloudNote == "Not Signed In" { return "Sign in to iCloud on this Mac, with the same Apple Account as your iPhone." }
-        if sync.accountNote == "Different Accounts" { return "Your iPhone uses another Apple Account." }
-        return "Open YummyOrange on your iPhone."
-    }
+    /// Why it isn't linked, and where that's fixed. nil while linked.
+    var why: PhoneSync.Why? { PhoneSync.shared.why }
 }
 
 /// A QR code, black on white with its quiet margin, sharp at any size (dark mode too: cameras need the light ground).

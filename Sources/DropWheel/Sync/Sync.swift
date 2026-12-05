@@ -229,6 +229,10 @@ final class Sync: ObservableObject {
         }
     }
     func resume() { if on { start(launch: true) } }
+    /// A copy from the other device opened out of this Apple Account's own iCloud, so that device is on this account and
+    /// holds this key. Only until the two have met nearby (and then iCloud counts as a link): what the other device says
+    /// nearby is newer than an old copy still in iCloud.
+    func sameAccount() { if otherAccount == nil, let account { met(nil, account) } }
     /// The other device said who it is.
     func met(_ device: String?, _ account: String?, _ net: Net? = nil) {
         if let device, device != otherDevice { otherDevice = device; defaults.set(device, forKey: "otherDevice") }
@@ -345,7 +349,7 @@ final class Sync: ObservableObject {
             self.reading = nil; self.busy = false
             let took = Date().timeIntervalSince(began), size = c?.reduce(0) { $0 + $1.data.count } ?? 0
             // Reading back what this app put there itself is always quick, asked or not: it tells nothing.
-            let ours = c.map { Copy(origin: self.me, date: Date(), pieces: $0).sum == self.boardSum } ?? false
+            let ours = c.map { !$0.isEmpty && Copy(origin: self.me, date: Date(), pieces: $0).sum == self.boardSum } ?? false
             if size > 0, !ours { self.allowed = took < 0.5 }
             self.say(String(format: "paste check: %d B in %.2f s, allowed %@", size, took, "\(self.allowed)"))
         }
@@ -391,7 +395,7 @@ final class Sync: ObservableObject {
             let took = Date().timeIntervalSince(began); self.busy = false
             // Reading a small copy takes milliseconds; longer means a person had to answer. Twice running, so one slow read doesn't stop the sync.
             let size = c?.reduce(0) { $0 + $1.data.count } ?? 0
-            let ours = c.map { Copy(origin: self.me, date: Date(), pieces: $0).sum == self.boardSum } ?? false
+            let ours = c.map { !$0.isEmpty && Copy(origin: self.me, date: Date(), pieces: $0).sum == self.boardSum } ?? false
             if self.asks, size > 0, !ours, !echo { if took < 0.5 { self.allowed = true; self.slow = 0 } else if size < 200_000 { self.slow += 1; if self.slow > 1 { self.allowed = false } } }
             if took > 0.2 { self.say(String(format: "read took %.2f s, allowed %@", took, "\(self.allowed)")) }
             guard self.on, self.board.count == n else { return }     // changed while reading: the next look takes the newer one
@@ -408,7 +412,7 @@ final class Sync: ObservableObject {
             // Hidden by a lock, or changed while reading wasn't allowed: the same contents as before aren't a new copy.
             let back = self.hidden || self.missed; self.hidden = false; self.missed = false
             guard c.contains(where: { !$0.data.isEmpty }) else { if newer { self.retryAt = .distantPast } else { self.keep() }; return self.say("copied here: private, not sent") }
-            if back, Copy(origin: self.me, date: Date(), pieces: c).sum == self.boardSum { self.retryAt = .distantPast; return self.say("the same clipboard is back") }
+            if back, !c.isEmpty, Copy(origin: self.me, date: Date(), pieces: c).sum == self.boardSum { self.retryAt = .distantPast; return self.say("the same clipboard is back") }
             // A sleeping app sees a copy late: one from the other device that came after it is the newer one.
             // A newer copy from the other device waits to replace this one: this one still goes out, dated before it.
             if let h = self.held, h.0.date > self.noticed { self.retryAt = .distantPast; self.say("a newer copy is waiting"); return self.copied(c, at: min(at ?? self.noticed, h.0.date.addingTimeInterval(-0.001)), older: true, echo: echo) }
@@ -550,6 +554,7 @@ final class Sync: ObservableObject {
     /// A copy from the other device.
     /// A copy from the other device. `src`: its contents already in a file of their own (a big download), moved in rather than written again.
     @discardableResult func arrived(_ c: Copy, _ d: Data, _ way: Way, src: URL? = nil) -> Took {
+        if way == .icloud, c.origin != me { sameAccount() }
         near.moving.remove(c.id)
         guard on else { return .later }
         guard c.origin != me else { return .taken }
