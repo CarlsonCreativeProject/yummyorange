@@ -51,6 +51,12 @@ Key facts:
 - [Convert WebP to JPG on a Mac](https://yummyorange.com/webp-to-jpg-on-mac): Turn WebP images from the web into JPG on a Mac: drag, press Shift, let go on JPG. Or use Preview or Finder. What happens to transparency and animation.
 - [Speed up a video on a Mac](https://yummyorange.com/speed-up-video-on-mac): Speed up or slow down a video on a Mac, from 0.25× to 4×, with voices at their own pitch, saved as a new file. Plus what QuickTime, iMovie and Photos do.
 - [Crop a video on a Mac](https://yummyorange.com/crop-video-on-mac): Crop a video on a Mac: drag a frame over the picture or pick a shape such as 9:16 or 1:1, then save. The sound is kept. Plus what Photos and iMovie do.
+- [Read a QR code from an image on a Mac](https://yummyorange.com/read-qr-code-from-image-on-mac): Read a QR code in a screenshot or photo on your Mac: drag the image, press Command, let go on Read QR Code. The text is copied. Free, works offline.
+- [Copy text from a scanned PDF on a Mac](https://yummyorange.com/copy-text-from-scanned-pdf-on-mac): Get the text out of a scanned PDF or a photo of a page on your Mac: drag it, press Command, let go on Extract Text. On-device OCR, free, nothing uploaded.
+- [Convert EPUB to PDF on a Mac](https://yummyorange.com/epub-to-pdf-on-mac): Turn an EPUB into a PDF on your Mac: drag it, press Shift, let go on PDF. Keeps the book’s styles, pictures and chapters. Free and offline; how Calibre compares.
+- [Convert a Pages file to Word on a Mac](https://yummyorange.com/pages-to-word-on-mac): Turn a .pages file into a Word document on your Mac, with or without the Pages app: drag it, press Shift, let go on DOCX, or PDF. Free, nothing uploaded.
+- [Convert M4A to MP3 on a Mac](https://yummyorange.com/m4a-to-mp3-on-mac): Turn M4A voice memos and songs into MP3 on a Mac: drag, press Shift, let go on MP3. Many files at once, no Music library needed. Or use Apple’s Music app.
+- [Remove the sound from a video on a Mac](https://yummyorange.com/remove-audio-from-video-on-mac): Make a silent copy of a video on your Mac: drag it, press Command, let go on Mute. The picture is copied, not re-encoded. Or use QuickTime’s Remove Audio.
 
 ## More
 

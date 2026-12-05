@@ -528,5 +528,89 @@
    "YummyOrange",
    "Crop…, 1:1, Return. Done."
   ]
+ ],
+ "read-qr-code-from-image-on-mac": [
+  [
+   "Me",
+   "There’s a QR code on my screen."
+  ],
+  [
+   "My iPhone",
+   "Point me at it, I guess?"
+  ],
+  [
+   "YummyOrange",
+   "Drag the screenshot. Link copied."
+  ]
+ ],
+ "copy-text-from-scanned-pdf-on-mac": [
+  [
+   "Me",
+   "Copy the text from this scan."
+  ],
+  [
+   "The scan",
+   "I’m just a picture of text."
+  ],
+  [
+   "YummyOrange",
+   "Extract Text. Every page, as text."
+  ]
+ ],
+ "epub-to-pdf-on-mac": [
+  [
+   "Me",
+   "Send me that book as a PDF?"
+  ],
+  [
+   "Friend",
+   "I only have the EPUB."
+  ],
+  [
+   "YummyOrange",
+   "Shift, PDF. Chapters become bookmarks."
+  ]
+ ],
+ "pages-to-word-on-mac": [
+  [
+   "Coworker",
+   "Here’s the doc. It’s a .pages file."
+  ],
+  [
+   "Word",
+   "Never heard of her."
+  ],
+  [
+   "YummyOrange",
+   "Shift, DOCX. Now Word opens it."
+  ]
+ ],
+ "m4a-to-mp3-on-mac": [
+  [
+   "Me",
+   "Convert this voice memo to MP3."
+  ],
+  [
+   "Music app",
+   "Import it into your library first."
+  ],
+  [
+   "YummyOrange",
+   "Shift, MP3. No library."
+  ]
+ ],
+ "remove-audio-from-video-on-mac": [
+  [
+   "Me",
+   "I need this clip with no sound."
+  ],
+  [
+   "Background music",
+   "Copyright claim incoming."
+  ],
+  [
+   "YummyOrange",
+   "Mute. Silent copy, same picture."
+  ]
  ]
 }

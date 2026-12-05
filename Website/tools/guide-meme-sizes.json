@@ -44,6 +44,11 @@
     "h": 840,
     "hash": "d7173da3db9b"
   },
+  "copy-text-from-scanned-pdf-on-mac": {
+    "w": 1200,
+    "h": 716,
+    "hash": "6d159facbc15"
+  },
   "crop-video-on-mac": {
     "w": 1200,
     "h": 906,
@@ -79,6 +84,11 @@
     "h": 716,
     "hash": "d1a577a88b70"
   },
+  "epub-to-pdf-on-mac": {
+    "w": 1200,
+    "h": 778,
+    "hash": "08063b6fc616"
+  },
   "heic-to-jpg-on-mac": {
     "w": 1200,
     "h": 778,
@@ -94,6 +104,11 @@
     "h": 716,
     "hash": "3fca45a09a07"
   },
+  "m4a-to-mp3-on-mac": {
+    "w": 1200,
+    "h": 716,
+    "hash": "3b565e9b6435"
+  },
   "make-photo-collage-on-mac": {
     "w": 1200,
     "h": 778,
@@ -103,6 +118,11 @@
     "w": 1200,
     "h": 906,
     "hash": "dfe383969a39"
+  },
+  "pages-to-word-on-mac": {
+    "w": 1200,
+    "h": 768,
+    "hash": "64013e70f8f1"
   },
   "password-protect-pdf-on-mac": {
     "w": 1200,
@@ -124,10 +144,20 @@
     "h": 716,
     "hash": "5c5eec9df5ac"
   },
+  "read-qr-code-from-image-on-mac": {
+    "w": 1200,
+    "h": 716,
+    "hash": "6b3be1c29c40"
+  },
   "reduce-screen-recording-size-on-mac": {
     "w": 1200,
     "h": 854,
     "hash": "ca6921b4b53a"
+  },
+  "remove-audio-from-video-on-mac": {
+    "w": 1200,
+    "h": 716,
+    "hash": "9b61a65de5f0"
   },
   "remove-metadata-on-mac": {
     "w": 1200,

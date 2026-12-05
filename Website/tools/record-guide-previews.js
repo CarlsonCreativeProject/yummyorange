@@ -22,6 +22,10 @@ const RENAME = {
   clip: ['sunset.mp4', 'clip.mp4'],
   photo: ['lake.png', 'IMG_2041.jpg', "convert: 'jpg heic webp tiff avif gif bmp pdf pptx'", "convert: 'png heic webp tiff avif gif bmp pdf pptx'"],
   webp: ['lake.png', 'photo.webp', "convert: 'jpg heic webp tiff avif gif bmp pdf pptx'", "convert: 'jpg png heic tiff avif gif bmp pdf pptx'"],
+  shot: ['lake.png', 'Screenshot.png'],
+  scan: ['estimate.pdf', 'scan.pdf'],
+  pages: ['letter.docx', 'letter.pages', "convert: 'pdf rtf html txt md odt epub'", "convert: 'docx pdf rtf html txt md epub'"],
+  memo: ['interview.wav', 'Voice Memo.m4a', "convert: 'mp3 m4a flac ogg opus aiff wma'", "convert: 'mp3 wav flac ogg opus aiff wma'"],
 };
 const PATCH = Object.fromEntries(Object.entries(RENAME).map(([k, [from, to, cf, ct]]) => [k, (js) => {
   js = js.replace(`name: '${from}'`, `name: '${to}'`);
@@ -63,6 +67,12 @@ const SCENES = {
   'resize-images-on-mac': pg('lake', 'Meta', 'Resize…', 'photo'),
   'speed-up-video-on-mac': pg('sunset', 'Meta', 'Speed…', 'holiday'),
   'crop-video-on-mac': pg('sunset', 'Meta', 'Crop…', 'clip'),
+  'read-qr-code-from-image-on-mac': pg('lake', 'Meta', 'Read QR Code', 'shot'),
+  'copy-text-from-scanned-pdf-on-mac': pg('estimate', 'Meta', 'Extract Text', 'scan'),
+  'epub-to-pdf-on-mac': pg('novel', 'Shift', 'PDF'),
+  'pages-to-word-on-mac': pg('letter', 'Shift', 'DOCX', 'pages'),
+  'm4a-to-mp3-on-mac': pg('interview', 'Shift', 'MP3', 'memo'),
+  'remove-audio-from-video-on-mac': pg('sunset', 'Meta', 'Mute', 'clip'),
 };
 
 // ---------- Pointer helpers (eased, in real time, so the page's springs see real velocities) ----------
