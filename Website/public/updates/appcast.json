@@ -1,12 +1,11 @@
 {
-  "build" : "19",
-  "length" : 4875153,
+  "build" : "22",
+  "length" : 4888837,
   "minimumSystemVersion" : "13.0",
-  "published" : "2026-12-04T20:33:20Z",
-  "releaseNotes" : "Drag photos, videos, files and text straight out of the iPhone list in the menu. Click a copy to open it; right-click for Open, Copy and Show in Finder.",
+  "published" : "2026-12-05T04:38:32Z",
   "releaseNotesURL" : "../release-notes.html",
-  "sha256" : "eb8ea1e1fe1c1ed03b01e3eebc7b0c945243788b3081436cbf38bab1b1eb04a9",
-  "signature" : "lxxaZb77lxwh8LucEGyagAHf5/dgM4JbWGcBHu5pEBSDv5xnEfoYIzqOByTMtm/KNokjHs/Adu3qzbbHvbZNAw==",
-  "url" : "../downloads/YummyOrange-1.0.17-19.zip",
-  "version" : "1.0.17"
+  "sha256" : "635c00f6776653158da90bbe4ebb4e00410595a00ccc22b9fd0c1295082a875c",
+  "signature" : "UU0s4h+mLW2HGum35XQKCQuaoK/6mT5SKDRmMLUPRJmD9zOaJuvnFtZgmYTz+CvzsddGDEHySjHxJDznPjelBA==",
+  "url" : "../downloads/YummyOrange-1.0.18-22.zip",
+  "version" : "1.0.18"
 }
