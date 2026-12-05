@@ -325,7 +325,9 @@ enum MediaEncode {
             // display runs on to the end of longer sound (a cut to the end of sample.wmv gained a frame).
             return ["-c:v", "wmv2", "-q:v", "3", "-g", "250", "-pix_fmt", "yuv420p", "-fps_mode", "passthrough"]
         default:
-            var args = ["-c:v", "h264_videotoolbox", "-q:v", String(quality), "-allow_sw", "1", "-pix_fmt", "yuv420p"]
+            var args = FFmpeg.h264VideoToolbox(quality: quality, width: source.probe.width,
+                                               height: source.probe.height, fps: source.probe.fps)
+            args += ["-pix_fmt", "yuv420p"]
             if isISO(ext) { args += ["-tag:v", "avc1"] }
             return args
         }
@@ -694,8 +696,9 @@ enum MediaKit {
             let out = dir.appendingPathComponent("preview.mp4")
             let size = fitted(source.displaySize, maxSide: 1280)
             var args = ["-map", "0:v:0"] + (source.hasAudio ? ["-map", "0:a:0"] : [])
-            args += ["-vf", "scale=\(Int(size.width)):\(Int(size.height)),setsar=1",
-                     "-c:v", "h264_videotoolbox", "-q:v", "55", "-allow_sw", "1", "-pix_fmt", "yuv420p", "-g", "12", "-tag:v", "avc1"]
+            args += ["-vf", "scale=\(Int(size.width)):\(Int(size.height)),setsar=1"]
+            args += FFmpeg.h264VideoToolbox(quality: 55, width: Int(size.width), height: Int(size.height), fps: source.probe.fps)
+            args += ["-pix_fmt", "yuv420p", "-g", "12", "-tag:v", "avc1"]
             // Every frame at the original's own time. An mp4 defaults to a constant rate on 1/fps steps, which moves
             // frames that aren't on them (wmv's start at 0.046 s on whole milliseconds; variable rates): the preview
             // would show each such frame early, and the frame tools decide from the time of the frame on screen.

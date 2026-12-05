@@ -8,8 +8,8 @@ import AppKit
 enum MediaTestSupport {
     /// ffmpeg arguments with libx264 swapped for VideoToolbox's H.264 when the ffmpeg in use has no libx264
     /// (YummyOrange's own LGPL copy, which the media suites also run on: test.sh's helper pass). B-frames and the key
-    /// frame interval stay; -crf, -preset and -tune have no VideoToolbox equivalent and give way to a high constant
-    /// quality. Unchanged with an ffmpeg that has libx264.
+    /// frame interval stay; -crf, -preset and -tune give way to the platform's high VideoToolbox quality setting.
+    /// Unchanged with an ffmpeg that has libx264.
     static func h264(_ args: [String]) -> [String] {
         guard args.contains("libx264"), !Capabilities.shared.has("libx264") else { return args }
         var out: [String] = []
@@ -17,7 +17,12 @@ enum MediaTestSupport {
         while i < args.count {
             let a = args[i]
             if ["-crf", "-preset", "-tune", "-x264-params"].contains(a), i + 1 < args.count { i += 2; continue }
-            if a == "libx264" { out += ["h264_videotoolbox", "-q:v", "80", "-allow_sw", "1"] } else { out.append(a) }
+            if a == "-c:v", i + 1 < args.count, args[i + 1] == "libx264" {
+                out += FFmpeg.h264VideoToolbox(quality: 80)
+                i += 2
+                continue
+            }
+            out.append(a)
             i += 1
         }
         return out

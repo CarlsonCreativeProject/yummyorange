@@ -557,7 +557,7 @@ enum Converter {
         } else if format.isVideo {
             // WebM's Opus audio: 5.1(side) and other layouts libopus refuses are remapped.
             let fit = format == .webm && info.hasSurroundLayout ? FFmpeg.opusLayoutFilter : nil
-            args = FFmpeg.videoArgs(for: format, audioFilter: fit) + (format == .mp4 ? FFmpeg.mp4SubtitleArgs(info) : [])
+            args = FFmpeg.videoArgs(for: format, info: info, audioFilter: fit) + (format == .mp4 ? FFmpeg.mp4SubtitleArgs(info) : [])
         } else {
             guard info.hasAudio else { throw ConversionError.unsupported("This file has no audio track.") }
             var fit: [String] = []
@@ -639,7 +639,7 @@ enum Converter {
                 let out = outputURL(for: url, ext: "mp4", suffix: " compressed")
                 // At most 1080p: the shorter side is capped, so portrait phone video stays 1080 wide.
                 try ff.run(input: url, output: out,
-                           args: FFmpeg.videoArgs(for: .mp4, quality: 45, maxShortSide: 1080, audioBitrate: compressedAudioRate(info)),
+                           args: FFmpeg.videoArgs(for: .mp4, info: info, quality: 45, maxShortSide: 1080, audioBitrate: compressedAudioRate(info)),
                            duration: info.duration, progress: progress)
                 try requireSmaller(out, than: url)
                 return out

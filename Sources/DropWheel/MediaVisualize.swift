@@ -112,7 +112,8 @@ enum MediaVisualize {
         }
         let out = outputURL(for: url, ext: "mp4", suffix: " visualized")
         var args = ["-filter_complex", graph(style, size: size, pad: MediaKit.soundFromZero(source)), "-map", "[v]", "-map", "0:a:0"]
-        args += ["-c:v", "h264_videotoolbox", "-q:v", "65", "-allow_sw", "1", "-pix_fmt", "yuv420p", "-tag:v", "avc1", "-r", "30",
+        args += FFmpeg.h264VideoToolbox(quality: 65, width: size.pixels.width, height: size.pixels.height, fps: 30)
+        args += ["-pix_fmt", "yuv420p", "-tag:v", "avc1", "-r", "30",
                  // BT.709, tagged, so players show the palette's exact colours.
                  "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
         args += ["-c:a", "aac", "-b:a", "\(MediaEncode.lossyRate(source, floor: 128))k", "-shortest", "-movflags", "+faststart"]

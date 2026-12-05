@@ -309,6 +309,20 @@ enum FFmpegHelperTests {
                 ["libmp3lame", "libopus", "libvorbis", "libvpx-vp9", "libwebp", "libwebp_anim", "aac_at", "h264_videotoolbox", "mpeg4", "wmv2", "wmav2"]
                     .allSatisfy(FFmpegHelper.buildIncludes) && !FFmpegHelper.buildIncludes(encoder: "libx264")
                     && !FFmpegHelper.buildIncludes(encoder: "libfdk_aac") && !FFmpegHelper.buildIncludes(encoder: "libvpx"))
+        let h264 = FFmpeg.h264VideoToolbox(quality: 65, width: 1920, height: 1080, fps: 30)
+        #if arch(x86_64)
+        func bitrate(_ args: [String]) -> Int {
+            guard let index = args.firstIndex(of: "-b:v"), index + 1 < args.count else { return 0 }
+            return Int(args[index + 1].dropLast()) ?? 0
+        }
+        c.check("Intel H.264 uses bitrate mode, with more bits for greater dimensions or quality",
+                !h264.contains("-q:v") && bitrate(h264) > 0
+                    && bitrate(h264) > bitrate(FFmpeg.h264VideoToolbox(quality: 65, width: 1280, height: 720, fps: 30))
+                    && bitrate(h264) > bitrate(FFmpeg.h264VideoToolbox(quality: 45, width: 1920, height: 1080, fps: 30)))
+        #else
+        c.check("Apple silicon H.264 retains constant quality without a bitrate cap",
+                h264.contains("-q:v") && !h264.contains("-b:v"))
+        #endif
     }
 
     // MARK: Probing: an ffmpeg that doesn't run, or has gone

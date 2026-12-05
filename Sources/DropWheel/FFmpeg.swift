@@ -17,6 +17,9 @@ struct FFmpeg {
         var videoCodec: String?
         /// That stream's pixel format ("yuv420p", "yuv444p", "yuv420p10le").
         var videoPixelFormat: String?
+        var videoWidth = 0
+        var videoHeight = 0
+        var videoFrameRate: Double?
         var audioCodec: String?
         /// Every audio stream's codec, in order.
         var audioCodecs: [String] = []
@@ -56,6 +59,10 @@ struct FFmpeg {
                 info.hasVideo = true
                 if info.videoCodec == nil, let m = line.firstMatch(of: #/Video: ([a-z0-9_]+)/#) {
                     info.videoCodec = String(m.1)
+                    let geometry = MoreFormats.MediaProbe.videoGeometry(line)
+                    info.videoWidth = geometry.width
+                    info.videoHeight = geometry.height
+                    info.videoFrameRate = geometry.fps
                     // "Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), …": the format follows the codec.
                     info.videoPixelFormat = line.firstMatch(of: #/Video: [^,]+, ([a-z0-9_]+)/#).map { String($0.1) }
                 }
@@ -205,10 +212,27 @@ struct FFmpeg {
         "scale='if(gt(iw,ih),-2,min(\(maxShortSide),trunc(iw/2)*2))':'if(gt(iw,ih),min(\(maxShortSide),trunc(ih/2)*2),-2)'"
     }
 
+    /// FFmpeg exposes VideoToolbox constant quality on Apple silicon only. On Intel, derive a
+    /// bitrate from the quality setting, output dimensions, and frame rate.
+    static func h264VideoToolbox(quality: Int, width: Int = 1920, height: Int = 1080, fps: Double? = nil) -> [String] {
+        #if arch(x86_64)
+        let pixels = width > 0 && height > 0 ? Double(width) * Double(height) : 1920 * 1080
+        let framesPerSecond = fps ?? 30
+        let rate = framesPerSecond.isFinite ? min(240, max(1, framesPerSecond)) : 30
+        let level = Double(min(100, max(0, quality))) / 100
+        let bitsPerPixel = 0.03 + 0.18 * level * level
+        let kbps = Int(min(120_000, max(128, pixels * rate * bitsPerPixel / 1000)).rounded())
+        let rateControl = ["-b:v", "\(kbps)k"]
+        #else
+        let rateControl = ["-q:v", String(quality)]
+        #endif
+        return ["-c:v", "h264_videotoolbox"] + rateControl + ["-allow_sw", "1"]
+    }
+
     /// Video conversion. H.264 goes through VideoToolbox (hardware, no GPL encoder needed).
     /// `maxShortSide` caps the shorter side (see shortSideScale); `maxHeight` caps the height only.
     /// `audioBitrate` is the AAC/Opus rate; `audioFilter` is added as the audio stream's filter (`-af`).
-    static func videoArgs(for format: OutputFormat, quality: Int = 65, maxHeight: Int? = nil, maxShortSide: Int? = nil,
+    static func videoArgs(for format: OutputFormat, info: MediaInfo, quality: Int = 65, maxHeight: Int? = nil, maxShortSide: Int? = nil,
                           audioBitrate: String? = nil, audioFilter: String? = nil) -> [String] {
         var vf: [String] = []
         if let maxShortSide { vf.append(shortSideScale(maxShortSide)) }
@@ -221,9 +245,14 @@ struct FFmpeg {
                     "-row-mt", "1", "-deadline", "good", "-cpu-used", "4", "-pix_fmt", "yuv420p"] + scale
                 + (Capabilities.shared.has("libopus") ? ["-c:a", "libopus", "-b:a", audioBitrate ?? "128k"] + af : ["-an"])
         case .mp4, .mov, .mkv:
-            var args = ["-map", "0:v:0", "-map", "0:a:0?",
-                        "-c:v", "h264_videotoolbox", "-q:v", String(quality), "-allow_sw", "1",
-                        "-pix_fmt", "yuv420p", "-tag:v", "avc1"] + scale
+            let width = info.videoWidth, height = info.videoHeight
+            let limitedSide = maxShortSide == nil ? height : min(width, height)
+            let maxSide = maxShortSide ?? maxHeight ?? limitedSide
+            let factor = limitedSide > 0 ? min(1, Double(maxSide) / Double(limitedSide)) : 1
+            var args = ["-map", "0:v:0", "-map", "0:a:0?"]
+            args += h264VideoToolbox(quality: quality, width: Int(Double(width) * factor),
+                                     height: Int(Double(height) * factor), fps: info.videoFrameRate)
+            args += ["-pix_fmt", "yuv420p", "-tag:v", "avc1"] + scale
             args += ["-c:a", "aac", "-b:a", audioBitrate ?? "192k"] + af
             if format != .mkv { args += ["-movflags", "+faststart"] }
             if format == .mkv { args.removeAll { $0 == "-tag:v" || $0 == "avc1" } }

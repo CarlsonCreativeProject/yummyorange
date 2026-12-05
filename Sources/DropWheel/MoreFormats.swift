@@ -148,17 +148,20 @@ extension MoreFormats {
                 let line = String(raw)
                 if line.contains("Video:") && !line.contains("attached pic") && !hasVideo {
                     hasVideo = true
-                    if let m = line.firstMatch(of: #/, (\d{1,5})x(\d{1,5})/#), let w = Int(m.1), let h = Int(m.2) {
-                        width = w; height = h
-                    }
-                    if let m = line.firstMatch(of: #/([0-9.]+) tbr/#) { tbr = Double(m.1) }
-                    if let m = line.firstMatch(of: #/([0-9.]+) fps/#) { fps = Double(m.1) } else { fps = tbr }
+                    (width, height, fps, tbr) = Self.videoGeometry(raw)
                 } else if line.contains("Audio:") && !hasAudio {
                     hasAudio = true
                     if let m = line.firstMatch(of: #/(\d+) Hz/#) { sampleRate = Int(m.1) }
                     channels = Self.channelCount(line)
                 }
             }
+        }
+
+        static func videoGeometry(_ line: Substring) -> (width: Int, height: Int, fps: Double?, tbr: Double?) {
+            let size = line.firstMatch(of: #/, (\d{1,5})x(\d{1,5})/#)
+            let baseRate = line.firstMatch(of: #/([0-9.]+) tbr/#).flatMap { Double($0.1) }
+            let averageRate = line.firstMatch(of: #/([0-9.]+) fps/#).flatMap { Double($0.1) }
+            return (size.flatMap { Int($0.1) } ?? 0, size.flatMap { Int($0.2) } ?? 0, averageRate ?? baseRate, baseRate)
         }
 
         /// ffmpeg's named channel layouts that aren't written as "5.1" and the like.
