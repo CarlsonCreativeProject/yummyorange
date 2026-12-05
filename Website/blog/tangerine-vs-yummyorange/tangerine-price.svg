@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-labelledby="t">
+<title id="t">Bar chart: Tangerine&#x27;s unlock was seen at $29.99 at launch in September 2026, $24.99 in late October 2026 and $14.99 in December 2026, after 20 free files; YummyOrange is free with no file limit.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}.m{fill:#424245}</style>
+<rect width="960" height="380" fill="#fff"/>
+<text x="40" y="44" font-size="22" class="b">Unlimited files: Tangerine&#x27;s one-time unlock vs YummyOrange (US)</text>
+<line x1="200" y1="70" x2="200" y2="294" stroke="#e5e5ea"/><text x="200" y="316" font-size="15" class="m" text-anchor="middle">$0</text>
+<line x1="420" y1="70" x2="420" y2="294" stroke="#e5e5ea"/><text x="420" y="316" font-size="15" class="m" text-anchor="middle">$10</text>
+<line x1="640" y1="70" x2="640" y2="294" stroke="#e5e5ea"/><text x="640" y="316" font-size="15" class="m" text-anchor="middle">$20</text>
+<line x1="860" y1="70" x2="860" y2="294" stroke="#e5e5ea"/><text x="860" y="316" font-size="15" class="m" text-anchor="middle">$30</text>
+<text x="40" y="107" font-size="19" class="b">Sep 2026</text>
+<rect x="200" y="82" width="660" height="36" rx="6" fill="#b35c00"/>
+<text x="848" y="107" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">$29.99</text>
+<text x="40" y="163" font-size="19" class="b">Late Oct 2026</text>
+<rect x="200" y="138" width="550" height="36" rx="6" fill="#b35c00"/>
+<text x="738" y="163" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">$24.99</text>
+<text x="40" y="219" font-size="19" class="b">Dec 2026</text>
+<rect x="200" y="194" width="330" height="36" rx="6" fill="#b35c00"/>
+<text x="518" y="219" font-size="18" text-anchor="end" style="fill:#fff;font-weight:600">$14.99</text>
+<text x="40" y="275" font-size="19" class="b">YummyOrange</text>
+<rect x="200" y="250" width="6" height="36" rx="6" fill="#1a7f37"/>
+<text x="218" y="275" font-size="18">$0, no file limit</text>
+<text x="40" y="358" font-size="15" class="m">Orange: Tangerine, after 20 free files, on the dates each price was seen. Sources: press kit, FileHop, App Store.</text>
+</svg>

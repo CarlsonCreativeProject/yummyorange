@@ -1160,6 +1160,16 @@ GUIDES = [
         "related": ["permute-alternative", "best-free-file-converter-for-mac", "convert-files-on-mac"],
     },
     {
+        # A claude-blog article only (blog/tangerine-vs-yummyorange): this entry puts it on the hub, the sitemap and llms.txt.
+        "slug": "tangerine-vs-yummyorange", "group": "Comparisons",
+        "title": "Tangerine vs YummyOrange: Mac file converters compared",
+        "desc": "Tangerine and YummyOrange side by side: price, formats, tools, keys and Macs supported, as of December 2026.",
+        "h1": "Tangerine vs YummyOrange",
+        "tile": "Tangerine vs YummyOrange",
+        "updated": "2026-12-06",
+        "related": ["tangerine-alternative", "best-free-file-converter-for-mac", "convert-files-on-mac"],
+    },
+    {
         "slug": "permute-alternative", "group": "Comparisons",
         "title": "Free Permute alternatives for Mac – YummyOrange",
         "desc": "Free alternatives to Permute on a Mac: HandBrake, Shutter Encoder, VLC, YummyOrange and Finder’s video encoder. What each does, its price and macOS needs.",
@@ -1899,6 +1909,13 @@ FOOT = """
       <a href="./#faq">Questions</a>
       <a data-config-mailto="supportEmail" hidden>Talk to the founder</a>
       <a href="https://github.com/furqan4545/yummyorange">GitHub</a>
+    </nav>
+    <nav class="footer-compare" aria-label="Compare">
+      <span>Compare</span>
+      <a href="tangerine-vs-yummyorange">Tangerine vs YummyOrange</a>
+      <a href="tangerine-alternative">Tangerine alternatives</a>
+      <a href="permute-alternative">Permute alternatives</a>
+      <a href="best-free-file-converter-for-mac">Best free converters</a>
     </nav>
     <p class="footer-legal"><span>© 2026 <a href="https://epoxlab.com">Epoxlab LLC</a>, maker of YummyOrange.</span> <span>Mac and macOS are trademarks of Apple Inc.</span></p>
   </div>

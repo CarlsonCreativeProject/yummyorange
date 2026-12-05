@@ -9,13 +9,16 @@ that have an article here but still writes the hub, sitemap and llms.txt.
 
 After rendering, the page is adjusted only where the site needs it:
 - Images move to /assets/blog/<slug>/, since every page sits at the site root (the renderer assumes <canonical>/hero.jpg).
-- app-demo.gif becomes the app's real looping MP4 (/assets/guides/<slug>.mp4), app-still.webp the existing still.
+- app-demo.gif becomes the app's real looping MP4 (/assets/guides/<slug>.mp4), app-demo-<other>.gif another guide's loop,
+  app-still.webp the existing still.
 - Body images get lazy loading and their pixel size, as claude-blog's reviewer asked.
 - A site bar (home, Guides, Get the app) goes above the article and a site footer (with the Compare links) below it.
+- FAQPage markup is added for the article's FAQ section.
 Markdown fix before rendering: a list right after a bold line in a quote box (Key Takeaways) needs a blank quote line,
 or the renderer prints the bullets as one paragraph.
 """
 import html
+import json
 import pathlib
 import re
 import shutil
@@ -53,14 +56,31 @@ EXTRA_CSS = ("<style>.yo-demo{margin:1.75rem 0}.yo-demo video{display:block;widt
              "@media (max-width:420px){.yo-bar-in{padding:0 1rem}.yo-bar a.yo-nav{padding:0 10px}}</style>")
 
 # Pages that compare YummyOrange with other apps: listed in every article's footer
-COMPARE = [("tangerine-alternative", "Tangerine alternative"),
-           ("permute-alternative", "Permute alternative"),
-           ("best-free-file-converter-for-mac", "Best free file converters")]
+COMPARE = [("tangerine-vs-yummyorange", "Tangerine vs YummyOrange"),
+           ("tangerine-alternative", "Tangerine alternatives"),
+           ("permute-alternative", "Permute alternatives"),
+           ("best-free-file-converter-for-mac", "Best free converters")]
 
 SITE_BAR = ('<header class="yo-bar"><div class="yo-bar-in">'
             '<a class="yo-brand" href="/"><img src="/assets/icon-256.webp" width="28" height="28" alt="">YummyOrange</a>'
             '<a class="yo-nav" href="/guides">Guides</a>'
             '<a class="yo-nav yo-get" href="/#download">Get the app</a></div></header>')
+
+
+
+def faq_ld(page):
+    """FAQPage markup for the article's FAQ section (its H3 questions and their answers). Google no longer shows FAQ
+    rich results (May 2026), but the markup still names the questions for other search engines and AI assistants."""
+    m = re.search(r'<h2 id="(?:faq|[a-z-]*questions)">.*?</h2>(.*?)(?=<h2[ >]|<!--bs-body:end-->)', page, re.S)
+    if not m:
+        return ""
+    plain = lambda s: " ".join(html.unescape(re.sub(r"<[^>]+>", "", s)).split())
+    items = [{"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(a)}}
+             for q, a in re.findall(r"<h3[^>]*>(.*?)</h3>(.*?)(?=<h3[ >]|$)", m.group(1), re.S) if plain(a)]
+    if len(items) < 2:
+        return ""
+    data = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items}, ensure_ascii=False)
+    return '<script type="application/ld+json">' + data.replace("</", "<\\/") + "</script>\n"
 
 
 def site_foot(slug):
@@ -118,8 +138,12 @@ def build(slug):
         name = html.unescape(re.search(r'src="([^"]+)"', tag).group(1))
         alt = re.search(r'alt="([^"]*)"', tag)
         alt = alt.group(1) if alt else ""
-        if name == "app-demo.gif":
-            return (f'<figure class="yo-demo"><video src="/assets/guides/{slug}.mp4" width="800" height="500" autoplay muted '
+        demo = re.fullmatch(r"app-demo(?:-([a-z0-9-]+))?\.gif", name)
+        if demo:  # app-demo.gif is this guide's own loop; app-demo-<slug>.gif borrows another guide's
+            loop = demo.group(1) or slug
+            if not (PUBLIC / "assets/guides" / f"{loop}.mp4").exists():
+                sys.exit(f"{slug}: no /assets/guides/{loop}.mp4 for {name}")
+            return (f'<figure class="yo-demo"><video src="/assets/guides/{loop}.mp4" width="800" height="500" autoplay muted '
                     f'loop playsinline preload="metadata" aria-label="{alt}"></video></figure>')
         if name == "app-still.webp":
             path, url = PUBLIC / "assets/guides" / f"{slug}.webp", f"/assets/guides/{slug}.webp"
@@ -139,16 +163,16 @@ def build(slug):
                 size = f' width="{im.width}" height="{im.height}"'
         return f'<img alt="{alt}" src="{url}"{size} loading="lazy" decoding="async">'
 
-    page = re.sub(r'<p>(<img\b[^>]*src="app-demo\.gif"[^>]*>)</p>', r"\1", page)
+    page = re.sub(r'<p>(<img\b[^>]*src="app-demo(?:-[a-z0-9-]+)?\.gif"[^>]*>)</p>', r"\1", page)
     page = re.sub(r'<img\b(?![^>]*fetchpriority)[^>]*>', image, page)
-    page = page.replace("</head>", EXTRA_CSS + "\n</head>", 1)
+    page = page.replace("</head>", faq_ld(page) + EXTRA_CSS + "\n</head>", 1)
     for old, new in (("<body>\n<article>", "<body>\n" + SITE_BAR + "\n<main id=\"main\">\n<article>"),
                      ("</article>\n</body>", "</article>\n</main>\n" + site_foot(slug) + "\n</body>")):
         if page.count(old) != 1:
             sys.exit(f"{slug}: the page no longer has {old!r}; update build-blog.py")
         page = page.replace(old, new)
     for name in local:
-        if name not in ("app-demo.gif", "app-still.webp") and f'src="{name}"' in page:
+        if not re.fullmatch(r"app-demo(-[a-z0-9-]+)?\.gif|app-still\.webp", name) and f'src="{name}"' in page:
             sys.exit(f"{slug}: {name} was not moved")
     (PUBLIC / f"{slug}.html").write_text(page, encoding="utf-8")
     words = len(re.sub(r"<[^>]+>", " ", re.search(r"<article.*</article>", page, re.S).group(0)).split())
