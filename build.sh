@@ -170,9 +170,25 @@ cleanup() {
 trap cleanup EXIT
 APP="$STAGE/YummyOrange.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/YummyOrange"
+EXE="$APP/Contents/MacOS/YummyOrange"
+cp "$BIN" "$EXE"
+if [[ "$BUILD_ARCH" == x86_64 ]]; then
+  # SwiftPM adds a runpath into the selected Xcode toolchain, even for a binary using system Swift libraries.
+  # Remove non-system absolute runpaths from the transfer copy before stripping and signing.
+  rpaths=$(otool -l "$EXE" | awk '/cmd LC_RPATH$/ {
+    getline; getline
+    sub(/^[[:space:]]*path /, "")
+    sub(/ \(offset [0-9]+\)$/, "")
+    print
+  }')
+  for rpath in "${(@f)rpaths}"; do
+    if [[ "$rpath" == /* && "$rpath" != (/usr/lib/*|/System/Library/*) ]]; then
+      install_name_tool -delete_rpath "$rpath" "$EXE"
+    fi
+  done
+fi
 # Leave out the local symbol table (about a third of the binary): nothing at run time uses it.
-strip -x "$APP/Contents/MacOS/YummyOrange"
+strip -x "$EXE"
 # The app icon, drawn in code (Design/app-icon/make-icon.sh rebuilds AppIcon.icns). Finder, the Dock and every
 # NSAlert the app shows take it from CFBundleIconFile below.
 cp Design/app-icon/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
