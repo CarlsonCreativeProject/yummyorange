@@ -214,14 +214,17 @@ struct FFmpeg {
 
     /// FFmpeg exposes VideoToolbox constant quality on Apple silicon only. On Intel, derive a
     /// bitrate from the quality setting, output dimensions, and frame rate.
-    static func h264VideoToolbox(quality: Int, width: Int = 1920, height: Int = 1080, fps: Double? = nil) -> [String] {
+    static func h264VideoToolbox(quality: Int, width: Int = 1920, height: Int = 1080, fps: Double? = nil,
+                                  preserveDetail: Bool = false) -> [String] {
         #if arch(x86_64)
         let pixels = width > 0 && height > 0 ? Double(width) * Double(height) : 1920 * 1080
         let framesPerSecond = fps ?? 30
         let rate = framesPerSecond.isFinite ? min(240, max(1, framesPerSecond)) : 30
         let level = Double(min(100, max(0, quality))) / 100
         let bitsPerPixel = 0.03 + 0.18 * level * level
-        let kbps = Int(min(120_000, max(128, pixels * rate * bitsPerPixel / 1000)).rounded())
+        // Redaction re-encodes the whole frame. Use a higher bitrate to retain the detail outside its boxes.
+        let detailScale = preserveDetail ? 4.0 : 1.0
+        let kbps = Int(min(120_000, max(128, pixels * rate * bitsPerPixel * detailScale / 1000)).rounded())
         let rateControl = ["-b:v", "\(kbps)k"]
         #else
         let rateControl = ["-q:v", String(quality)]

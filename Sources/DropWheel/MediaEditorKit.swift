@@ -312,7 +312,8 @@ enum MediaEncode {
     }
 
     /// The video encoder options for `ext` (no maps, no filters).
-    static func videoCodecArgs(for source: MediaSource, ext: String, quality: Int = 70) -> [String] {
+    static func videoCodecArgs(for source: MediaSource, ext: String, quality: Int = 70,
+                                preserveDetail: Bool = false) -> [String] {
         switch ext {
         case "webm":
             return ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "32", "-row-mt", "1", "-deadline", "good", "-cpu-used", "4",
@@ -326,7 +327,8 @@ enum MediaEncode {
             return ["-c:v", "wmv2", "-q:v", "3", "-g", "250", "-pix_fmt", "yuv420p", "-fps_mode", "passthrough"]
         default:
             var args = FFmpeg.h264VideoToolbox(quality: quality, width: source.probe.width,
-                                               height: source.probe.height, fps: source.probe.fps)
+                                               height: source.probe.height, fps: source.probe.fps,
+                                               preserveDetail: preserveDetail)
             args += ["-pix_fmt", "yuv420p"]
             if isISO(ext) { args += ["-tag:v", "avc1"] }
             return args

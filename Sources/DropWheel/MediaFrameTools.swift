@@ -92,7 +92,8 @@ enum MediaFrameTools: FeatureModule {
     /// Everything after the input for a re-encode of the first video stream through `videoFilters` (a plain chain)
     /// or `filterComplex` (a graph from [0:v] whose last chain is unlabelled), in the input's own container
     /// (MediaEncode's codecs). The sound is copied when the container doesn't change, otherwise re-encoded.
-    static func encodeArgs(_ source: MediaSource, ext: String, videoFilters: [String] = [], filterComplex: String? = nil) -> [String] {
+    static func encodeArgs(_ source: MediaSource, ext: String, videoFilters: [String] = [],
+                           filterComplex: String? = nil, preserveDetail: Bool = false) -> [String] {
         var args: [String]
         if let filterComplex {
             args = ["-filter_complex", filterComplex + "," + MediaEncode.evenCrop + "[v]", "-map", "[v]"]
@@ -100,7 +101,7 @@ enum MediaFrameTools: FeatureModule {
             args = ["-map", "0:v:0"]
         }
         if source.hasAudio { args += ["-map", "0:a:0"] }
-        args += MediaEncode.videoCodecArgs(for: source, ext: ext)
+        args += MediaEncode.videoCodecArgs(for: source, ext: ext, preserveDetail: preserveDetail)
         // ASF would otherwise fill the gap before a late first frame (wmv files start at 0.046 s) with a copy of it.
         if ["wmv", "asf"].contains(ext) { args += ["-fps_mode", "passthrough"] }
         if filterComplex == nil { args += ["-vf", (videoFilters + [MediaEncode.evenCrop]).joined(separator: ",")] }
@@ -486,8 +487,9 @@ enum MediaRedact {
         let boxes = try options["boxes"].map { try parse($0, source: source) } ?? defaultBoxes(source)
         let ext = MediaEncode.outputExtension(for: source)
         let out = outputURL(for: url, ext: ext, suffix: " redacted")
-        try ff.run(input: url, output: out, args: MediaFrameTools.encodeArgs(source, ext: ext, filterComplex: filterGraph(boxes, source: source)),
-                   duration: source.duration, progress: progress)
+        let args = MediaFrameTools.encodeArgs(source, ext: ext, filterComplex: filterGraph(boxes, source: source),
+                                             preserveDetail: true)
+        try ff.run(input: url, output: out, args: args, duration: source.duration, progress: progress)
         return out
     }
 }
