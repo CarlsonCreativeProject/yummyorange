@@ -25,7 +25,7 @@
   <script src="js/config.js"></script>
   <script src="js/analytics.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Make a screen recording smaller on a Mac","item":"https://yummyorange.com/reduce-screen-recording-size-on-mac"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why are Mac screen recordings so big?","acceptedAnswer":{"@type":"Answer","text":"Apple doesn’t publish the bitrate Screenshot records at. What it does say is that recordings are .mov files, H.264 for SDR or HEVC for HDR on supported Macs with macOS Tahoe 26 or later (Apple’s guide). The length and the resolution of the copy you send are what you can change."}},{"@type":"Question","name":"Should I trim or compress first?","acceptedAnswer":{"@type":"Answer","text":"Trim first. Compress to… shares the size out over the length, so a shorter recording gets more for each second and looks sharper."}},{"@type":"Question","name":"Will the text on screen stay readable?","acceptedAnswer":{"@type":"Answer","text":"Compress keeps up to 1080 pixels on the shorter side, so a recording that size or smaller keeps its frame. Compress to… shrinks the frame only when the size is too small for it, and then small text can blur: trim first, or choose a bigger size."}},{"@type":"Question","name":"Can I record less to begin with?","acceptedAnswer":{"@type":"Answer","text":"Yes. Press ⇧⌘5 and choose Record Selected Portion to record only part of the screen, and stop as soon as you’re done. See Apple’s guide to recording the screen."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes, free and open source under the MIT licence, with its code on GitHub."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why are Mac screen recordings so big?","acceptedAnswer":{"@type":"Answer","text":"Apple doesn’t publish the bitrate. Recordings are .mov files (Apple’s guide). What you can change is the length and the resolution."}},{"@type":"Question","name":"Should I trim or compress first?","acceptedAnswer":{"@type":"Answer","text":"Trim first. Compress to… shares the size over the length, so a shorter recording looks sharper."}},{"@type":"Question","name":"Will the text stay readable?","acceptedAnswer":{"@type":"Answer","text":"Compress keeps up to 1080 pixels on the shorter side. Compress to… shrinks the frame only if needed; then small text can blur."}},{"@type":"Question","name":"Compress or Compress to…?","acceptedAnswer":{"@type":"Answer","text":"Compress: an H.264 MP4, at most 1080p, sound 128 kb/s or less, kept only if smaller. Compress to…: the size you type, never bigger."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/reduce-screen-recording-size-on-mac","url":"https://yummyorange.com/reduce-screen-recording-size-on-mac","name":"Screen recording too big on Mac? 4 ways – YummyOrange","description":"Make a Mac screen recording smaller: trim the dead start and end, export at 1080p or 720p, or compress to a size in MB. Built-in ways and a free app.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-12-05","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://yummyorange.com/assets/guides/reduce-screen-recording-size-on-mac.webp","width":800,"height":500,"caption":"The Tools wheel open under a dragged screen recording, the pointer on Compress, with Compress To, Trim, Crop and the other video tools around it."}}</script>
 </head>
 <body>
@@ -48,62 +48,63 @@
   <nav class="crumbs" aria-label="Breadcrumb"><a href="guides">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Video and audio</span></nav>
   <h1>Make a screen recording smaller on a Mac</h1>
   <p class="doc-meta">Last changed <time datetime="2026-12-05">5 December 2026</time></p>
-  <p class="doc-lede">To make a screen recording smaller on a Mac, trim the dead start and end, then save a lower-resolution copy. In YummyOrange, drag the recording, press <strong>⌘ Command</strong> and let go on <strong>Trim…</strong>, then on <strong>Compress</strong> for an MP4 at most 1080p, or <strong>Compress to…</strong> for a size in MB. QuickTime Player and Finder can export smaller copies too.</p>
+  <p class="doc-lede">To make a screen recording smaller on a Mac, trim the dead start and end, then compress it: an MP4 at most 1080p, or a size in MB.</p>
   <div class="guide-cta">
     <a class="btn" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download YummyOrange</span></a>
     <p>Free and open source (MIT) · macOS 13 Ventura or later · Apple silicon · about 7 MB</p>
   </div>
-  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/reduce-screen-recording-size-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/reduce-screen-recording-size-on-mac.webp" width="800" height="500" alt="The Tools wheel open under a dragged screen recording, the pointer on Compress, with Compress To, Trim, Crop and the other video tools around it." decoding="async"></picture></span></figure>
+  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/reduce-screen-recording-size-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/reduce-screen-recording-size-on-mac.webp" width="800" height="500" alt="The Tools wheel open under a dragged screen recording, the pointer on Compress, with Compress To, Trim, Crop and the other video tools around it." decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/reduce-screen-recording-size-on-mac.mp4" data-dark-src="assets/guides/reduce-screen-recording-size-on-mac-dark.mp4" data-start="3.58"></video><button class="video-toggle gt-toggle" type="button" hidden>Pause</button></span></figure>
 
   <h2>How to make a screen recording smaller on a Mac</h2>
   <ol class="steps">
-    <li>Open YummyOrange from the menu bar.</li>
-    <li>Start dragging the recording, press <strong>⌘ Command</strong> and let go on <strong>Trim…</strong>.</li>
-    <li>Move the playhead and click <strong>Set Start</strong> and <strong>Set End</strong> (or press I and O), then save. “name trimmed.mov” appears beside it.</li>
-    <li>Drag the trimmed copy, press <strong>⌘ Command</strong> and let go on <strong>Compress</strong>, or on <strong>Compress to…</strong> and type a size in MB.</li>
-    <li>The smaller MP4 is saved next to it. The original recording stays as it was.</li>
+    <li>Drag the recording, press <strong>⌘ Command</strong>, let go on <strong>Trim…</strong>.</li>
+    <li>Set the start and end with <strong>I</strong> and <strong>O</strong>, then save.</li>
+    <li>Drag the trimmed copy, press <strong>⌘ Command</strong>, let go on <strong>Compress</strong>.</li>
+    <li>Or let go on <strong>Compress to…</strong> and type a size in MB.</li>
+    <li>The smaller MP4 is saved beside it; the original is unchanged.</li>
   </ol>
 
-  <h2>Four ways, and when to use each</h2>
+  <figure class="guide-meme"><picture><source srcset="assets/guides/reduce-screen-recording-size-on-mac-meme-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/reduce-screen-recording-size-on-mac-meme.webp" width="600" height="427" alt="A chat. Me: Why is my screen recording so big? Screenshot app: Apple doesn’t publish my bitrate. Me: The last bit is me finding Stop. YummyOrange: Trim… it off. Then Compress." loading="lazy" decoding="async"></picture></figure>
+
+  <h2>Other ways on a Mac</h2>
   <div class="guide-table-wrap"><table class="guide-table guide-ways">
     <thead><tr><th scope="col">Way</th><th scope="col">How, and when it fits</th></tr></thead>
     <tbody>
-      <tr><th scope="row">QuickTime Player</th><td>Choose <strong>Edit › Trim</strong> and drag the yellow handles to cut the dead ends (<a href="https://support.apple.com/guide/quicktime-player/qtpf2115f6fd/mac">Apple’s guide</a>). Then <strong>File › Export As › 1080p</strong> or <strong>720p</strong> for a smaller .mov; 1080p can also be HEVC (<a href="https://support.apple.com/guide/quicktime-player/qtp20e395859/mac">Apple’s guide</a>). Good for one recording.</td></tr>
-      <tr><th scope="row">Finder</th><td>Control-click the recording and choose <strong>Services › Encode Selected Video Files</strong>, then a lower resolution from the Setting menu. HEVC gives smaller files than H.264 at the same quality, says <a href="https://support.apple.com/en-us/116944">Apple</a>. See <a href="https://support.apple.com/guide/quicktime-player/qtp797f6599f/mac">Apple’s automation tips</a>.</td></tr>
-      <tr><th scope="row">YummyOrange Compress</th><td>Drag, press <strong>⌘ Command</strong>, let go on <strong>Compress</strong>. An H.264 MP4 at most 1080p on its shorter side, sound at 128 kb/s or less. If the copy wouldn’t be smaller, it isn’t kept.</td></tr>
-      <tr><th scope="row">YummyOrange Compress to…</th><td>For a size you need, such as an email or Discord limit: type it in MB, and the copy is never bigger. The picture is made smaller only when the size calls for it.</td></tr>
+      <tr><th scope="row">QuickTime Player</th><td>Built in. <strong>Edit › Trim</strong>, then <strong>File › Export As › 720p</strong> for a <a href="https://support.apple.com/guide/quicktime-player/qtp20e395859/mac">smaller .mov</a>.</td></tr>
+      <tr><th scope="row">Finder</th><td>Built in. Control-click › <strong>Services › Encode Selected Video Files</strong>, pick a lower resolution (<a href="https://support.apple.com/guide/quicktime-player/qtp797f6599f/mac">Apple’s tips</a>).</td></tr>
+      <tr><th scope="row">Record less</th><td>Built in. <strong>⇧⌘5</strong> › <strong>Record Selected Portion</strong>, and stop as soon as you’re done (<a href="https://support.apple.com/en-us/102618">Apple’s guide</a>).</td></tr>
     </tbody>
   </table></div>
 
   <h2>More for screen recordings</h2>
   <ul class="doc-list">
     <li><strong>Crop…</strong> keeps only the part of the screen that matters.</li>
-    <li><strong>Mute</strong> drops the sound track when you recorded no voice.</li>
-    <li><strong>Redact…</strong> blurs or blacks out a name or a password for part of the video.</li>
-    <li><strong>Snapshot…</strong> saves an exact frame as a picture; <strong>⇧ Shift</strong> converts the recording to MP4 or GIF.</li>
+    <li><strong>Mute</strong> drops the sound if you recorded no voice.</li>
+    <li><strong>Redact…</strong> blurs or blacks out a name or password.</li>
+    <li><strong>Snapshot…</strong> saves an exact frame as a picture.</li>
   </ul>
 
   <h2>Questions</h2>
   <div class="faq">
     <details>
       <summary>Why are Mac screen recordings so big?</summary>
-      <p>Apple doesn’t publish the bitrate Screenshot records at. What it does say is that recordings are .mov files, H.264 for SDR or HEVC for HDR on supported Macs with macOS Tahoe 26 or later (<a href="https://support.apple.com/en-us/102618">Apple’s guide</a>). The length and the resolution of the copy you send are what you can change.</p>
+      <p>Apple doesn’t publish the bitrate. Recordings are .mov files (<a href="https://support.apple.com/en-us/102618">Apple’s guide</a>). What you can change is the length and the resolution.</p>
     </details>
     <details>
       <summary>Should I trim or compress first?</summary>
-      <p>Trim first. Compress to… shares the size out over the length, so a shorter recording gets more for each second and looks sharper.</p>
+      <p>Trim first. <strong>Compress to…</strong> shares the size over the length, so a shorter recording looks sharper.</p>
     </details>
     <details>
-      <summary>Will the text on screen stay readable?</summary>
-      <p>Compress keeps up to 1080 pixels on the shorter side, so a recording that size or smaller keeps its frame. Compress to… shrinks the frame only when the size is too small for it, and then small text can blur: trim first, or choose a bigger size.</p>
+      <summary>Will the text stay readable?</summary>
+      <p><strong>Compress</strong> keeps up to 1080 pixels on the shorter side. <strong>Compress to…</strong> shrinks the frame only if needed; then small text can blur.</p>
     </details>
     <details>
-      <summary>Can I record less to begin with?</summary>
-      <p>Yes. Press <strong>⇧⌘5</strong> and choose <strong>Record Selected Portion</strong> to record only part of the screen, and stop as soon as you’re done. See <a href="https://support.apple.com/en-us/102618">Apple’s guide to recording the screen</a>.</p>
+      <summary>Compress or Compress to…?</summary>
+      <p><strong>Compress</strong>: an H.264 MP4, at most 1080p, sound 128 kb/s or less, kept only if smaller. <strong>Compress to…</strong>: the size you type, never bigger.</p>
     </details>
     <details>
       <summary>Is it free?</summary>
-      <p>Yes, free and open source under the MIT licence, with <a href="https://github.com/furqan4545/yummyorange">its code on GitHub</a>.</p>
+      <p>Yes. Free and open source (MIT), <a href="https://github.com/furqan4545/yummyorange">code on GitHub</a>.</p>
     </details>
   </div>
 

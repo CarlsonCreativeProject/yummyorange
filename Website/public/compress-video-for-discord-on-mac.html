@@ -25,7 +25,7 @@
   <script src="js/config.js"></script>
   <script src="js/analytics.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Compress a video for Discord on a Mac","item":"https://yummyorange.com/compress-video-for-discord-on-mac"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is Discord’s file size limit?","acceptedAnswer":{"@type":"Answer","text":"In December 2026, Discord’s File Attachments FAQ says 20MB for accounts without Nitro (raised from 10MB in August 2026), 50MB with Nitro Basic and up to 1GB with Nitro. Older guides still say 8, 10 or 25 MB."}},{"@type":"Question","name":"Why type 19 and not 20?","acceptedAnswer":{"@type":"Answer","text":"YummyOrange never saves a file bigger than the number you type, and counts a megabyte as 1,000,000 bytes, as Finder does. Discord doesn’t say how it counts, so 19 leaves a little room."}},{"@type":"Question","name":"Discord says my file is too large, but my phone used to send it. Why?","acceptedAnswer":{"@type":"Answer","text":"Discord now checks the size before compressing, on desktop and on mobile, so its FAQ says Android users may hit the limit more often. Compress the video on your Mac first."}},{"@type":"Question","name":"Will it look worse?","acceptedAnswer":{"@type":"Answer","text":"It depends on the length. The picture gets what the size allows for each second, so a long clip at 19 MB looks softer than a short one. The frame is made smaller only when it must be, and the frame rate stays. Trim it to the moment first."}},{"@type":"Question","name":"What if it can’t fit?","acceptedAnswer":{"@type":"Answer","text":"YummyOrange says “Couldn’t get this below 19 MB” and how small it got, and saves nothing. Trim it, split it into parts, or share a link."}},{"@type":"Question","name":"Can Discord take the MP4?","acceptedAnswer":{"@type":"Answer","text":"Yes. It’s H.264 video with AAC sound, and Discord’s page lists MP4 encoded with H264 among the files you can upload."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes, free and open source under the MIT licence, with its code on GitHub."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is Discord’s file size limit?","acceptedAnswer":{"@type":"Answer","text":"In December 2026, Discord’s FAQ says 20 MB without Nitro, 50 MB with Nitro Basic, up to 1 GB with Nitro."}},{"@type":"Question","name":"Why type 19 and not 20?","acceptedAnswer":{"@type":"Answer","text":"YummyOrange never goes over the number you type, counting 1 MB as 1,000,000 bytes. Discord doesn’t say how it counts."}},{"@type":"Question","name":"Discord says my file is too large, but my phone used to send it. Why?","acceptedAnswer":{"@type":"Answer","text":"Discord now checks size before compressing, on mobile too. Its FAQ: Android users may hit the limit more often."}},{"@type":"Question","name":"What if it can’t fit?","acceptedAnswer":{"@type":"Answer","text":"It says “Couldn’t get this below 19 MB” and how small it got, and saves nothing. Trim, split or share a link."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/compress-video-for-discord-on-mac","url":"https://yummyorange.com/compress-video-for-discord-on-mac","name":"Compress video for Discord on Mac (20 MB) – YummyOrange","description":"Discord file too large? Make a video fit Discord’s 20 MB upload limit on a Mac: type 19 in Compress to… for an MP4 under it. Nitro and links too.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-12-05","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://yummyorange.com/assets/guides/compress-video-for-discord-on-mac.webp","width":800,"height":500,"caption":"The Tools wheel open under a dragged video clip, the pointer on Compress To, with Compress, Trim, Split and the other video tools around it."}}</script>
 </head>
 <body>
@@ -48,69 +48,63 @@
   <nav class="crumbs" aria-label="Breadcrumb"><a href="guides">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Video and audio</span></nav>
   <h1>Compress a video for Discord on a Mac</h1>
   <p class="doc-meta">Last changed <time datetime="2026-12-05">5 December 2026</time></p>
-  <p class="doc-lede">To make a video small enough for Discord on a Mac, drag it, press <strong>⌘ Command</strong>, let go on <strong>Compress to…</strong> in YummyOrange and type 19. You get an MP4 under Discord’s 20 MB limit, made on your Mac. In December 2026, Discord allows 20MB per file without Nitro, 50MB with Nitro Basic and up to 1GB with Nitro.</p>
+  <p class="doc-lede">To get a video under Discord’s <a href="https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ">20 MB limit</a> (no Nitro, December 2026), drag it, press <strong>⌘ Command</strong>, let go on <strong>Compress to…</strong> and type 19.</p>
   <div class="guide-cta">
     <a class="btn" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download YummyOrange</span></a>
     <p>Free and open source (MIT) · macOS 13 Ventura or later · Apple silicon · about 7 MB</p>
   </div>
-  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/compress-video-for-discord-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/compress-video-for-discord-on-mac.webp" width="800" height="500" alt="The Tools wheel open under a dragged video clip, the pointer on Compress To, with Compress, Trim, Split and the other video tools around it." decoding="async"></picture></span></figure>
+  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/compress-video-for-discord-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/compress-video-for-discord-on-mac.webp" width="800" height="500" alt="The Tools wheel open under a dragged video clip, the pointer on Compress To, with Compress, Trim, Split and the other video tools around it." decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/compress-video-for-discord-on-mac.mp4" data-dark-src="assets/guides/compress-video-for-discord-on-mac-dark.mp4" data-start="3.57"></video><button class="video-toggle gt-toggle" type="button" hidden>Pause</button></span></figure>
 
   <h2>How to compress a video for Discord on a Mac</h2>
   <ol class="steps">
     <li>Open YummyOrange from the menu bar.</li>
-    <li>Start dragging the video and press <strong>⌘ Command</strong>.</li>
-    <li>Let go on <strong>Compress to…</strong> and type <strong>19</strong> (or 49 with Nitro Basic). Click <strong>Compress</strong>.</li>
-    <li>“name compressed.mp4” is saved beside the original. Drag it into Discord.</li>
+    <li>Drag the video and press <strong>⌘ Command</strong>.</li>
+    <li>Let go on <strong>Compress to…</strong>, type <strong>19</strong> (49 with Nitro Basic).</li>
+    <li>Click <strong>Compress</strong>. Drag “name compressed.mp4” into Discord.</li>
   </ol>
 
-  <h2>Five ways, and when to use each</h2>
+  <figure class="guide-meme"><picture><source srcset="assets/guides/compress-video-for-discord-on-mac-meme-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/compress-video-for-discord-on-mac-meme.webp" width="600" height="427" alt="A chat. Me: Sending my 60 MB clip. Discord: Too large. 20 MB without Nitro. Me: Not buying Nitro for one clip. YummyOrange: Compress to… 19. Never over that." loading="lazy" decoding="async"></picture></figure>
+
+  <h2>Other ways</h2>
   <div class="guide-table-wrap"><table class="guide-table guide-ways">
     <thead><tr><th scope="col">Way</th><th scope="col">How, and when it fits</th></tr></thead>
     <tbody>
-      <tr><th scope="row">QuickTime Player</th><td><strong>File › Export As › 720p</strong> or <strong>480p</strong> makes a smaller .mov (<a href="https://support.apple.com/guide/quicktime-player/qtp20e395859/mac">Apple’s guide</a>). There’s no size to aim for, so a long clip can still be over the limit; check it in Finder.</td></tr>
-      <tr><th scope="row">Nitro</th><td>Raises the limit to 50MB with Nitro Basic or up to 1GB with Nitro, says <a href="https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ">Discord’s File Attachments FAQ</a>. A paid subscription; worth it if you post big files often.</td></tr>
-      <tr><th scope="row">A cloud link</th><td>Put the video in iCloud Drive or Google Drive, share a link and paste it into the chat. Full quality and no size limit from Discord, but people open it outside Discord.</td></tr>
-      <tr><th scope="row">A website</th><td>Online compressors work in any browser, but many upload your video to their server to compress it. Check before using one for anything private.</td></tr>
-      <tr><th scope="row">YummyOrange</th><td>Drag, press <strong>⌘ Command</strong>, let go on <strong>Compress to…</strong> and type the limit. Each try is measured, and only an MP4 at or under that size is saved. Nothing is uploaded; several videos at once.</td></tr>
+      <tr><th scope="row">QuickTime Player</th><td><strong>File › Export As › 720p</strong> or <strong>480p</strong>. No size target; check the size. <a href="https://support.apple.com/guide/quicktime-player/qtp20e395859/mac">Apple’s guide</a>.</td></tr>
+      <tr><th scope="row">A cloud link</th><td>Share an iCloud Drive or Google Drive link. Full quality, but it opens outside Discord.</td></tr>
+      <tr><th scope="row">Nitro</th><td>Paid. In December 2026, 50 MB with Nitro Basic, up to 1 GB with Nitro. <a href="https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ">Discord’s FAQ</a>.</td></tr>
+      <tr><th scope="row">A website</th><td>Works in any browser, but many upload your video. Check first for anything private.</td></tr>
     </tbody>
   </table></div>
 
   <h2>More for clips you share</h2>
   <ul class="doc-list">
-    <li><strong>Trim…</strong> cuts the clip to the moment; a shorter clip fits at a better quality.</li>
-    <li><strong>Split…</strong> cuts a long video into parts that each fit.</li>
-    <li><strong>Crop…</strong>, <strong>Speed…</strong> and <strong>Mute</strong>, or <strong>⇧ Shift</strong> and <strong>GIF</strong> for a short loop.</li>
+    <li><strong>Trim…</strong> to the moment: better quality at the same size.</li>
+    <li><strong>Split…</strong> a long video into parts that each fit.</li>
+    <li><strong>Crop…</strong>, <strong>Speed…</strong> and <strong>Mute</strong>.</li>
+    <li><strong>⇧ Shift</strong> › <strong>GIF</strong> for a short loop.</li>
   </ul>
 
   <h2>Questions</h2>
   <div class="faq">
     <details>
       <summary>What is Discord’s file size limit?</summary>
-      <p>In December 2026, <a href="https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ">Discord’s File Attachments FAQ</a> says 20MB for accounts without Nitro (raised from 10MB in August 2026), 50MB with Nitro Basic and up to 1GB with Nitro. Older guides still say 8, 10 or 25 MB.</p>
+      <p>In December 2026, <a href="https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ">Discord’s FAQ</a> says 20 MB without Nitro, 50 MB with Nitro Basic, up to 1 GB with Nitro.</p>
     </details>
     <details>
       <summary>Why type 19 and not 20?</summary>
-      <p>YummyOrange never saves a file bigger than the number you type, and counts a megabyte as 1,000,000 bytes, as Finder does. Discord doesn’t say how it counts, so 19 leaves a little room.</p>
+      <p>YummyOrange never goes over the number you type, counting 1 MB as 1,000,000 bytes. Discord doesn’t say how it counts.</p>
     </details>
     <details>
       <summary>Discord says my file is too large, but my phone used to send it. Why?</summary>
-      <p>Discord now checks the size before compressing, on desktop and on mobile, so <a href="https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ">its FAQ</a> says Android users may hit the limit more often. Compress the video on your Mac first.</p>
-    </details>
-    <details>
-      <summary>Will it look worse?</summary>
-      <p>It depends on the length. The picture gets what the size allows for each second, so a long clip at 19 MB looks softer than a short one. The frame is made smaller only when it must be, and the frame rate stays. Trim it to the moment first.</p>
+      <p>Discord now checks size before compressing, on mobile too. <a href="https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ">Its FAQ</a>: Android users may hit the limit more often.</p>
     </details>
     <details>
       <summary>What if it can’t fit?</summary>
-      <p>YummyOrange says “Couldn’t get this below 19 MB” and how small it got, and saves nothing. Trim it, split it into parts, or share a link.</p>
-    </details>
-    <details>
-      <summary>Can Discord take the MP4?</summary>
-      <p>Yes. It’s H.264 video with AAC sound, and <a href="https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ">Discord’s page</a> lists MP4 encoded with H264 among the files you can upload.</p>
+      <p>It says “Couldn’t get this below 19 MB” and how small it got, and saves nothing. Trim, split or share a link.</p>
     </details>
     <details>
       <summary>Is it free?</summary>
-      <p>Yes, free and open source under the MIT licence, with <a href="https://github.com/furqan4545/yummyorange">its code on GitHub</a>.</p>
+      <p>Yes. Free and open source (MIT), <a href="https://github.com/furqan4545/yummyorange">code on GitHub</a>.</p>
     </details>
   </div>
 

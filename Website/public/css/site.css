@@ -635,11 +635,15 @@ h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
 .guide-table td { color: var(--text-2); }
 .guides-home .guide-tiles { margin-top: 28px; }
 .guide-tile:focus-visible { border-radius: 14px; }
-/* A guide's own still, under its download button: the job, shown once, without the loop. */
+/* A guide's own picture, under its download button: the job as a loop over its still, with Pause in the corner. */
 .guide-figure { margin-top: 32px; }
 .guide-figure .gt-media { border-radius: var(--radius-card); }
+.guide-figure .gt-toggle { z-index: 1; }
 /* "Ways" tables name a way in a short first column and say when it fits in the second. */
 .guide-ways tbody th { width: 26%; }
+/* The meme: a picture of a short chat, drawn 600 pt wide, never wider than that. */
+.guide-meme { margin-top: 28px; max-width: 600px; }
+.guide-meme img { display: block; width: 100%; height: auto; border-radius: 24px; }
 
 /* ---------- From a link (LinkDownload.swift, simulated) ----------
    The Clothesline's desk (wall, menu bar, notch, string, polaroids) with a browser window on it. The address is the

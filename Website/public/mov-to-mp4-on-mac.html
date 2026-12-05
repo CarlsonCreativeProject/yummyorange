@@ -25,7 +25,7 @@
   <script src="js/config.js"></script>
   <script src="js/analytics.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Convert MOV to MP4 on a Mac","item":"https://yummyorange.com/mov-to-mp4-on-mac"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I just rename .mov to .mp4?","acceptedAnswer":{"@type":"Answer","text":"Only when the video is H.264. Apple’s guide says to check the codec in Get Info first. iPhone videos are often HEVC (H.265), and those need a real conversion. To have an iPhone record H.264 instead, choose Most Compatible in Settings › Camera › Formats; see Apple’s guide to HEIF and HEVC."}},{"@type":"Question","name":"Why won’t my MOV play on Windows, or upload to a website?","acceptedAnswer":{"@type":"Answer","text":"Usually because it’s HEVC, which many Windows PCs and websites can’t play. An H.264 MP4 fixes that. YummyOrange also puts the MP4’s index at the start of the file, so it can start playing online before it has fully loaded. More in why iPhone videos won’t play on Windows."}},{"@type":"Question","name":"Does converting lose quality?","acceptedAnswer":{"@type":"Answer","text":"A little, as with any re-encoding. If the MOV is already H.264, renaming it keeps the video exactly as it is."}},{"@type":"Question","name":"Do I need ffmpeg?","acceptedAnswer":{"@type":"Answer","text":"YummyOrange uses ffmpeg for video. If your Mac doesn’t have it, YummyOrange downloads its own copy from yummyorange.com once (about 12 MB) and uses that."}},{"@type":"Question","name":"Is the original changed?","acceptedAnswer":{"@type":"Answer","text":"No. The MP4 is a new file next to the MOV."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes, free and open source under the MIT licence, with its code on GitHub."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I just rename .mov to .mp4?","acceptedAnswer":{"@type":"Answer","text":"Only if it’s H.264: check File › Get Info first (Apple’s guide). iPhone videos are often HEVC and need converting."}},{"@type":"Question","name":"Why won’t my MOV play on Windows, or upload to a website?","acceptedAnswer":{"@type":"Answer","text":"Usually it’s HEVC, which many Windows PCs and websites can’t play. An H.264 MP4 fixes it. More: iPhone videos on Windows."}},{"@type":"Question","name":"Does converting lose quality?","acceptedAnswer":{"@type":"Answer","text":"A little, like any re-encode. Renaming an H.264 MOV keeps it exactly as it is."}},{"@type":"Question","name":"Do I need ffmpeg?","acceptedAnswer":{"@type":"Answer","text":"You don’t install it. If your Mac lacks ffmpeg, YummyOrange downloads its own copy once, about 12 MB, from yummyorange.com."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/mov-to-mp4-on-mac","url":"https://yummyorange.com/mov-to-mp4-on-mac","name":"Convert MOV to MP4 on Mac for free: 3 ways – YummyOrange","description":"Turn MOV screen recordings and iPhone videos into MP4 on a Mac: drag, press Shift, let go on MP4. When renaming the file works, when it doesn’t, and iMovie.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-12-05","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://yummyorange.com/assets/guides/mov-to-mp4-on-mac.webp","width":800,"height":500,"caption":"The Convert wheel open under a dragged video, the pointer on MP4, with MKV, WebM, AVI, WMV, GIF, MP3, M4A and WMA around it."}}</script>
 </head>
 <body>
@@ -48,70 +48,69 @@
   <nav class="crumbs" aria-label="Breadcrumb"><a href="guides">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Video and audio</span></nav>
   <h1>Convert MOV to MP4 on a Mac</h1>
   <p class="doc-meta">Last changed <time datetime="2026-12-05">5 December 2026</time></p>
-  <p class="doc-lede">To convert a MOV to MP4 on a Mac, drag it, press <strong>⇧ Shift</strong> and let go on <strong>MP4</strong> in YummyOrange. You get an H.264 MP4, the kind of video almost every phone, PC and website plays, saved next to the original. Apple’s own ways are renaming the file, which only works for H.264 videos, and exporting from iMovie. <strong>MOV</strong> is Apple’s QuickTime format; iPhones and Mac screen recordings save video as MOV.</p>
+  <p class="doc-lede">To convert MOV to MP4, drag it, press <strong>⇧ Shift</strong> and let go on <strong>MP4</strong> in YummyOrange. You get an H.264 MP4 that almost every phone, PC and website plays.</p>
   <div class="guide-cta">
     <a class="btn" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download YummyOrange</span></a>
     <p>Free and open source (MIT) · macOS 13 Ventura or later · Apple silicon · about 7 MB</p>
   </div>
-  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/mov-to-mp4-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/mov-to-mp4-on-mac.webp" width="800" height="500" alt="The Convert wheel open under a dragged video, the pointer on MP4, with MKV, WebM, AVI, WMV, GIF, MP3, M4A and WMA around it." decoding="async"></picture></span></figure>
+  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/mov-to-mp4-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/mov-to-mp4-on-mac.webp" width="800" height="500" alt="The Convert wheel open under a dragged video, the pointer on MP4, with MKV, WebM, AVI, WMV, GIF, MP3, M4A and WMA around it." decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/mov-to-mp4-on-mac.mp4" data-dark-src="assets/guides/mov-to-mp4-on-mac-dark.mp4" data-start="3.95"></video><button class="video-toggle gt-toggle" type="button" hidden>Pause</button></span></figure>
 
   <h2>How to convert MOV to MP4 on a Mac</h2>
   <ol class="steps">
     <li>Open YummyOrange from the menu bar.</li>
-    <li>Start dragging the video and press <strong>⇧ Shift</strong>.</li>
+    <li>Drag the video and press <strong>⇧ Shift</strong>.</li>
     <li>Let go on <strong>MP4</strong>. “name.mp4” is saved beside the original.</li>
   </ol>
 
-  <h2>Three ways, and when to use each</h2>
+  <figure class="guide-meme"><picture><source srcset="assets/guides/mov-to-mp4-on-mac-meme-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/mov-to-mp4-on-mac-meme.webp" width="600" height="453" alt="A chat. Me: Can I just rename .mov to .mp4? Apple’s guide: Only if it’s H.264. My iPhone video: I’m HEVC. YummyOrange: ⇧ Shift, MP4. Now it’s H.264." loading="lazy" decoding="async"></picture></figure>
+
+  <h2>Three ways on a Mac</h2>
   <div class="guide-table-wrap"><table class="guide-table guide-ways">
     <thead><tr><th scope="col">Way</th><th scope="col">How, and when it fits</th></tr></thead>
     <tbody>
-      <tr><th scope="row">YummyOrange</th><td>Drag, press <strong>⇧ Shift</strong>, let go on <strong>MP4</strong>. Converts MOVs, including iPhone videos in HEVC (H.265), to H.264 video with AAC sound on the Mac’s own video encoder. Several videos at once.</td></tr>
-      <tr><th scope="row">Rename to .mp4</th><td>Apple’s quick way: if <strong>File › Get Info</strong> lists H.264 among the codecs, change the extension to .mp4. Nothing is re-encoded, so it’s instant, but it doesn’t work for HEVC videos. See <a href="https://support.apple.com/en-us/120755">Apple’s guide to converting MOV to MP4</a>.</td></tr>
-      <tr><th scope="row">iMovie</th><td>Add the clip to a new movie, then choose <strong>Share › Export File</strong>. Lets you lower the resolution, for example from 4K to 1080p, and the quality to make the file smaller, in more steps.</td></tr>
+      <tr><th scope="row">Rename to .mp4</th><td>If <strong>File › Get Info</strong> lists H.264, change the extension. Instant; not for HEVC. <a href="https://support.apple.com/en-us/120755">Apple’s guide</a>.</td></tr>
+      <tr><th scope="row">iMovie</th><td>Add the clip to a movie, then <strong>Share › Export File</strong>. Can lower resolution and quality; more steps.</td></tr>
+      <tr><th scope="row">YummyOrange</th><td>Drag, <strong>⇧ Shift</strong>, <strong>MP4</strong>. Turns MOVs, HEVC included, into H.264 with AAC sound. Several at once.</td></tr>
     </tbody>
   </table></div>
 
-  <h2>More you can do with a video</h2>
+  <h2>More with a video</h2>
   <ul class="doc-list">
-    <li>Convert to <strong>MKV</strong>, <strong>WebM</strong>, <strong>AVI</strong>, <strong>WMV</strong>, <strong>GIF</strong>, or just its sound as <strong>MP3</strong>, <strong>M4A</strong> or <strong>WMA</strong>.</li>
-    <li>With <strong>⌘ Command</strong>: <strong>Compress</strong> or <strong>Compress to…</strong> a size, <strong>Trim…</strong>, <strong>Split…</strong>, <strong>Crop…</strong>, <strong>Speed…</strong>, <strong>Mute</strong>, <strong>Extract Audio</strong>, <strong>Snapshot…</strong> of a frame.</li>
-    <li><strong>Merge</strong> two or more videos into one file.</li>
+    <li>Convert to <strong>MKV</strong>, <strong>WebM</strong>, <strong>AVI</strong>, <strong>WMV</strong> or <a href="video-to-gif-on-mac"><strong>GIF</strong></a>.</li>
+    <li>Just the sound: <strong>MP3</strong>, <strong>M4A</strong> or <strong>WMA</strong>.</li>
+    <li><strong>⌘ Command</strong>: <strong>Compress</strong>, <strong>Trim…</strong>, <strong>Split…</strong>, <strong>Crop…</strong>, <strong>Speed…</strong>, <strong>Mute</strong>.</li>
+    <li><strong>Merge</strong> two or more videos into one.</li>
   </ul>
 
   <h2>Questions</h2>
   <div class="faq">
     <details>
       <summary>Can I just rename .mov to .mp4?</summary>
-      <p>Only when the video is H.264. <a href="https://support.apple.com/en-us/120755">Apple’s guide</a> says to check the codec in Get Info first. iPhone videos are often HEVC (H.265), and those need a real conversion. To have an iPhone record H.264 instead, choose Most Compatible in Settings › Camera › Formats; see <a href="https://support.apple.com/en-us/116944">Apple’s guide to HEIF and HEVC</a>.</p>
+      <p>Only if it’s H.264: check <strong>File › Get Info</strong> first (<a href="https://support.apple.com/en-us/120755">Apple’s guide</a>). iPhone videos are often HEVC and need converting.</p>
     </details>
     <details>
       <summary>Why won’t my MOV play on Windows, or upload to a website?</summary>
-      <p>Usually because it’s HEVC, which many Windows PCs and websites can’t play. An H.264 MP4 fixes that. YummyOrange also puts the MP4’s index at the start of the file, so it can start playing online before it has fully loaded. More in <a href="iphone-video-wont-play-on-windows">why iPhone videos won’t play on Windows</a>.</p>
+      <p>Usually it’s HEVC, which many Windows PCs and websites can’t play. An H.264 MP4 fixes it. More: <a href="iphone-video-wont-play-on-windows">iPhone videos on Windows</a>.</p>
     </details>
     <details>
       <summary>Does converting lose quality?</summary>
-      <p>A little, as with any re-encoding. If the MOV is already H.264, renaming it keeps the video exactly as it is.</p>
+      <p>A little, like any re-encode. Renaming an H.264 MOV keeps it exactly as it is.</p>
     </details>
     <details>
       <summary>Do I need ffmpeg?</summary>
-      <p>YummyOrange uses ffmpeg for video. If your Mac doesn’t have it, YummyOrange downloads its own copy from yummyorange.com once (about 12 MB) and uses that.</p>
-    </details>
-    <details>
-      <summary>Is the original changed?</summary>
-      <p>No. The MP4 is a new file next to the MOV.</p>
+      <p>You don’t install it. If your Mac lacks ffmpeg, YummyOrange downloads its own copy once, about 12 MB, from yummyorange.com.</p>
     </details>
     <details>
       <summary>Is it free?</summary>
-      <p>Yes, free and open source under the MIT licence, with <a href="https://github.com/furqan4545/yummyorange">its code on GitHub</a>.</p>
+      <p>Yes. Free and open source (MIT), <a href="https://github.com/furqan4545/yummyorange">code on GitHub</a>.</p>
     </details>
   </div>
 
   <h2>More guides</h2>
   <ul class="guide-tiles" role="list">
+    <li><a class="guide-tile" href="video-to-gif-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/video-to-gif-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/video-to-gif-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/video-to-gif-on-mac.mp4" data-dark-src="assets/guides/video-to-gif-on-mac-dark.mp4" data-start="3.68"></video></span><span class="gt-title">Video to GIF</span></a></li>
     <li><a class="guide-tile" href="iphone-video-wont-play-on-windows"><span class="gt-media"><picture><source srcset="assets/guides/iphone-video-wont-play-on-windows-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/iphone-video-wont-play-on-windows.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/iphone-video-wont-play-on-windows.mp4" data-dark-src="assets/guides/iphone-video-wont-play-on-windows-dark.mp4" data-start="3.7"></video></span><span class="gt-title">iPhone video on Windows</span></a></li>
     <li><a class="guide-tile" href="convert-video-to-mp4-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/convert-video-to-mp4-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/convert-video-to-mp4-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/convert-video-to-mp4-on-mac.mp4" data-dark-src="assets/guides/convert-video-to-mp4-on-mac-dark.mp4" data-start="3.58"></video></span><span class="gt-title">Video to MP4</span></a></li>
-    <li><a class="guide-tile" href="trim-video-on-mac"><span class="gt-media"><picture><source srcset="assets/guides/trim-video-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/trim-video-on-mac.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/trim-video-on-mac.mp4" data-dark-src="assets/guides/trim-video-on-mac-dark.mp4" data-start="5.94"></video></span><span class="gt-title">Trim a video</span></a></li>
   </ul>
   <p class="guide-all"><a href="guides">All guides</a></p>
 </main>

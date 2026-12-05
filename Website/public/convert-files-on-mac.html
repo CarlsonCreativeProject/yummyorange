@@ -25,7 +25,7 @@
   <script src="js/config.js"></script>
   <script src="js/analytics.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Convert any file on your Mac","item":"https://yummyorange.com/convert-files-on-mac"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I convert many files at once?","acceptedAnswer":{"@type":"Answer","text":"Yes. Select them and drag them together. For a mix of kinds, the wheel offers the formats every file can reach."}},{"@type":"Question","name":"Do I need to install anything else?","acceptedAnswer":{"@type":"Answer","text":"No. Audio and video use ffmpeg; if your Mac doesn’t have it, YummyOrange downloads its own copy from yummyorange.com once (about 12 MB). Saving pictures as WebP works the same way."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes, everything except downloads from links runs on your Mac with no internet."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need to install anything else?","acceptedAnswer":{"@type":"Answer","text":"No. Audio and video use ffmpeg; if your Mac lacks it, YummyOrange downloads its own copy once, about 12 MB. WebP works the same way."}},{"@type":"Question","name":"Does it work offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. Everything except downloads from links runs on your Mac with no internet."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/convert-files-on-mac","url":"https://yummyorange.com/convert-files-on-mac","name":"Free file converter for Mac: image, video, PDF – YummyOrange","description":"Convert images, video, audio, PDFs, documents, ebooks and subtitles on your Mac: drag a file, press Shift, let go on a format. Free, open source, offline.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-11-28","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"}}</script>
 </head>
 <body>
@@ -48,7 +48,7 @@
   <nav class="crumbs" aria-label="Breadcrumb"><a href="guides">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Converting</span></nav>
   <h1>Convert any file on your Mac</h1>
   <p class="doc-meta">Last changed <time datetime="2026-11-28">28 November 2026</time></p>
-  <p class="doc-lede">YummyOrange converts images, video, audio, PDFs, documents, ebooks, slides, spreadsheets and subtitles on your Mac. Drag a file, press <strong>⇧ Shift</strong> and drop it on the format you want; the new file is saved next to the original, which is never changed. It’s free and open source, and nothing is uploaded.</p>
+  <p class="doc-lede">YummyOrange converts images, video, audio, PDFs, documents, ebooks, slides, spreadsheets and subtitles on your Mac, for free. Nothing is uploaded; the original is never changed.</p>
   <div class="guide-cta">
     <a class="btn" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download YummyOrange</span></a>
     <p>Free and open source (MIT) · macOS 13 Ventura or later · Apple silicon · about 7 MB</p>
@@ -56,10 +56,22 @@
 
   <h2>How to convert a file on a Mac</h2>
   <ol class="steps">
-    <li>Open YummyOrange from the menu bar.</li>
-    <li>Start dragging one file, or several, and press <strong>⇧ Shift</strong>. The Convert wheel shows the formats your files can become.</li>
-    <li>Let go on a format. The new files are saved next to the originals as “name.ext” (or “name 2.ext” if that name is taken).</li>
+    <li>Drag a file and press <strong>⇧ Shift</strong>.</li>
+    <li>Let go on the format you want.</li>
+    <li>“name.ext” appears beside the original, or “name 2.ext” if taken.</li>
   </ol>
+
+  <figure class="guide-meme"><picture><source srcset="assets/guides/convert-files-on-mac-meme-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/convert-files-on-mac-meme.webp" width="600" height="358" alt="A chat. Me: DOCX to PDF, on a plane. Wi-Fi: Connecting… YummyOrange: ⇧ Shift, PDF. No internet needed." loading="lazy" decoding="async"></picture></figure>
+
+  <h2>Several files, a mix, or a link</h2>
+  <div class="guide-table-wrap"><table class="guide-table guide-ways">
+    <thead><tr><th scope="col">Way</th><th scope="col">How, and when it fits</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Several files</th><td>Select them and drag them together. Each new file lands beside its original.</td></tr>
+      <tr><th scope="row">A mix of kinds</th><td>The wheel offers only the formats every file can reach.</td></tr>
+      <tr><th scope="row">A link</th><td>From YouTube, X, Instagram, TikTok or Threads, saved as MP4, MP3, M4A or WAV.</td></tr>
+    </tbody>
+  </table></div>
 
   <h2>Every format, at a glance</h2>
   <div class="guide-table-wrap"><table class="guide-table">
@@ -82,16 +94,16 @@
   <h2>Questions</h2>
   <div class="faq">
     <details>
-      <summary>Can I convert many files at once?</summary>
-      <p>Yes. Select them and drag them together. For a mix of kinds, the wheel offers the formats every file can reach.</p>
-    </details>
-    <details>
       <summary>Do I need to install anything else?</summary>
-      <p>No. Audio and video use ffmpeg; if your Mac doesn’t have it, YummyOrange downloads its own copy from yummyorange.com once (about 12 MB). Saving pictures as WebP works the same way.</p>
+      <p>No. Audio and video use ffmpeg; if your Mac lacks it, YummyOrange downloads its own copy once, about 12 MB. WebP works the same way.</p>
     </details>
     <details>
       <summary>Does it work offline?</summary>
-      <p>Yes, everything except downloads from links runs on your Mac with no internet.</p>
+      <p>Yes. Everything except downloads from links runs on your Mac with no internet.</p>
+    </details>
+    <details>
+      <summary>Is it free?</summary>
+      <p>Yes. Free and open source (MIT), <a href="https://github.com/furqan4545/yummyorange">code on GitHub</a>.</p>
     </details>
   </div>
 

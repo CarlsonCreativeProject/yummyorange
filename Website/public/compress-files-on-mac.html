@@ -25,7 +25,7 @@
   <script src="js/config.js"></script>
   <script src="js/analytics.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Compress files on a Mac","item":"https://yummyorange.com/compress-files-on-mac"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can it make a file fit an email limit?","acceptedAnswer":{"@type":"Answer","text":"Yes. Compress to… asks for a size in MB and makes the copy fit it. There are guides for a video too large to email, a video for Discord and a PDF under 1 MB."}},{"@type":"Question","name":"Is anything uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Compression happens on your Mac."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes, free and open source under the MIT licence."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can it make a file fit an email limit?","acceptedAnswer":{"@type":"Answer","text":"Yes. Compress to… makes the copy fit the MB you type. Guides: video for email, Discord, PDF under 1 MB."}},{"@type":"Question","name":"Is anything uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. It all happens on your Mac."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/compress-files-on-mac","url":"https://yummyorange.com/compress-files-on-mac","name":"Compress PDFs, photos and videos on Mac for free – YummyOrange","description":"Make PDFs, images, videos and audio smaller on your Mac, or shrink them to a size in MB for an email limit. Drag, press Command, drop on Compress. Free and open source.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-11-28","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"}}</script>
 </head>
 <body>
@@ -48,7 +48,7 @@
   <nav class="crumbs" aria-label="Breadcrumb"><a href="guides">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Video and audio</span></nav>
   <h1>Compress files on a Mac</h1>
   <p class="doc-meta">Last changed <time datetime="2026-11-28">28 November 2026</time></p>
-  <p class="doc-lede">Drag a file, press <strong>⌘ Command</strong> and let go on <strong>Compress</strong>, or on <strong>Compress to…</strong> to hit a size in MB, such as an email attachment limit. YummyOrange saves the smaller copy next to the original, on your Mac, for free.</p>
+  <p class="doc-lede">To compress a PDF, photo or video on a Mac, drag it, press <strong>⌘ Command</strong> and let go on <strong>Compress</strong>, or <strong>Compress to…</strong> a size in MB.</p>
   <div class="guide-cta">
     <a class="btn" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download YummyOrange</span></a>
     <p>Free and open source (MIT) · macOS 13 Ventura or later · Apple silicon · about 7 MB</p>
@@ -57,32 +57,44 @@
   <h2>How to compress a file on a Mac</h2>
   <ol class="steps">
     <li>Open YummyOrange from the menu bar.</li>
-    <li>Start dragging a PDF, image, video or sound file and press <strong>⌘ Command</strong>. The Tools wheel opens.</li>
-    <li>Let go on <strong>Compress</strong>, or on <strong>Compress to…</strong> and type the size you need.</li>
-    <li>The smaller copy is saved beside the original, which stays as it was.</li>
+    <li>Drag a PDF, image, video or sound and press <strong>⌘ Command</strong>.</li>
+    <li>Let go on <strong>Compress</strong>, or <strong>Compress to…</strong> and type a size.</li>
+    <li>The smaller copy is saved beside the original.</li>
   </ol>
+
+  <figure class="guide-meme"><picture><source srcset="assets/guides/compress-files-on-mac-meme-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/compress-files-on-mac-meme.webp" width="600" height="363" alt="A chat. Me: PDF, photos, a video. All too big. Me: Three different apps, then? YummyOrange: One wheel. ⌘ Command, let go on Compress." loading="lazy" decoding="async"></picture></figure>
+
+  <h2>Built-in ways on a Mac</h2>
+  <div class="guide-table-wrap"><table class="guide-table guide-ways">
+    <thead><tr><th scope="col">Way</th><th scope="col">How, and when it fits</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Preview, for PDFs</th><td><strong>File › Export</strong>, Quartz Filter <strong>Reduce File Size</strong>. No size to aim at. <a href="https://support.apple.com/guide/preview/reduce-the-size-of-a-pdf-prvw1509/mac">Apple’s guide</a>.</td></tr>
+      <tr><th scope="row">Finder, for photos</th><td>Control-click › <strong>Quick Actions › Convert Image</strong>, pick a smaller size. <a href="https://support.apple.com/guide/mac-help/mchl97ff9142/mac">Apple’s guide</a>.</td></tr>
+      <tr><th scope="row">QuickTime Player, for video</th><td><strong>File › Export As › 720p</strong> or <strong>480p</strong>. No size in MB to aim at. <a href="https://support.apple.com/guide/quicktime-player/qtp20e395859/mac">Apple’s guide</a>.</td></tr>
+    </tbody>
+  </table></div>
 
   <h2>What can be compressed</h2>
   <ul class="doc-list">
-    <li><strong>PDFs</strong>: Compress and Compress to….</li>
-    <li><strong>Images</strong>: Compress, Compress to…, Half Size and Resize….</li>
-    <li><strong>Video and audio</strong>: Compress and Compress to….</li>
-    <li><strong>Folders</strong> and groups of files: ZIP, TAR or GZIP from the ⇧ Shift wheel, or Zip from the ⌥ Option wheel.</li>
+    <li><strong>PDFs</strong>, <strong>video</strong> and <strong>sound</strong>: Compress and Compress to….</li>
+    <li><strong>Images</strong>: those two, plus Half Size and Resize….</li>
+    <li><strong>Folders</strong>: ZIP, TAR or GZIP on the <strong>⇧ Shift</strong> wheel.</li>
+    <li>Or <strong>Zip</strong> on the <strong>⌥ Option</strong> wheel.</li>
   </ul>
 
   <h2>Questions</h2>
   <div class="faq">
     <details>
       <summary>Can it make a file fit an email limit?</summary>
-      <p>Yes. Compress to… asks for a size in MB and makes the copy fit it. There are guides for <a href="compress-video-for-email-on-mac">a video too large to email</a>, <a href="compress-video-for-discord-on-mac">a video for Discord</a> and <a href="compress-pdf-to-1mb-on-mac">a PDF under 1 MB</a>.</p>
+      <p>Yes. <strong>Compress to…</strong> makes the copy fit the MB you type. Guides: <a href="compress-video-for-email-on-mac">video for email</a>, <a href="compress-video-for-discord-on-mac">Discord</a>, <a href="compress-pdf-to-1mb-on-mac">PDF under 1 MB</a>.</p>
     </details>
     <details>
       <summary>Is anything uploaded?</summary>
-      <p>No. Compression happens on your Mac.</p>
+      <p>No. It all happens on your Mac.</p>
     </details>
     <details>
       <summary>Is it free?</summary>
-      <p>Yes, free and open source under the MIT licence.</p>
+      <p>Yes. Free and open source (MIT), <a href="https://github.com/furqan4545/yummyorange">code on GitHub</a>.</p>
     </details>
   </div>
 

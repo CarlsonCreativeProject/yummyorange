@@ -25,7 +25,7 @@
   <script src="js/config.js"></script>
   <script src="js/analytics.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Bleep out words in a video on a Mac","item":"https://yummyorange.com/bleep-out-words-in-video-on-mac"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can it find the swear words for me?","acceptedAnswer":{"@type":"Answer","text":"No. YummyOrange doesn’t listen for words; you mark each one yourself. The waveform shows where the speech is, and ⌘ + zooms in on the timeline so you can set the edges closely. Play it back to check before you save."}},{"@type":"Question","name":"What does the bleep sound like?","acceptedAnswer":{"@type":"Answer","text":"A steady 1 kHz tone at about the loudness of speech (it peaks at −10.5 dBFS), starting without a click. Choose Silence instead to mute the words. The waveform changes to show what you chose."}},{"@type":"Question","name":"Is the video re-encoded?","acceptedAnswer":{"@type":"Answer","text":"No. The picture is copied as it is; only the sound is re-encoded, in the file’s own format and at about its bit rate. The exception is a rare old video, such as an early FLV, whose picture can’t be stored in an MP4 as it is."}},{"@type":"Question","name":"Can I bleep an audio file or a podcast?","acceptedAnswer":{"@type":"Answer","text":"Yes. Sound files such as MP3, M4A and WAV open with the waveform alone, and the bleeped copy keeps their format."}},{"@type":"Question","name":"Can I mark words with the keyboard?","acceptedAnswer":{"@type":"Answer","text":"Yes. Space plays and pauses, ← and → step through it (with ⇧, a second at a time), I marks where a word starts and O where it ends. ⌫ deletes the selected bleep and ⌘Z undoes."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes, free and open source under the MIT licence, with its code on GitHub."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can it find the swear words for me?","acceptedAnswer":{"@type":"Answer","text":"No. You mark each word yourself. The waveform shows the speech, and ⌘ + zooms in to set the edges closely. Play it back to check."}},{"@type":"Question","name":"What does the bleep sound like?","acceptedAnswer":{"@type":"Answer","text":"A steady 1 kHz tone at about speech loudness (peak −10.5 dBFS), starting without a click. Or choose Silence."}},{"@type":"Question","name":"Is the video re-encoded?","acceptedAnswer":{"@type":"Answer","text":"No. The picture is copied as it is, except rare old videos like early FLVs. Only the sound is re-encoded, at about its bit rate."}},{"@type":"Question","name":"Can I bleep a podcast or audio file?","acceptedAnswer":{"@type":"Answer","text":"Yes. MP3, M4A and WAV open with the waveform alone, and the copy keeps their format."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/bleep-out-words-in-video-on-mac","url":"https://yummyorange.com/bleep-out-words-in-video-on-mac","name":"Bleep out words in a video on Mac: 5 ways – YummyOrange","description":"Bleep out swear words or names in a video or podcast on a Mac: mark each word and cover it with a 1 kHz tone or silence. The picture stays untouched.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-12-05","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://yummyorange.com/assets/guides/bleep-out-words-in-video-on-mac.webp","width":800,"height":500,"caption":"The Bleep window for a sample video, Tone chosen: the picture above a waveform with one word marked, 1 bleep, 0.44 s."}}</script>
 </head>
 <body>
@@ -48,7 +48,7 @@
   <nav class="crumbs" aria-label="Breadcrumb"><a href="guides">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Video and audio</span></nav>
   <h1>Bleep out words in a video on a Mac</h1>
   <p class="doc-meta">Last changed <time datetime="2026-12-05">5 December 2026</time></p>
-  <p class="doc-lede">To bleep out words in a video on a Mac, drag it, press <strong>⌘ Command</strong> and let go on <strong>Bleep…</strong> in YummyOrange, then drag across each word on the waveform. Each mark is covered with a 1 kHz tone or with silence, and the picture is copied as it is. YummyOrange doesn’t find the words for you: you mark them yourself. iMovie has no bleep button, but can lower the volume of part of a clip.</p>
+  <p class="doc-lede">To bleep out words in a video on a Mac, mark each word by hand in YummyOrange’s <strong>Bleep…</strong>. A 1 kHz tone or silence covers it.</p>
   <div class="guide-cta">
     <a class="btn" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download YummyOrange</span></a>
     <p>Free and open source (MIT) · macOS 13 Ventura or later · Apple silicon · about 7 MB</p>
@@ -57,57 +57,53 @@
 
   <h2>How to bleep out words in a video on a Mac</h2>
   <ol class="steps">
-    <li>Open YummyOrange from the menu bar.</li>
-    <li>Start dragging the video or sound file, press <strong>⌘ Command</strong> and let go on <strong>Bleep…</strong>.</li>
-    <li>Play it with <strong>Space</strong> and find the word. Drag across it on the waveform, or press <strong>I</strong> where it starts and <strong>O</strong> where it ends.</li>
-    <li>Choose <strong>Tone</strong> or <strong>Silence</strong> in the toolbar. Play it again to hear the result.</li>
-    <li>Click <strong>Save</strong>. “name bleeped.mp4” is saved beside the original, which stays as it was.</li>
+    <li>Drag the video, press <strong>⌘ Command</strong>, let go on <strong>Bleep…</strong>.</li>
+    <li>Play with <strong>Space</strong>. Drag across each word, or press <strong>I</strong> and <strong>O</strong>.</li>
+    <li>Choose <strong>Tone</strong> or <strong>Silence</strong>, then play it back to check.</li>
+    <li>Click <strong>Save</strong>. “name bleeped.mp4” appears beside the original.</li>
   </ol>
 
-  <h2>Five ways, and when to use each</h2>
+  <figure class="guide-meme"><picture><source srcset="assets/guides/bleep-out-words-in-video-on-mac-meme-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/bleep-out-words-in-video-on-mac-meme.webp" width="600" height="427" alt="A chat. Me: Bleep the swear words, please. YummyOrange: Which ones? I don’t listen for words. Me: Fine. Marked them on the waveform. YummyOrange: 1 kHz tone. Picture copied as it is." loading="lazy" decoding="async"></picture></figure>
+
+  <h2>Other ways on a Mac</h2>
   <div class="guide-table-wrap"><table class="guide-table guide-ways">
     <thead><tr><th scope="col">Way</th><th scope="col">How, and when it fits</th></tr></thead>
     <tbody>
-      <tr><th scope="row">YummyOrange</th><td>Drag, press <strong>⌘ Command</strong>, let go on <strong>Bleep…</strong>. Mark each word on the waveform, hear the result as it plays, and save a copy with a tone or silence there. The picture is copied as it is; sound files work too.</td></tr>
-      <tr><th scope="row">iMovie</th><td>No bleep button. Hold R and drag across the word, then drag the volume line down; iMovie adds a fade at each edge. To play a sound over it, drag one from <strong>Audio &amp; Video › Sound Effects</strong>. See <a href="https://support.apple.com/guide/imovie/change-audio-volume-mov3b5ded23e/mac">Apple’s guide to changing volume in iMovie</a>.</td></tr>
-      <tr><th scope="row">GarageBand</th><td>Add the video to a project, split its sound at each end of the word with <strong>Edit › Split Regions at Playhead</strong> and delete that piece, then choose <strong>File › Movie › Export Audio to Movie</strong>. See <a href="https://support.apple.com/guide/garageband/gbnd46f9a000/mac">Apple’s guide to adding a soundtrack to a movie</a>.</td></tr>
-      <tr><th scope="row">Final Cut Pro</th><td>Press R for the Range Selection tool, drag across the word and choose <strong>Modify › Adjust Volume › Silence (–∞)</strong>; its <a href="https://support.apple.com/guide/final-cut-pro-logic-effects/test-oscillator-lgex93892b2c/mac">Test Oscillator</a> effect can play a 1 kHz tone there. In December 2026 <a href="https://www.apple.com/final-cut-pro/">Apple’s Final Cut Pro page</a> lists it at $299.99, or with an Apple Creator Studio subscription ($12.99 a month after a 30-day free trial). See <a href="https://support.apple.com/guide/final-cut-pro/adjust-volume-verc1fabb77/mac">Apple’s guide to adjusting volume</a>.</td></tr>
-      <tr><th scope="row">Audacity</th><td>Free and open source, for sound only. Select the word and choose <strong>Generate › Tone</strong> or <strong>Generate › Silence</strong>. For a video, the sound has to be taken out first and put back after. See <a href="https://www.audacityteam.org/manual/generators/">Audacity’s guide to generators</a>.</td></tr>
+      <tr><th scope="row">iMovie</th><td>No bleep button. Hold R, drag across the word, pull the <a href="https://support.apple.com/guide/imovie/change-audio-volume-mov3b5ded23e/mac">volume line</a> down.</td></tr>
+      <tr><th scope="row">GarageBand</th><td>Split out the word’s sound and delete it. Then <strong>Export Audio to Movie</strong> (<a href="https://support.apple.com/guide/garageband/gbnd46f9a000/mac">Apple’s guide</a>).</td></tr>
+      <tr><th scope="row">Final Cut Pro</th><td>Range-select the word, <strong>Modify › Adjust Volume › Silence (–∞)</strong>. <a href="https://www.apple.com/final-cut-pro/">$299.99 or Apple Creator Studio</a> in December 2026.</td></tr>
+      <tr><th scope="row">Audacity</th><td>Free, sound only, so take a video’s sound out first. Then <strong>Generate › Tone</strong> or <strong>Silence</strong> (<a href="https://www.audacityteam.org/manual/generators/">guide</a>).</td></tr>
     </tbody>
   </table></div>
 
-  <h2>More you can do with the sound</h2>
+  <h2>More for the sound</h2>
   <ul class="doc-list">
-    <li><strong>Mute</strong> saves a copy of a video with no sound; <strong>Normalize</strong> evens out the loudness.</li>
-    <li><strong>Trim…</strong> and <strong>Split…</strong> cut away what you don’t need, on the exact frame.</li>
-    <li><strong>Redact…</strong> blurs, pixelates or blacks out a face or a name in the picture.</li>
+    <li><strong>Mute</strong> drops all the sound; <strong>Normalize</strong> evens out loudness.</li>
+    <li><strong>Trim…</strong> and <strong>Split…</strong> cut on the exact frame.</li>
+    <li><strong>Redact…</strong> blurs a face or a name in the picture.</li>
   </ul>
 
   <h2>Questions</h2>
   <div class="faq">
     <details>
       <summary>Can it find the swear words for me?</summary>
-      <p>No. YummyOrange doesn’t listen for words; you mark each one yourself. The waveform shows where the speech is, and <strong>⌘ +</strong> zooms in on the timeline so you can set the edges closely. Play it back to check before you save.</p>
+      <p>No. You mark each word yourself. The waveform shows the speech, and <strong>⌘ +</strong> zooms in to set the edges closely. Play it back to check.</p>
     </details>
     <details>
       <summary>What does the bleep sound like?</summary>
-      <p>A steady 1 kHz tone at about the loudness of speech (it peaks at −10.5 dBFS), starting without a click. Choose <strong>Silence</strong> instead to mute the words. The waveform changes to show what you chose.</p>
+      <p>A steady 1 kHz tone at about speech loudness (peak −10.5 dBFS), starting without a click. Or choose <strong>Silence</strong>.</p>
     </details>
     <details>
       <summary>Is the video re-encoded?</summary>
-      <p>No. The picture is copied as it is; only the sound is re-encoded, in the file’s own format and at about its bit rate. The exception is a rare old video, such as an early FLV, whose picture can’t be stored in an MP4 as it is.</p>
+      <p>No. The picture is copied as it is, except rare old videos like early FLVs. Only the sound is re-encoded, at about its bit rate.</p>
     </details>
     <details>
-      <summary>Can I bleep an audio file or a podcast?</summary>
-      <p>Yes. Sound files such as MP3, M4A and WAV open with the waveform alone, and the bleeped copy keeps their format.</p>
-    </details>
-    <details>
-      <summary>Can I mark words with the keyboard?</summary>
-      <p>Yes. <strong>Space</strong> plays and pauses, ← and → step through it (with ⇧, a second at a time), <strong>I</strong> marks where a word starts and <strong>O</strong> where it ends. ⌫ deletes the selected bleep and ⌘Z undoes.</p>
+      <summary>Can I bleep a podcast or audio file?</summary>
+      <p>Yes. MP3, M4A and WAV open with the waveform alone, and the copy keeps their format.</p>
     </details>
     <details>
       <summary>Is it free?</summary>
-      <p>Yes, free and open source under the MIT licence, with <a href="https://github.com/furqan4545/yummyorange">its code on GitHub</a>.</p>
+      <p>Yes. Free and open source (MIT), <a href="https://github.com/furqan4545/yummyorange">code on GitHub</a>.</p>
     </details>
   </div>
 

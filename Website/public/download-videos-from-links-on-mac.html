@@ -25,7 +25,7 @@
   <script src="js/config.js"></script>
   <script src="js/analytics.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Save videos from YouTube, X and Threads on a Mac","item":"https://yummyorange.com/download-videos-from-links-on-mac"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I save a YouTube video as MP3?","acceptedAnswer":{"@type":"Answer","text":"Yes. Drag its address, press ⇧ Shift and let go on MP3."}},{"@type":"Question","name":"Where does the file go?","acceptedAnswer":{"@type":"Answer","text":"Into your Downloads folder, named after the post. It also shows up on YummyOrange’s shelf or Clothesline, like any new file."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes, free and open source under the MIT licence."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I save a YouTube video as MP3?","acceptedAnswer":{"@type":"Answer","text":"Yes. Drag its address, press ⇧ Shift and let go on MP3."}},{"@type":"Question","name":"Where does the file go?","acceptedAnswer":{"@type":"Answer","text":"Into Downloads, named after the post. It also shows on YummyOrange’s shelf or Clothesline."}},{"@type":"Question","name":"Which browsers work for posts that need a sign-in?","acceptedAnswer":{"@type":"Answer","text":"Chrome, Edge, Firefox, Brave, Vivaldi or Opera. YummyOrange asks each time before using your sign-in."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/download-videos-from-links-on-mac","url":"https://yummyorange.com/download-videos-from-links-on-mac","name":"Download YouTube, X and Threads videos on Mac – YummyOrange","description":"Save a video from YouTube, X (Twitter) or Threads on your Mac: drag its address out of the browser, press Shift, let go on MP4 or MP3. Free, open source.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-11-28","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"}}</script>
 </head>
 <body>
@@ -48,7 +48,7 @@
   <nav class="crumbs" aria-label="Breadcrumb"><a href="guides">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Saving videos from links</span></nav>
   <h1>Save videos from YouTube, X and Threads on a Mac</h1>
   <p class="doc-meta">Last changed <time datetime="2026-11-28">28 November 2026</time></p>
-  <p class="doc-lede">YummyOrange saves videos, or just their sound, from links to YouTube, X (Twitter), Instagram, TikTok and Threads. Drag the address out of your browser, press <strong>⇧ Shift</strong> and let go on <strong>MP4</strong>, <strong>MP3</strong>, <strong>M4A</strong> or <strong>WAV</strong>; the file lands in Downloads. Free and open source, on your Mac.</p>
+  <p class="doc-lede">Save a YouTube, X, Instagram, TikTok or Threads video on a Mac: drag its address out of the browser, press <strong>⇧ Shift</strong>, let go on <strong>MP4</strong> or <strong>MP3</strong>.</p>
   <div class="guide-cta">
     <a class="btn" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download YummyOrange</span></a>
     <p>Free and open source (MIT) · macOS 13 Ventura or later · Apple silicon · about 7 MB</p>
@@ -56,37 +56,51 @@
 
   <h2>How to save a video from a link on a Mac</h2>
   <ol class="steps">
-    <li>Open the video in your browser: a YouTube video or Short, a post on X, a Threads post.</li>
-    <li>Press on the address in the address bar and drag it out (or drag a link or thumbnail from a page).</li>
-    <li>Press <strong>⇧ Shift</strong>. The Convert wheel opens with MP4, MP3, M4A and WAV.</li>
-    <li>Let go on a format. The file is saved in Downloads, named after the post.</li>
+    <li>Open the video or post in your browser.</li>
+    <li>Drag out its address, or a link or thumbnail on a page.</li>
+    <li>Press <strong>⇧ Shift</strong>. The Convert wheel opens.</li>
+    <li>Let go on <strong>MP4</strong>, <strong>MP3</strong>, <strong>M4A</strong> or <strong>WAV</strong>. It lands in Downloads.</li>
   </ol>
 
+  <figure class="guide-meme"><picture><source srcset="assets/guides/download-videos-from-links-on-mac-meme-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/download-videos-from-links-on-mac-meme.webp" width="600" height="358" alt="A chat. Me: Save this video, please. Address bar: I only have a link. YummyOrange: That’s enough. MP4 in Downloads." loading="lazy" decoding="async"></picture></figure>
+
   <h2>Which links work</h2>
+  <div class="guide-table-wrap"><table class="guide-table guide-ways">
+    <thead><tr><th scope="col">Way</th><th scope="col">How, and when it fits</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">YouTube</th><td>Videos, Shorts, live and youtu.be links. Its terms allow downloads only where YouTube offers them.</td></tr>
+      <tr><th scope="row">X (Twitter)</th><td>x.com and twitter.com posts with a video. See <a href="download-x-twitter-videos-on-mac">saving X videos</a>.</td></tr>
+      <tr><th scope="row">Threads</th><td>threads.com and threads.net posts; nothing extra needed. See <a href="download-threads-videos-on-mac">saving Threads videos</a>.</td></tr>
+      <tr><th scope="row">Instagram</th><td>See <a href="download-instagram-videos-on-mac">saving Instagram videos</a>.</td></tr>
+      <tr><th scope="row">TikTok</th><td>See <a href="download-tiktok-videos-on-mac">saving TikTok videos</a>.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Good to know</h2>
   <ul class="doc-list">
-    <li><strong>YouTube</strong>: youtube.com/watch, Shorts, live and youtu.be links.</li>
-    <li><strong>X (Twitter)</strong>: x.com and twitter.com posts with a video. See <a href="download-x-twitter-videos-on-mac">saving X videos</a>.</li>
-    <li><strong>Threads</strong>: threads.com and threads.net posts; these need nothing extra. See <a href="download-threads-videos-on-mac">saving Threads videos</a>.</li>
-    <li><strong>Instagram</strong> and <strong>TikTok</strong>: see the guides to <a href="download-instagram-videos-on-mac">saving Instagram videos</a> and <a href="download-tiktok-videos-on-mac">saving TikTok videos</a>.</li>
-    <li>The first time, YummyOrange asks before downloading <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>, the free, open-source downloader it uses (about 37 MB), from yt-dlp’s own GitHub page, and keeps it only if it matches yt-dlp’s published checksum.</li>
-    <li>For a post that only signed-in visitors can see, YummyOrange asks, every time, before using your sign-in from the browser you dragged the link from (Chrome, Edge, Firefox, Brave, Vivaldi or Opera).</li>
-    <li>Nothing goes through a website or server of ours: the video comes straight from the site to your Mac.</li>
-    <li>Download only your own videos, or videos whose owner allows it; YouTube’s terms allow downloads only where YouTube offers them.</li>
+    <li>First use: asks, then fetches <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a>, about 37 MB, checksum-checked.</li>
+    <li>Sign-in-only posts: it asks, every time, before using your sign-in.</li>
+    <li>No YummyOrange server: the video comes straight to your Mac.</li>
+    <li>Save only your own posts, or ones the owner allows.</li>
   </ul>
 
   <h2>Questions</h2>
   <div class="faq">
     <details>
       <summary>Can I save a YouTube video as MP3?</summary>
-      <p>Yes. Drag its address, press ⇧ Shift and let go on MP3.</p>
+      <p>Yes. Drag its address, press <strong>⇧ Shift</strong> and let go on <strong>MP3</strong>.</p>
     </details>
     <details>
       <summary>Where does the file go?</summary>
-      <p>Into your Downloads folder, named after the post. It also shows up on YummyOrange’s shelf or Clothesline, like any new file.</p>
+      <p>Into Downloads, named after the post. It also shows on YummyOrange’s shelf or Clothesline.</p>
+    </details>
+    <details>
+      <summary>Which browsers work for posts that need a sign-in?</summary>
+      <p>Chrome, Edge, Firefox, Brave, Vivaldi or Opera. YummyOrange asks each time before using your sign-in.</p>
     </details>
     <details>
       <summary>Is it free?</summary>
-      <p>Yes, free and open source under the MIT licence.</p>
+      <p>Yes. Free and open source (MIT), <a href="https://github.com/furqan4545/yummyorange">code on GitHub</a>.</p>
     </details>
   </div>
 

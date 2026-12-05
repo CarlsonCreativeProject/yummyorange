@@ -1,0 +1,532 @@
+{
+ "edit-pdf-on-mac": [
+  [
+   "Me",
+   "Fixing one typo in this PDF."
+  ],
+  [
+   "Preview",
+   "I can add a text box on top."
+  ],
+  [
+   "YummyOrange",
+   "Click the line, type. Same font."
+  ]
+ ],
+ "pdf-to-word-on-mac": [
+  [
+   "Me",
+   "I need to edit this PDF in Word."
+  ],
+  [
+   "The PDF",
+   "I’m a PDF. Not a DOCX."
+  ],
+  [
+   "YummyOrange",
+   "⇧ Shift, DOCX. Saved right beside you."
+  ]
+ ],
+ "compress-pdf-to-1mb-on-mac": [
+  [
+   "Me",
+   "I need this PDF under 1 MB."
+  ],
+  [
+   "Preview",
+   "Smaller, sure. How small? Check yourself."
+  ],
+  [
+   "YummyOrange",
+   "Type 1. Sharpest copy that fits."
+  ]
+ ],
+ "pdf-to-jpg-on-mac": [
+  [
+   "Me",
+   "Every page of this PDF as JPG?"
+  ],
+  [
+   "Preview",
+   "Sure. One export per page."
+  ],
+  [
+   "Me",
+   "It’s a long PDF."
+  ],
+  [
+   "YummyOrange",
+   "⇧ Shift, JPG. Every page, numbered."
+  ]
+ ],
+ "convert-files-on-mac": [
+  [
+   "Me",
+   "DOCX to PDF, on a plane."
+  ],
+  [
+   "Wi-Fi",
+   "Connecting…"
+  ],
+  [
+   "YummyOrange",
+   "⇧ Shift, PDF. No internet needed."
+  ]
+ ],
+ "heic-to-jpg-on-mac": [
+  [
+   "Me",
+   "Sending my iPhone photos to a friend."
+  ],
+  [
+   "Friend’s Windows PC",
+   "Can’t open .heic."
+  ],
+  [
+   "YummyOrange",
+   "⇧ Shift, JPG. Try this one."
+  ]
+ ],
+ "remove-metadata-on-mac": [
+  [
+   "Me",
+   "Converted it to JPG. Location gone?"
+  ],
+  [
+   "The JPG",
+   "Still has your location, actually."
+  ],
+  [
+   "YummyOrange",
+   "Strip Metadata. Clean copy, no location."
+  ]
+ ],
+ "mov-to-mp4-on-mac": [
+  [
+   "Me",
+   "Can I just rename .mov to .mp4?"
+  ],
+  [
+   "Apple’s guide",
+   "Only if it’s H.264."
+  ],
+  [
+   "My iPhone video",
+   "I’m HEVC."
+  ],
+  [
+   "YummyOrange",
+   "⇧ Shift, MP4. Now it’s H.264."
+  ]
+ ],
+ "iphone-video-wont-play-on-windows": [
+  [
+   "Me",
+   "Sent my iPhone video to a PC."
+  ],
+  [
+   "Windows",
+   "HEVC? Extension sold separately."
+  ],
+  [
+   "YummyOrange",
+   "⇧ Shift, MP4. Plays out of the box."
+  ]
+ ],
+ "convert-video-to-mp4-on-mac": [
+  [
+   "Me",
+   "QuickTime, open this MKV and WebM."
+  ],
+  [
+   "QuickTime Player",
+   "I don’t open either."
+  ],
+  [
+   "YummyOrange",
+   "Drag both. Two MP4s, same resolution."
+  ]
+ ],
+ "compress-files-on-mac": [
+  [
+   "Me",
+   "PDF, photos, a video. All too big."
+  ],
+  [
+   "Me",
+   "Three different apps, then?"
+  ],
+  [
+   "YummyOrange",
+   "One wheel. ⌘ Command, let go on Compress."
+  ]
+ ],
+ "compress-video-for-email-on-mac": [
+  [
+   "Me",
+   "Can I email this 300 MB video?"
+  ],
+  [
+   "Gmail",
+   "25 MB. Over that, it’s a Drive link."
+  ],
+  [
+   "YummyOrange",
+   "Compress to… 20. Never bigger than that."
+  ]
+ ],
+ "compress-video-for-discord-on-mac": [
+  [
+   "Me",
+   "Sending my 60 MB clip."
+  ],
+  [
+   "Discord",
+   "Too large. 20 MB without Nitro."
+  ],
+  [
+   "Me",
+   "Not buying Nitro for one clip."
+  ],
+  [
+   "YummyOrange",
+   "Compress to… 19. Never over that."
+  ]
+ ],
+ "reduce-screen-recording-size-on-mac": [
+  [
+   "Me",
+   "Why is my screen recording so big?"
+  ],
+  [
+   "Screenshot app",
+   "Apple doesn’t publish my bitrate."
+  ],
+  [
+   "Me",
+   "The last bit is me finding Stop."
+  ],
+  [
+   "YummyOrange",
+   "Trim… it off. Then Compress."
+  ]
+ ],
+ "trim-video-on-mac": [
+  [
+   "Me",
+   "Can you cut off the first bit?"
+  ],
+  [
+   "YummyOrange",
+   "To the exact frame?"
+  ],
+  [
+   "Me",
+   "…You can do that?"
+  ],
+  [
+   "YummyOrange",
+   "Frame-accurate. Same format. Original kept."
+  ]
+ ],
+ "split-video-into-parts-on-mac": [
+  [
+   "Me",
+   "Split this into parts, one file each."
+  ],
+  [
+   "QuickTime Player",
+   "Sure. Delete the other parts, save. Repeat."
+  ],
+  [
+   "YummyOrange",
+   "One Save. Every part, its own file."
+  ]
+ ],
+ "bleep-out-words-in-video-on-mac": [
+  [
+   "Me",
+   "Bleep the swear words, please."
+  ],
+  [
+   "YummyOrange",
+   "Which ones? I don’t listen for words."
+  ],
+  [
+   "Me",
+   "Fine. Marked them on the waveform."
+  ],
+  [
+   "YummyOrange",
+   "1 kHz tone. Picture copied as it is."
+  ]
+ ],
+ "blur-part-of-video-on-mac": [
+  [
+   "Me",
+   "Blur his face. He keeps moving."
+  ],
+  [
+   "YummyOrange",
+   "My boxes stay put. No tracking."
+  ],
+  [
+   "Me",
+   "So what do I do?"
+  ],
+  [
+   "YummyOrange",
+   "One box per stretch. Or one big box."
+  ]
+ ],
+ "video-to-mp3-on-mac": [
+  [
+   "Me",
+   "I only want the sound from this video."
+  ],
+  [
+   "YummyOrange",
+   "As MP3, or copied out as it is?"
+  ],
+  [
+   "Me",
+   "As it is. Possible?"
+  ],
+  [
+   "YummyOrange",
+   "Extract Audio. No re-encode when it can."
+  ]
+ ],
+ "download-videos-from-links-on-mac": [
+  [
+   "Me",
+   "Save this video, please."
+  ],
+  [
+   "Address bar",
+   "I only have a link."
+  ],
+  [
+   "YummyOrange",
+   "That’s enough. MP4 in Downloads."
+  ]
+ ],
+ "download-instagram-videos-on-mac": [
+  [
+   "Me",
+   "I only want this Reel’s sound."
+  ],
+  [
+   "Reel",
+   "I’m a video. Package deal."
+  ],
+  [
+   "YummyOrange",
+   "Let go on MP3. Sound only."
+  ]
+ ],
+ "download-tiktok-videos-on-mac": [
+  [
+   "Me",
+   "Can you save this TikTok?"
+  ],
+  [
+   "Short link",
+   "I’m vm.tiktok.com. Good luck."
+  ],
+  [
+   "YummyOrange",
+   "Short links work. MP4 in Downloads."
+  ]
+ ],
+ "download-x-twitter-videos-on-mac": [
+  [
+   "Me",
+   "How do I download this X video?"
+  ],
+  [
+   "X",
+   "Download video is for subscribers."
+  ],
+  [
+   "YummyOrange",
+   "Public post? Drag the link. MP4."
+  ]
+ ],
+ "download-threads-videos-on-mac": [
+  [
+   "Me",
+   "Is it threads.net or threads.com now?"
+  ],
+  [
+   "Threads",
+   "Yes."
+  ],
+  [
+   "YummyOrange",
+   "Both work. Drag either one."
+  ]
+ ],
+ "best-free-file-converter-for-mac": [
+  [
+   "Me",
+   "What converts this file on a Mac?"
+  ],
+  [
+   "Mac",
+   "Depends. Is it a photo?"
+  ],
+  [
+   "YummyOrange",
+   "Photo, video or PDF. Drag, ⇧ Shift."
+  ]
+ ],
+ "tangerine-alternative": [
+  [
+   "Me",
+   "New converter. Same old fingers."
+  ],
+  [
+   "Muscle memory",
+   "Shift converts. Control does actions."
+  ],
+  [
+   "YummyOrange",
+   "Same here. Control opens Actions too."
+  ]
+ ],
+ "permute-alternative": [
+  [
+   "Me",
+   "I just want an MP4."
+  ],
+  [
+   "Video settings",
+   "Codec? Bitrate? Container? Preset?"
+  ],
+  [
+   "YummyOrange",
+   "Let go on MP4. That’s it."
+  ]
+ ],
+ "jpg-to-pdf-on-mac": [
+  [
+   "Upload form",
+   "One PDF only, please."
+  ],
+  [
+   "Me",
+   "I have five phone photos of it."
+  ],
+  [
+   "YummyOrange",
+   "Make PDF. Five photos, one PDF."
+  ]
+ ],
+ "password-protect-pdf-on-mac": [
+  [
+   "Me",
+   "Lock this PDF before I email it."
+  ],
+  [
+   "YummyOrange",
+   "Add Password. “tax protected.pdf” saved."
+  ],
+  [
+   "Me",
+   "What if I forget the password?"
+  ],
+  [
+   "YummyOrange",
+   "Then I can’t open it either."
+  ]
+ ],
+ "resize-images-on-mac": [
+  [
+   "Upload form",
+   "Photos up to 1920 pixels wide."
+  ],
+  [
+   "Me",
+   "Mine are 6000. All thirty."
+  ],
+  [
+   "YummyOrange",
+   "Resize… Width 1920. Thirty copies."
+  ]
+ ],
+ "make-photo-collage-on-mac": [
+  [
+   "Me",
+   "Six photos, one picture, please."
+  ],
+  [
+   "Keynote",
+   "New slide. Drag. Arrange. Export."
+  ],
+  [
+   "YummyOrange",
+   "Collage… One grid. “beach collage.jpg”."
+  ]
+ ],
+ "video-to-gif-on-mac": [
+  [
+   "Me",
+   "QuickTime, save this clip as a GIF?"
+  ],
+  [
+   "QuickTime",
+   "4K, 1080p, 720p or 480p?"
+  ],
+  [
+   "YummyOrange",
+   "Shift, GIF. It loops forever."
+  ]
+ ],
+ "webp-to-jpg-on-mac": [
+  [
+   "Me",
+   "Saved a picture. It’s a .webp."
+  ],
+  [
+   "Upload form",
+   "JPG or PNG only."
+  ],
+  [
+   "YummyOrange",
+   "Shift, JPG. Upload away."
+  ]
+ ],
+ "speed-up-video-on-mac": [
+  [
+   "Me",
+   "QuickTime, save this at 2×?"
+  ],
+  [
+   "QuickTime",
+   "I can play it at 2×."
+  ],
+  [
+   "YummyOrange",
+   "Speed…, 2×. Saved as a new file."
+  ]
+ ],
+ "crop-video-on-mac": [
+  [
+   "Me",
+   "QuickTime, crop this to a square?"
+  ],
+  [
+   "QuickTime",
+   "Trim, split, rotate, flip. No crop."
+  ],
+  [
+   "iMovie",
+   "Crop, yes. At 16:9."
+  ],
+  [
+   "YummyOrange",
+   "Crop…, 1:1, Return. Done."
+  ]
+ ]
+}

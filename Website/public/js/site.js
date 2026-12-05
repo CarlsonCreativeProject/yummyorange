@@ -2564,10 +2564,22 @@
       v.addEventListener('loadedmetadata', () => { v.currentTime = at; }, { once: true });
     };
     const play = (v) => {
-      if (RM) return;
+      if (RM || v.dataset.held) return;
       if (!v.getAttribute('src')) load(v, +v.dataset.start || 0);
       v.play().then(() => v.parentElement.classList.add('playing')).catch(() => {});
     };
+    // A guide's own loop has a Pause button: anything that moves by itself can be stopped. It stays hidden
+    // with Reduce Motion, where the loop never plays. Paused keeps the frame it stopped on.
+    $$('.gt-toggle').forEach((btn) => {
+      const v = btn.parentElement.querySelector('.gt-video');
+      const label = () => { btn.textContent = v.dataset.held ? 'Play' : 'Pause'; btn.hidden = RM; };
+      btn.addEventListener('click', () => {
+        if (v.dataset.held) { v.removeAttribute('data-held'); if (onScreen.has(v)) play(v); } else { v.dataset.held = '1'; v.pause(); }
+        label();
+      });
+      mqReduce.addEventListener?.('change', label);
+      label();
+    });
     const io = new IntersectionObserver((entries) => entries.forEach((en) => {
       if (en.isIntersecting) { onScreen.add(en.target); play(en.target); } else { onScreen.delete(en.target); en.target.pause(); }
     }), { threshold: 0.4 });

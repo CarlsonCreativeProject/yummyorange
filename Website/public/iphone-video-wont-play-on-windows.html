@@ -25,7 +25,7 @@
   <script src="js/config.js"></script>
   <script src="js/analytics.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Fix iPhone videos that won’t play on Windows","item":"https://yummyorange.com/iphone-video-wont-play-on-windows"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why won’t my iPhone video play on Windows?","acceptedAnswer":{"@type":"Answer","text":"If it’s HEVC (H.265), the format iPhones record in on the High Efficiency setting, Windows needs an extension to play it: Microsoft’s list of formats Windows 11 plays out of the box has H.264 but not HEVC. To check on a Mac, select the video, choose File › Get Info and look at the codecs under More Info."}},{"@type":"Question","name":"Will the MP4 play on Windows without installing anything?","acceptedAnswer":{"@type":"Answer","text":"It’s H.264 video with AAC sound, and Microsoft lists both among the formats Windows 11 supports out of the box."}},{"@type":"Question","name":"Can I make Windows play HEVC instead?","acceptedAnswer":{"@type":"Answer","text":"Yes: install Microsoft’s HEVC Video Extensions from the Microsoft Store, $0.99 in the US store in December 2026. That fixes your own PC, not the PCs of people you send videos to."}},{"@type":"Question","name":"Does converting lose quality, or make the file bigger?","acceptedAnswer":{"@type":"Answer","text":"It re-encodes, so it loses a little quality, at the same resolution. Apple says HEVC takes less space than H.264 for the same quality, so the MP4 can be bigger than the original. To make it smaller, drag it, press ⌘ Command and let go on Compress to…."}},{"@type":"Question","name":"How do I stop my iPhone recording HEVC?","acceptedAnswer":{"@type":"Answer","text":"On the iPhone, choose Settings › Camera › Formats › Most Compatible. Apple says new photos and videos are then JPEG and H.264. See Apple’s guide to HEIF and HEVC."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes, free and open source under the MIT licence, with its code on GitHub."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I check if a video is HEVC?","acceptedAnswer":{"@type":"Answer","text":"On a Mac, select it, choose File › Get Info and look at the codecs under More Info."}},{"@type":"Question","name":"Will the MP4 play on Windows without installing anything?","acceptedAnswer":{"@type":"Answer","text":"Yes. It’s H.264 with AAC sound, both on Microsoft’s list of formats Windows 11 plays out of the box."}},{"@type":"Question","name":"Can I make Windows play HEVC instead?","acceptedAnswer":{"@type":"Answer","text":"Yes, with Microsoft’s HEVC Video Extensions, $0.99 in the US store in December 2026. That only fixes your own PC."}},{"@type":"Question","name":"Does converting lose quality, or make the file bigger?","acceptedAnswer":{"@type":"Answer","text":"It loses a little quality, same resolution. HEVC is smaller at equal quality, so the MP4 can be bigger. Compress to… shrinks it."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/iphone-video-wont-play-on-windows","url":"https://yummyorange.com/iphone-video-wont-play-on-windows","name":"iPhone video won’t play on Windows: the fix – YummyOrange","description":"Why iPhone videos won’t play on Windows (they’re HEVC) and the fixes: make an H.264 MP4 on a Mac, change an iPhone setting, or add Microsoft’s extension.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-12-05","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://yummyorange.com/assets/guides/iphone-video-wont-play-on-windows.webp","width":800,"height":500,"caption":"The Convert wheel open under a dragged iPhone video, the pointer on MP4, with MKV, WebM, AVI, WMV, GIF, MP3, M4A and WMA around it."}}</script>
 </head>
 <body>
@@ -48,65 +48,63 @@
   <nav class="crumbs" aria-label="Breadcrumb"><a href="guides">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Video and audio</span></nav>
   <h1>Fix iPhone videos that won’t play on Windows</h1>
   <p class="doc-meta">Last changed <time datetime="2026-12-05">5 December 2026</time></p>
-  <p class="doc-lede">An iPhone video won’t play on Windows when it’s HEVC (H.265): Windows needs Microsoft’s HEVC Video Extensions, sold separately, to play it. To fix it on a Mac, drag the video, press <strong>⇧ Shift</strong> and let go on <strong>MP4</strong> in YummyOrange: you get an H.264 MP4, a format Windows 11 plays out of the box. <strong>HEVC</strong> is the space-saving video format iPhones record in when Settings › Camera › Formats is set to High Efficiency.</p>
+  <p class="doc-lede">iPhone videos won’t play on Windows when they’re HEVC, which needs a paid extension. Make an H.264 MP4: drag, press <strong>⇧ Shift</strong>, let go on <strong>MP4</strong>.</p>
   <div class="guide-cta">
     <a class="btn" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download YummyOrange</span></a>
     <p>Free and open source (MIT) · macOS 13 Ventura or later · Apple silicon · about 7 MB</p>
   </div>
-  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/iphone-video-wont-play-on-windows-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/iphone-video-wont-play-on-windows.webp" width="800" height="500" alt="The Convert wheel open under a dragged iPhone video, the pointer on MP4, with MKV, WebM, AVI, WMV, GIF, MP3, M4A and WMA around it." decoding="async"></picture></span></figure>
+  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/iphone-video-wont-play-on-windows-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/iphone-video-wont-play-on-windows.webp" width="800" height="500" alt="The Convert wheel open under a dragged iPhone video, the pointer on MP4, with MKV, WebM, AVI, WMV, GIF, MP3, M4A and WMA around it." decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/iphone-video-wont-play-on-windows.mp4" data-dark-src="assets/guides/iphone-video-wont-play-on-windows-dark.mp4" data-start="3.7"></video><button class="video-toggle gt-toggle" type="button" hidden>Pause</button></span></figure>
 
   <h2>How to convert an iPhone video for Windows on a Mac</h2>
   <ol class="steps">
     <li>Open YummyOrange from the menu bar.</li>
-    <li>Start dragging the iPhone video (a .mov file) from Finder or the desktop and press <strong>⇧ Shift</strong>. A video that’s only in Photos: drag it to the desktop first.</li>
-    <li>Let go on <strong>MP4</strong>. “name.mp4” is saved beside the original, which stays as it was.</li>
-    <li>Copy the MP4 to the Windows PC. It’s H.264 video with AAC sound, which Windows 11 plays without any extension.</li>
+    <li>Video only in Photos? Drag it to the desktop first.</li>
+    <li>Drag the .mov, press <strong>⇧ Shift</strong>, let go on <strong>MP4</strong>.</li>
+    <li>Copy “name.mp4” to the PC. No extension needed.</li>
   </ol>
 
-  <h2>Ways to fix it, and when to use each</h2>
+  <figure class="guide-meme"><picture><source srcset="assets/guides/iphone-video-wont-play-on-windows-meme-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/iphone-video-wont-play-on-windows-meme.webp" width="600" height="358" alt="A chat. Me: Sent my iPhone video to a PC. Windows: HEVC? Extension sold separately. YummyOrange: ⇧ Shift, MP4. Plays out of the box." loading="lazy" decoding="async"></picture></figure>
+
+  <h2>Other ways to fix it</h2>
   <div class="guide-table-wrap"><table class="guide-table guide-ways">
     <thead><tr><th scope="col">Way</th><th scope="col">How, and when it fits</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Change the iPhone setting</th><td>On the iPhone, choose <strong>Settings › Camera › Formats › Most Compatible</strong>. New videos are then H.264, and take more space. Videos you’ve already taken stay HEVC. See <a href="https://support.apple.com/en-us/116944">Apple’s guide to HEIF and HEVC</a>.</td></tr>
-      <tr><th scope="row">Import to the PC over USB</th><td>Install Apple Devices on the PC, connect the iPhone with a USB cable and import in Microsoft’s Photos app; see <a href="https://support.apple.com/en-us/120267">Apple’s guide to transferring to a PC</a>. Apple says HEVC videos “might be converted” to H.264 on the way, unless <strong>Settings › Apps › Photos</strong> is set to Keep Originals.</td></tr>
-      <tr><th scope="row">QuickTime Player</th><td>Open the video and choose <strong>File › Export As</strong> and a size; for 4K or 1080p, set the menu to <strong>Greater Compatibility</strong> (H.264). It saves a .mov, which <a href="https://support.apple.com/en-us/120755">Apple says you can rename to .mp4</a> once it’s H.264. See <a href="https://support.apple.com/guide/quicktime-player/qtp20e395859/mac">Apple’s guide to exporting in QuickTime Player</a>.</td></tr>
-      <tr><th scope="row">Encode Selected Video Files</th><td>Built into macOS: Control-click the video in Finder, choose <strong>Services › Encode Selected Video Files</strong> and pick an H.264 setting, from 480p to 4K. See <a href="https://support.apple.com/guide/quicktime-player/qtp797f6599f/mac">Apple’s automation tips</a>.</td></tr>
-      <tr><th scope="row">YummyOrange</th><td>Drag, press <strong>⇧ Shift</strong>, let go on <strong>MP4</strong>. Re-encodes the video to H.264 with AAC sound on the Mac’s own video encoder, at its own resolution, straight to an MP4. One video or many at once.</td></tr>
+      <tr><th scope="row">Change the iPhone setting</th><td><strong>Settings › Camera › Formats › Most Compatible</strong>. Only new videos; they take more space. <a href="https://support.apple.com/en-us/116944">Apple’s guide</a>.</td></tr>
+      <tr><th scope="row">QuickTime Player</th><td><strong>File › Export As</strong>; for 4K or 1080p, <strong>Greater Compatibility</strong>. Rename the .mov to .mp4. <a href="https://support.apple.com/guide/quicktime-player/qtp20e395859/mac">Apple’s guide</a>.</td></tr>
+      <tr><th scope="row">Finder</th><td>Built in. Control-click › <strong>Services › Encode Selected Video Files</strong>, pick an H.264 setting. <a href="https://support.apple.com/guide/quicktime-player/qtp797f6599f/mac">Apple’s tips</a>.</td></tr>
+      <tr><th scope="row">Import over USB</th><td>Apple Devices on the PC, import with Microsoft Photos. HEVC <a href="https://support.apple.com/en-us/120267">“might be converted”</a> unless Keep Originals is set.</td></tr>
     </tbody>
   </table></div>
 
-  <h2>More you can do with an iPhone video</h2>
+  <h2>More for iPhone videos</h2>
   <ul class="doc-list">
-    <li><strong>Compress</strong> makes a smaller MP4, at most 1080p; <strong>Compress to…</strong> fits it to a size in MB, for an email limit.</li>
-    <li><strong>Trim…</strong>, <strong>Split…</strong>, <strong>Crop…</strong>, <strong>Speed…</strong> and <strong>Mute</strong>, with <strong>⌘ Command</strong>.</li>
-    <li>Just the sound as <strong>MP3</strong> or <strong>M4A</strong>, from the same <strong>⇧ Shift</strong> wheel.</li>
+    <li><strong>Compress</strong>: a smaller MP4, at most 1080p.</li>
+    <li><strong>Compress to…</strong>: fits a size in MB, for email.</li>
+    <li><strong>Trim…</strong>, <strong>Split…</strong>, <strong>Crop…</strong>, <strong>Speed…</strong>, <strong>Mute</strong> with <strong>⌘ Command</strong>.</li>
+    <li>Just the sound as <strong>MP3</strong> or <strong>M4A</strong>.</li>
   </ul>
 
   <h2>Questions</h2>
   <div class="faq">
     <details>
-      <summary>Why won’t my iPhone video play on Windows?</summary>
-      <p>If it’s HEVC (H.265), the format iPhones record in on the High Efficiency setting, Windows needs an extension to play it: <a href="https://support.microsoft.com/en-us/windows/codecs-in-media-player-d5c2cdcd-83a2-4805-abb0-c6888138e456">Microsoft’s list of formats Windows 11 plays out of the box</a> has H.264 but not HEVC. To check on a Mac, select the video, choose <strong>File › Get Info</strong> and look at the codecs under More Info.</p>
+      <summary>How do I check if a video is HEVC?</summary>
+      <p>On a Mac, select it, choose <strong>File › Get Info</strong> and look at the codecs under More Info.</p>
     </details>
     <details>
       <summary>Will the MP4 play on Windows without installing anything?</summary>
-      <p>It’s H.264 video with AAC sound, and Microsoft lists both among the formats <a href="https://support.microsoft.com/en-us/windows/codecs-in-media-player-d5c2cdcd-83a2-4805-abb0-c6888138e456">Windows 11 supports out of the box</a>.</p>
+      <p>Yes. It’s H.264 with AAC sound, both on <a href="https://support.microsoft.com/en-us/windows/codecs-in-media-player-d5c2cdcd-83a2-4805-abb0-c6888138e456">Microsoft’s list of formats Windows 11 plays</a> out of the box.</p>
     </details>
     <details>
       <summary>Can I make Windows play HEVC instead?</summary>
-      <p>Yes: install Microsoft’s <a href="https://apps.microsoft.com/detail/9NMZLZ57R3T7">HEVC Video Extensions</a> from the Microsoft Store, $0.99 in the US store in December 2026. That fixes your own PC, not the PCs of people you send videos to.</p>
+      <p>Yes, with Microsoft’s <a href="https://apps.microsoft.com/detail/9NMZLZ57R3T7">HEVC Video Extensions</a>, $0.99 in the US store in December 2026. That only fixes your own PC.</p>
     </details>
     <details>
       <summary>Does converting lose quality, or make the file bigger?</summary>
-      <p>It re-encodes, so it loses a little quality, at the same resolution. Apple says HEVC takes less space than H.264 for the same quality, so the MP4 can be bigger than the original. To make it smaller, drag it, press <strong>⌘ Command</strong> and let go on <strong>Compress to…</strong>.</p>
-    </details>
-    <details>
-      <summary>How do I stop my iPhone recording HEVC?</summary>
-      <p>On the iPhone, choose Settings › Camera › Formats › <strong>Most Compatible</strong>. Apple says new photos and videos are then JPEG and H.264. See <a href="https://support.apple.com/en-us/116944">Apple’s guide to HEIF and HEVC</a>.</p>
+      <p>It loses a little quality, same resolution. HEVC is smaller at equal quality, so the MP4 can be bigger. <strong>Compress to…</strong> shrinks it.</p>
     </details>
     <details>
       <summary>Is it free?</summary>
-      <p>Yes, free and open source under the MIT licence, with <a href="https://github.com/furqan4545/yummyorange">its code on GitHub</a>.</p>
+      <p>Yes. Free and open source (MIT), <a href="https://github.com/furqan4545/yummyorange">code on GitHub</a>.</p>
     </details>
   </div>
 

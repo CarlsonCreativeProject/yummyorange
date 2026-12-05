@@ -21,6 +21,7 @@ const RENAME = {
   holiday: ['sunset.mp4', 'holiday.mp4'],
   clip: ['sunset.mp4', 'clip.mp4'],
   photo: ['lake.png', 'IMG_2041.jpg', "convert: 'jpg heic webp tiff avif gif bmp pdf pptx'", "convert: 'png heic webp tiff avif gif bmp pdf pptx'"],
+  webp: ['lake.png', 'photo.webp', "convert: 'jpg heic webp tiff avif gif bmp pdf pptx'", "convert: 'jpg png heic tiff avif gif bmp pdf pptx'"],
 };
 const PATCH = Object.fromEntries(Object.entries(RENAME).map(([k, [from, to, cf, ct]]) => [k, (js) => {
   js = js.replace(`name: '${from}'`, `name: '${to}'`);
@@ -55,6 +56,13 @@ const SCENES = {
   'tangerine-alternative': pg('lake', 'Shift', 'WEBP'),
   'permute-alternative': pg('sunset', 'Shift', 'GIF'),
   'best-free-file-converter-for-mac': pg('budget', 'Shift', 'PDF'),
+  'video-to-gif-on-mac': pg('sunset', 'Shift', 'GIF', 'clip'),
+  'webp-to-jpg-on-mac': pg('lake', 'Shift', 'JPG', 'webp'),
+  'jpg-to-pdf-on-mac': pg('lake', 'Shift', 'PDF', 'photo'),
+  'password-protect-pdf-on-mac': pg('estimate', 'Meta', 'Add Password'),
+  'resize-images-on-mac': pg('lake', 'Meta', 'Resize…', 'photo'),
+  'speed-up-video-on-mac': pg('sunset', 'Meta', 'Speed…', 'holiday'),
+  'crop-video-on-mac': pg('sunset', 'Meta', 'Crop…', 'clip'),
 };
 
 // ---------- Pointer helpers (eased, in real time, so the page's springs see real velocities) ----------

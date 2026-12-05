@@ -25,7 +25,7 @@
   <script src="js/config.js"></script>
   <script src="js/analytics.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Convert MKV, WebM or AVI to MP4 on a Mac","item":"https://yummyorange.com/convert-video-to-mp4-on-mac"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which videos can it turn into MP4?","acceptedAnswer":{"@type":"Answer","text":"MKV, WebM, AVI, WMV, FLV, MPG, M4V, 3GP, MOV and VOB, and MPEG transport streams (TS, MTS, M2TS). An AV1 video needs a Mac with M3 or later, or a full ffmpeg installed (for example with Homebrew)."}},{"@type":"Question","name":"Does it re-encode, or just change the container?","acceptedAnswer":{"@type":"Answer","text":"It re-encodes every time: the picture to H.264, the sound to AAC, even when the MKV already holds H.264. That takes longer and loses a little quality. To only change the container, instantly and with no loss, use ffmpeg’s stream copy or VLC’s Keep original video track."}},{"@type":"Question","name":"Are subtitles and extra audio tracks kept?","acceptedAnswer":{"@type":"Answer","text":"No. The MP4 gets the first video and the first audio track; subtitles and other languages in an MKV are left out. HandBrake and VLC can carry subtitles over."}},{"@type":"Question","name":"Are the resolution and frame rate kept?","acceptedAnswer":{"@type":"Answer","text":"Yes. YummyOrange doesn’t scale the picture or set a frame rate of its own. To make the file smaller, drag it, press ⌘ Command and let go on Compress, which also caps it at 1080p, or Compress to… a size in MB."}},{"@type":"Question","name":"Do I need ffmpeg?","acceptedAnswer":{"@type":"Answer","text":"YummyOrange uses ffmpeg for video. If your Mac doesn’t have it, YummyOrange downloads its own copy from yummyorange.com once (about 12 MB) and uses that."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes, free and open source under the MIT licence, with its code on GitHub."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which videos can it turn into MP4?","acceptedAnswer":{"@type":"Answer","text":"MKV, WebM, AVI, WMV, FLV, MPG, M4V, 3GP, MOV, VOB, TS, MTS and M2TS. AV1 needs an M3 Mac or later, or full ffmpeg."}},{"@type":"Question","name":"Does it re-encode, or just change the container?","acceptedAnswer":{"@type":"Answer","text":"It always re-encodes, even H.264 in an MKV: slower, a little loss. For an instant, lossless swap, use ffmpeg’s stream copy."}},{"@type":"Question","name":"Are subtitles and extra audio tracks kept?","acceptedAnswer":{"@type":"Answer","text":"No. Only the first video and audio track. HandBrake and VLC can carry subtitles over."}},{"@type":"Question","name":"Are the resolution and frame rate kept?","acceptedAnswer":{"@type":"Answer","text":"Yes. To shrink it, ⌘ Command › Compress (at most 1080p) or Compress to… a size in MB."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/convert-video-to-mp4-on-mac","url":"https://yummyorange.com/convert-video-to-mp4-on-mac","name":"Convert MKV, WebM, AVI to MP4 on Mac for free – YummyOrange","description":"Turn MKV, WebM, AVI, WMV and FLV videos into MP4 on a Mac: drag, press Shift, let go on MP4. Free, nothing uploaded. How VLC and HandBrake compare.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-12-05","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://yummyorange.com/assets/guides/convert-video-to-mp4-on-mac.webp","width":800,"height":500,"caption":"The Convert wheel open under a dragged MKV video, the pointer on MP4, with MOV, WebM, AVI, WMV, GIF, MP3, M4A and WMA around it."}}</script>
 </head>
 <body>
@@ -48,65 +48,62 @@
   <nav class="crumbs" aria-label="Breadcrumb"><a href="guides">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Video and audio</span></nav>
   <h1>Convert MKV, WebM or AVI to MP4 on a Mac</h1>
   <p class="doc-meta">Last changed <time datetime="2026-12-05">5 December 2026</time></p>
-  <p class="doc-lede">To convert MKV, WebM or AVI to MP4 on a Mac, drag the video, press <strong>⇧ Shift</strong> and let go on <strong>MP4</strong> in YummyOrange. You get an H.264 MP4 with AAC sound, at the video’s own resolution, saved next to the original. QuickTime Player, which comes with the Mac, doesn’t open MKV or WebM files; VLC and HandBrake, both free, convert them too.</p>
+  <p class="doc-lede">To convert MKV, WebM or AVI to MP4, drag the video, press <strong>⇧ Shift</strong> and let go on <strong>MP4</strong> in YummyOrange. You get an H.264 MP4 at the same resolution.</p>
   <div class="guide-cta">
     <a class="btn" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download YummyOrange</span></a>
     <p>Free and open source (MIT) · macOS 13 Ventura or later · Apple silicon · about 7 MB</p>
   </div>
-  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/convert-video-to-mp4-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/convert-video-to-mp4-on-mac.webp" width="800" height="500" alt="The Convert wheel open under a dragged MKV video, the pointer on MP4, with MOV, WebM, AVI, WMV, GIF, MP3, M4A and WMA around it." decoding="async"></picture></span></figure>
+  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/convert-video-to-mp4-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/convert-video-to-mp4-on-mac.webp" width="800" height="500" alt="The Convert wheel open under a dragged MKV video, the pointer on MP4, with MOV, WebM, AVI, WMV, GIF, MP3, M4A and WMA around it." decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/convert-video-to-mp4-on-mac.mp4" data-dark-src="assets/guides/convert-video-to-mp4-on-mac-dark.mp4" data-start="3.58"></video><button class="video-toggle gt-toggle" type="button" hidden>Pause</button></span></figure>
 
   <h2>How to convert a video to MP4 on a Mac</h2>
   <ol class="steps">
     <li>Open YummyOrange from the menu bar.</li>
-    <li>Start dragging the video, or several, and press <strong>⇧ Shift</strong>.</li>
-    <li>Let go on <strong>MP4</strong>. “name.mp4” is saved beside each original, which stays as it was.</li>
+    <li>Drag one video or several and press <strong>⇧ Shift</strong>.</li>
+    <li>Let go on <strong>MP4</strong>. “name.mp4” is saved beside each original.</li>
   </ol>
 
-  <h2>Ways to convert to MP4 on a Mac</h2>
+  <figure class="guide-meme"><picture><source srcset="assets/guides/convert-video-to-mp4-on-mac-meme-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/convert-video-to-mp4-on-mac-meme.webp" width="600" height="420" alt="A chat. Me: QuickTime, open this MKV and WebM. QuickTime Player: I don’t open either. YummyOrange: Drag both. Two MP4s, same resolution." loading="lazy" decoding="async"></picture></figure>
+
+  <h2>Four ways on a Mac</h2>
   <div class="guide-table-wrap"><table class="guide-table guide-ways">
     <thead><tr><th scope="col">Way</th><th scope="col">How, and when it fits</th></tr></thead>
     <tbody>
-      <tr><th scope="row">QuickTime Player</th><td>Comes with the Mac, but doesn’t open MKV or WebM files, so it can’t convert them. <a href="https://support.apple.com/en-us/102644">Apple’s advice</a> for a format your Mac doesn’t play is to find an app that does.</td></tr>
-      <tr><th scope="row">VLC</th><td>Free and open source, and plays most video files. Choose <strong>File › Convert / Stream…</strong>, drop the video in, pick the profile <strong>Video - H.264 + MP3 (MP4)</strong>, then <strong>Save as File</strong> and <strong>Go!</strong>. <strong>Customize…</strong> can keep the original video track or overlay subtitles. See <a href="https://docs.videolan.me/vlc-user/desktop/3.0/en/basic/tipsandtricks/index.html">VideoLAN’s guide to converting a file</a>.</td></tr>
-      <tr><th scope="row">HandBrake</th><td>Free and open source, made for converting video. Open the video, pick a preset and save as MP4, MKV or WebM. Settings for quality, cropping and scaling, subtitles, and a queue for batches. More choices, more steps. See <a href="https://handbrake.fr/features.php">HandBrake’s features</a>.</td></tr>
-      <tr><th scope="row">YummyOrange</th><td>Drag, press <strong>⇧ Shift</strong>, let go on <strong>MP4</strong>. Re-encodes to H.264 with AAC sound on the Mac’s own video encoder, at the video’s own size. No settings to choose; several videos at once.</td></tr>
+      <tr><th scope="row">QuickTime Player</th><td>Comes with the Mac but can’t open MKV or WebM. <a href="https://support.apple.com/en-us/102644">Apple’s advice</a>: find an app that can.</td></tr>
+      <tr><th scope="row">VLC</th><td>Free, open source. <strong>File › Convert / Stream…</strong>, pick <strong>Video - H.264 + MP3 (MP4)</strong>. <a href="https://docs.videolan.me/vlc-user/desktop/3.0/en/basic/tipsandtricks/index.html">VideoLAN’s guide</a>.</td></tr>
+      <tr><th scope="row">HandBrake</th><td>Free, open source. MP4, MKV or WebM, with quality, crop, scale and subtitle settings. More steps. <a href="https://handbrake.fr/features.php">HandBrake’s features</a>.</td></tr>
+      <tr><th scope="row">YummyOrange</th><td>Drag, <strong>⇧ Shift</strong>, <strong>MP4</strong>. H.264 with AAC sound. No settings; several videos at once.</td></tr>
     </tbody>
   </table></div>
 
   <h2>More a video can become</h2>
   <ul class="doc-list">
-    <li><strong>MOV</strong> or <strong>MKV</strong>: H.264 video with AAC sound, like the MP4.</li>
-    <li><strong>WebM</strong>: VP9 video with Opus sound, for the web.</li>
-    <li><strong>AVI</strong> (MPEG-4 video with MP3 sound) or <strong>WMV</strong> (Windows Media Video with WMA sound), for old players.</li>
-    <li><strong>GIF</strong>: 12 frames a second, up to 720 pixels wide. Or just the sound as <strong>MP3</strong>, <strong>M4A</strong> or <strong>WMA</strong>.</li>
-    <li>With <strong>⌘ Command</strong>: <strong>Compress</strong>, <strong>Compress to…</strong>, <strong>Trim…</strong>, <strong>Split…</strong>; <strong>Merge</strong> for several videos.</li>
+    <li><strong>MOV</strong> or <strong>MKV</strong>: H.264 with AAC, like the MP4.</li>
+    <li><strong>WebM</strong>: VP9 with Opus, for the web.</li>
+    <li><strong>AVI</strong> or <strong>WMV</strong>, for old players.</li>
+    <li><strong>GIF</strong>: 12 frames a second, up to 720 pixels wide.</li>
   </ul>
 
   <h2>Questions</h2>
   <div class="faq">
     <details>
       <summary>Which videos can it turn into MP4?</summary>
-      <p>MKV, WebM, AVI, WMV, FLV, MPG, M4V, 3GP, MOV and VOB, and MPEG transport streams (TS, MTS, M2TS). An AV1 video needs a Mac with M3 or later, or a full ffmpeg installed (for example with Homebrew).</p>
+      <p>MKV, WebM, AVI, WMV, FLV, MPG, M4V, 3GP, MOV, VOB, TS, MTS and M2TS. AV1 needs an M3 Mac or later, or full ffmpeg.</p>
     </details>
     <details>
       <summary>Does it re-encode, or just change the container?</summary>
-      <p>It re-encodes every time: the picture to H.264, the sound to AAC, even when the MKV already holds H.264. That takes longer and loses a little quality. To only change the container, instantly and with no loss, use ffmpeg’s <a href="https://ffmpeg.org/ffmpeg.html#Streamcopy">stream copy</a> or VLC’s Keep original video track.</p>
+      <p>It always re-encodes, even H.264 in an MKV: slower, a little loss. For an instant, lossless swap, use ffmpeg’s <a href="https://ffmpeg.org/ffmpeg.html#Streamcopy">stream copy</a>.</p>
     </details>
     <details>
       <summary>Are subtitles and extra audio tracks kept?</summary>
-      <p>No. The MP4 gets the first video and the first audio track; subtitles and other languages in an MKV are left out. HandBrake and VLC can carry subtitles over.</p>
+      <p>No. Only the first video and audio track. HandBrake and VLC can carry subtitles over.</p>
     </details>
     <details>
       <summary>Are the resolution and frame rate kept?</summary>
-      <p>Yes. YummyOrange doesn’t scale the picture or set a frame rate of its own. To make the file smaller, drag it, press <strong>⌘ Command</strong> and let go on <strong>Compress</strong>, which also caps it at 1080p, or <strong>Compress to…</strong> a size in MB.</p>
-    </details>
-    <details>
-      <summary>Do I need ffmpeg?</summary>
-      <p>YummyOrange uses ffmpeg for video. If your Mac doesn’t have it, YummyOrange downloads its own copy from yummyorange.com once (about 12 MB) and uses that.</p>
+      <p>Yes. To shrink it, <strong>⌘ Command</strong> › <strong>Compress</strong> (at most 1080p) or <strong>Compress to…</strong> a size in MB.</p>
     </details>
     <details>
       <summary>Is it free?</summary>
-      <p>Yes, free and open source under the MIT licence, with <a href="https://github.com/furqan4545/yummyorange">its code on GitHub</a>.</p>
+      <p>Yes. Free and open source (MIT), <a href="https://github.com/furqan4545/yummyorange">code on GitHub</a>.</p>
     </details>
   </div>
 

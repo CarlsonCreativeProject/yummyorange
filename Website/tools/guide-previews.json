@@ -6,6 +6,7 @@
  "compress-video-for-email-on-mac": 3.57,
  "convert-files-on-mac": 3.85,
  "convert-video-to-mp4-on-mac": 3.58,
+ "crop-video-on-mac": 3.55,
  "download-instagram-videos-on-mac": 3.27,
  "download-threads-videos-on-mac": 3.26,
  "download-tiktok-videos-on-mac": 3.27,
@@ -14,13 +15,19 @@
  "edit-pdf-on-mac": 3.97,
  "heic-to-jpg-on-mac": 3.85,
  "iphone-video-wont-play-on-windows": 3.7,
+ "jpg-to-pdf-on-mac": 3.55,
  "mov-to-mp4-on-mac": 3.95,
+ "password-protect-pdf-on-mac": 3.57,
  "pdf-to-jpg-on-mac": 3.58,
  "pdf-to-word-on-mac": 3.91,
  "permute-alternative": 3.55,
  "reduce-screen-recording-size-on-mac": 3.58,
  "remove-metadata-on-mac": 3.58,
+ "resize-images-on-mac": 3.56,
+ "speed-up-video-on-mac": 3.55,
  "tangerine-alternative": 3.55,
  "trim-video-on-mac": 5.94,
- "video-to-mp3-on-mac": 3.93
+ "video-to-gif-on-mac": 3.68,
+ "video-to-mp3-on-mac": 3.93,
+ "webp-to-jpg-on-mac": 3.56
 }

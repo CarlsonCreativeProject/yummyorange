@@ -25,7 +25,7 @@
   <script src="js/config.js"></script>
   <script src="js/analytics.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Remove location and metadata on a Mac","item":"https://yummyorange.com/remove-metadata-on-mac"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does it remove the location from photos?","acceptedAnswer":{"@type":"Answer","text":"Yes. The clean copy has no GPS location and none of the other EXIF, TIFF, IPTC or XMP details: no date taken, camera or lens. Only the picture is saved, turned upright."}},{"@type":"Question","name":"Can I remove metadata from a video without losing quality?","acceptedAnswer":{"@type":"Answer","text":"Yes. Strip Metadata copies the video and sound as they are, without re-encoding, and drops the file’s tags, such as location and date, and its chapters. The copy keeps the format: “clip clean.mov”. Every track is kept, subtitle and data tracks too, and some action cameras and drones record their GPS in a data track; check those videos with exiftool before you share them."}},{"@type":"Question","name":"Does a photo lose quality?","acceptedAnswer":{"@type":"Answer","text":"A JPEG or HEIC is saved again at 95% quality, so it changes slightly; a PNG or TIFF loses nothing. Camera RAW and WebP photos come out as PNG."}},{"@type":"Question","name":"What does it remove from a PDF?","acceptedAnswer":{"@type":"Answer","text":"Its title, author, subject, keywords and the app it came from, and the names and dates on comments. The pages, links and bookmarks stay."}},{"@type":"Question","name":"Does converting or compressing remove the location?","acceptedAnswer":{"@type":"Answer","text":"No. Converting a photo to JPG, PNG or HEIC, and Compress, Half Size and Rotate, keep its date, camera details and location. Only Strip Metadata removes them."}},{"@type":"Question","name":"Can I clean many files at once?","acceptedAnswer":{"@type":"Answer","text":"Yes, one kind at a time: all photos, all videos or all PDFs. Select them and drag them together; each gets its own clean copy."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes, free and open source under the MIT licence, with its code on GitHub."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does it remove the location from photos?","acceptedAnswer":{"@type":"Answer","text":"Yes, and the date taken, camera and lens: all EXIF, TIFF, IPTC and XMP. JPEG and HEIC are re-saved at 95%; PNG loses nothing."}},{"@type":"Question","name":"Can I remove metadata from a video without losing quality?","acceptedAnswer":{"@type":"Answer","text":"Yes. It’s copied without re-encoding, minus tags like location and date. Some drones and action cameras keep GPS in a data track, which stays."}},{"@type":"Question","name":"What does it remove from a PDF?","acceptedAnswer":{"@type":"Answer","text":"Title, author, subject, keywords, the app it came from, and names and dates on comments. Pages, links and bookmarks stay."}},{"@type":"Question","name":"Does converting or compressing remove the location?","acceptedAnswer":{"@type":"Answer","text":"No. Converting to JPG, PNG or HEIC, Compress, Half Size and Rotate keep it. Only Strip Metadata removes it."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/remove-metadata-on-mac","url":"https://yummyorange.com/remove-metadata-on-mac","name":"Remove location from photos and videos on Mac – YummyOrange","description":"Remove the location, date and camera details from photos, videos and PDFs on a Mac before you share them: in one drag, or with Photos, Preview or exiftool.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-12-05","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://yummyorange.com/assets/guides/remove-metadata-on-mac.webp","width":800,"height":500,"caption":"The Tools wheel open under a dragged photo, the pointer on Strip Metadata, with Compress, Resize, Crop, Redact and the other image tools around it."}}</script>
 </head>
 <body>
@@ -48,36 +48,38 @@
   <nav class="crumbs" aria-label="Breadcrumb"><a href="guides">Guides</a> <span aria-hidden="true">›</span> <span aria-current="page">Converting</span></nav>
   <h1>Remove location and metadata on a Mac</h1>
   <p class="doc-meta">Last changed <time datetime="2026-12-05">5 December 2026</time></p>
-  <p class="doc-lede">To remove the location and other metadata from a photo or video on a Mac, drag it, press <strong>⌘ Command</strong> and let go on <strong>Strip Metadata</strong> in YummyOrange. A clean copy is saved beside the original; a video is copied without re-encoding, so it looks exactly the same. <strong>Metadata</strong> is what a file stores besides the picture: where and when it was taken, the camera, a PDF’s author.</p>
+  <p class="doc-lede">To remove location and other metadata from a photo or video on a Mac, use YummyOrange’s <strong>Strip Metadata</strong>. It saves a clean copy beside the original.</p>
   <div class="guide-cta">
     <a class="btn" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download YummyOrange</span></a>
     <p>Free and open source (MIT) · macOS 13 Ventura or later · Apple silicon · about 7 MB</p>
   </div>
-  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/remove-metadata-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/remove-metadata-on-mac.webp" width="800" height="500" alt="The Tools wheel open under a dragged photo, the pointer on Strip Metadata, with Compress, Resize, Crop, Redact and the other image tools around it." decoding="async"></picture></span></figure>
+  <figure class="guide-figure"><span class="gt-media"><picture><source srcset="assets/guides/remove-metadata-on-mac-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/remove-metadata-on-mac.webp" width="800" height="500" alt="The Tools wheel open under a dragged photo, the pointer on Strip Metadata, with Compress, Resize, Crop, Redact and the other image tools around it." decoding="async"></picture><video class="gt-video" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" data-src="assets/guides/remove-metadata-on-mac.mp4" data-dark-src="assets/guides/remove-metadata-on-mac-dark.mp4" data-start="3.58"></video><button class="video-toggle gt-toggle" type="button" hidden>Pause</button></span></figure>
 
   <h2>How to remove metadata from a photo or video on a Mac</h2>
   <ol class="steps">
-    <li>Open YummyOrange from the menu bar.</li>
-    <li>Select the photos (or the videos, or the PDFs) in Finder, start dragging them and press <strong>⌘ Command</strong>. The Tools wheel opens.</li>
-    <li>Let go on <strong>Strip Metadata</strong>.</li>
-    <li>A clean copy of each file, such as “IMG_0412 clean.heic”, is saved beside it. The original keeps its details.</li>
+    <li>Select the photos, videos or PDFs and start dragging.</li>
+    <li>Press <strong>⌘ Command</strong> and let go on <strong>Strip Metadata</strong>.</li>
+    <li>A clean copy, like “IMG_0412 clean.heic”, appears beside each.</li>
+    <li>The original keeps its details.</li>
   </ol>
+
+  <figure class="guide-meme"><picture><source srcset="assets/guides/remove-metadata-on-mac-meme-dark.webp" media="(prefers-color-scheme: dark)"><img src="assets/guides/remove-metadata-on-mac-meme.webp" width="600" height="389" alt="A chat. Me: Converted it to JPG. Location gone? The JPG: Still has your location, actually. YummyOrange: Strip Metadata. Clean copy, no location." loading="lazy" decoding="async"></picture></figure>
 
   <h2>Ways to remove location and metadata on a Mac</h2>
   <div class="guide-table-wrap"><table class="guide-table guide-ways">
     <thead><tr><th scope="col">Way</th><th scope="col">How, and when it fits</th></tr></thead>
     <tbody>
-      <tr><th scope="row">YummyOrange Strip Metadata</th><td>One drag for photos, videos, sound files and PDFs, many at once. A photo’s copy has no location, date taken, camera or other EXIF, IPTC and XMP details. Video and sound are copied as they are, without re-encoding; a data track some cameras use for GPS is kept.</td></tr>
-      <tr><th scope="row">Photos</th><td>For pictures in your library: select them and choose <strong>Image › Location › Hide Location</strong>; the Info window shows the location. Photos › Settings › General has an option to include location information when you share or export. See <a href="https://support.apple.com/guide/personal-safety/manage-location-metadata-in-photos-ips0d7a5df82/web">Apple’s guide to location metadata in Photos</a> and <a href="https://support.apple.com/guide/photos/photos-settings-pht5156cc968/mac">Photos settings</a>.</td></tr>
-      <tr><th scope="row">iPhone share sheet</th><td>When you share from an iPhone or iPad, tap the Share button, then <strong>Options</strong>, and turn off <strong>Location</strong>. “Location Not Included” then shows above Options. See <a href="https://support.apple.com/guide/personal-safety/manage-location-metadata-in-photos-ips0d7a5df82/web">Apple’s guide</a>.</td></tr>
-      <tr><th scope="row">Preview</th><td>For one photo: choose <strong>Tools › Show Location Info</strong> to see where it was taken, then click <strong>Remove Location Info</strong> in the GPS section. Duplicate the photo first if you want to keep one with its location. See <a href="https://support.apple.com/guide/preview/prvw19865/mac">Apple’s guide to a photo’s location in Preview</a>.</td></tr>
-      <tr><th scope="row">exiftool</th><td>For Terminal users: <code>exiftool -all= photo.jpg</code> deletes a photo’s metadata without re-encoding the picture, and keeps the original as “photo.jpg_original”. For MOV and MP4, <a href="https://exiftool.org/">ExifTool’s site</a> says it removes most top-level metadata, not all.</td></tr>
+      <tr><th scope="row">Photos</th><td>Built in. For library photos: <strong>Image › Location › Hide Location</strong>. <a href="https://support.apple.com/guide/personal-safety/manage-location-metadata-in-photos-ips0d7a5df82/web">Apple’s guide</a>.</td></tr>
+      <tr><th scope="row">Preview</th><td>Built in. <strong>Tools › Show Location Info</strong>, then <strong>Remove Location Info</strong>. One photo; changes that file. <a href="https://support.apple.com/guide/preview/prvw19865/mac">Apple’s guide</a>.</td></tr>
+      <tr><th scope="row">YummyOrange Strip Metadata</th><td>Photos, videos, sound files or PDFs, many at once, one kind per drag. RAW and WebP become PNG.</td></tr>
+      <tr><th scope="row">exiftool</th><td>For Terminal: <code>exiftool -all= photo.jpg</code>, no re-encoding. On MOV and MP4 it removes most, not all, says <a href="https://exiftool.org/">ExifTool</a>.</td></tr>
+      <tr><th scope="row">iPhone share sheet</th><td>From an iPhone or iPad: Share, <strong>Options</strong>, turn off <strong>Location</strong>. “Location Not Included” then shows.</td></tr>
     </tbody>
   </table></div>
 
   <h2>More to check before you share</h2>
   <ul class="doc-list">
-    <li><strong>Redact…</strong> covers faces, names or numbers in a photo with black, blur or pixelate; in a video, for a time range.</li>
+    <li><strong>Redact…</strong> hides faces, names or numbers, in photos or videos.</li>
     <li><strong>Crop…</strong> cuts away the edges of a photo or video.</li>
     <li><strong>Add Password</strong> locks a PDF before you send it.</li>
   </ul>
@@ -86,31 +88,23 @@
   <div class="faq">
     <details>
       <summary>Does it remove the location from photos?</summary>
-      <p>Yes. The clean copy has no GPS location and none of the other EXIF, TIFF, IPTC or XMP details: no date taken, camera or lens. Only the picture is saved, turned upright.</p>
+      <p>Yes, and the date taken, camera and lens: all EXIF, TIFF, IPTC and XMP. JPEG and HEIC are re-saved at 95%; PNG loses nothing.</p>
     </details>
     <details>
       <summary>Can I remove metadata from a video without losing quality?</summary>
-      <p>Yes. Strip Metadata copies the video and sound as they are, without re-encoding, and drops the file’s tags, such as location and date, and its chapters. The copy keeps the format: “clip clean.mov”. Every track is kept, subtitle and data tracks too, and some action cameras and drones record their GPS in a data track; check those videos with exiftool before you share them.</p>
-    </details>
-    <details>
-      <summary>Does a photo lose quality?</summary>
-      <p>A JPEG or HEIC is saved again at 95% quality, so it changes slightly; a PNG or TIFF loses nothing. Camera RAW and WebP photos come out as PNG.</p>
+      <p>Yes. It’s copied without re-encoding, minus tags like location and date. Some drones and action cameras keep GPS in a data track, which stays.</p>
     </details>
     <details>
       <summary>What does it remove from a PDF?</summary>
-      <p>Its title, author, subject, keywords and the app it came from, and the names and dates on comments. The pages, links and bookmarks stay.</p>
+      <p>Title, author, subject, keywords, the app it came from, and names and dates on comments. Pages, links and bookmarks stay.</p>
     </details>
     <details>
       <summary>Does converting or compressing remove the location?</summary>
-      <p>No. Converting a photo to JPG, PNG or HEIC, and Compress, Half Size and Rotate, keep its date, camera details and location. Only Strip Metadata removes them.</p>
-    </details>
-    <details>
-      <summary>Can I clean many files at once?</summary>
-      <p>Yes, one kind at a time: all photos, all videos or all PDFs. Select them and drag them together; each gets its own clean copy.</p>
+      <p>No. Converting to JPG, PNG or HEIC, <strong>Compress</strong>, <strong>Half Size</strong> and <strong>Rotate</strong> keep it. Only <strong>Strip Metadata</strong> removes it.</p>
     </details>
     <details>
       <summary>Is it free?</summary>
-      <p>Yes, free and open source under the MIT licence, with <a href="https://github.com/furqan4545/yummyorange">its code on GitHub</a>.</p>
+      <p>Yes. Free and open source (MIT), <a href="https://github.com/furqan4545/yummyorange">code on GitHub</a>.</p>
     </details>
   </div>
 
