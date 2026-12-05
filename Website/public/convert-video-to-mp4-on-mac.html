@@ -25,7 +25,7 @@
   <script src="js/config.js"></script>
   <script src="js/analytics.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Convert MKV, WebM or AVI to MP4 on a Mac","item":"https://yummyorange.com/convert-video-to-mp4-on-mac"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which videos can it turn into MP4?","acceptedAnswer":{"@type":"Answer","text":"MKV, WebM, AVI, WMV, FLV, MPG, M4V, 3GP, MOV, VOB, TS, MTS and M2TS. AV1 needs an M3 Mac or later, or full ffmpeg."}},{"@type":"Question","name":"Does it re-encode, or just change the container?","acceptedAnswer":{"@type":"Answer","text":"It always re-encodes, even H.264 in an MKV: slower, a little loss. For an instant, lossless swap, use ffmpeg’s stream copy."}},{"@type":"Question","name":"Are subtitles and extra audio tracks kept?","acceptedAnswer":{"@type":"Answer","text":"No. Only the first video and audio track. HandBrake and VLC can carry subtitles over."}},{"@type":"Question","name":"Are the resolution and frame rate kept?","acceptedAnswer":{"@type":"Answer","text":"Yes. To shrink it, ⌘ Command › Compress (at most 1080p) or Compress to… a size in MB."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which videos can it turn into MP4?","acceptedAnswer":{"@type":"Answer","text":"MKV, WebM, AVI, WMV, FLV, MPG, M4V, 3GP, MOV, VOB, TS, MTS and M2TS. AV1 needs an M3 Mac or later, or full ffmpeg."}},{"@type":"Question","name":"Does it re-encode, or just change the container?","acceptedAnswer":{"@type":"Answer","text":"H.264 with AAC sound, common in MKV, is copied into the MP4: seconds, no loss. HEVC, VP9, AV1 and others are re-encoded."}},{"@type":"Question","name":"Are subtitles and extra audio tracks kept?","acceptedAnswer":{"@type":"Answer","text":"Text subtitles (SRT, ASS, WebVTT) are kept. Every sound track when copied, the first when re-encoded. Picture subtitles (PGS, DVD) are left out."}},{"@type":"Question","name":"Are the resolution and frame rate kept?","acceptedAnswer":{"@type":"Answer","text":"Yes. To shrink it, ⌘ Command › Compress (at most 1080p) or Compress to… a size in MB."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/convert-video-to-mp4-on-mac","url":"https://yummyorange.com/convert-video-to-mp4-on-mac","name":"Convert MKV, WebM, AVI to MP4 on Mac for free – YummyOrange","description":"Turn MKV, WebM, AVI, WMV and FLV videos into MP4 on a Mac: drag, press Shift, let go on MP4. Free, nothing uploaded. How VLC and HandBrake compare.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-12-05","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://yummyorange.com/assets/guides/convert-video-to-mp4-on-mac.webp","width":800,"height":500,"caption":"The Convert wheel open under a dragged MKV video, the pointer on MP4, with MOV, WebM, AVI, WMV, GIF, MP3, M4A and WMA around it."}}</script>
 </head>
 <body>
@@ -71,7 +71,7 @@
       <tr><th scope="row">QuickTime Player</th><td>Comes with the Mac but can’t open MKV or WebM. <a href="https://support.apple.com/en-us/102644">Apple’s advice</a>: find an app that can.</td></tr>
       <tr><th scope="row">VLC</th><td>Free, open source. <strong>File › Convert / Stream…</strong>, pick <strong>Video - H.264 + MP3 (MP4)</strong>. <a href="https://docs.videolan.me/vlc-user/desktop/3.0/en/basic/tipsandtricks/index.html">VideoLAN’s guide</a>.</td></tr>
       <tr><th scope="row">HandBrake</th><td>Free, open source. MP4, MKV or WebM, with quality, crop, scale and subtitle settings. More steps. <a href="https://handbrake.fr/features.php">HandBrake’s features</a>.</td></tr>
-      <tr><th scope="row">YummyOrange</th><td>Drag, <strong>⇧ Shift</strong>, <strong>MP4</strong>. H.264 with AAC sound. No settings; several videos at once.</td></tr>
+      <tr><th scope="row">YummyOrange</th><td>Drag, <strong>⇧ Shift</strong>, <strong>MP4</strong>. H.264 MKVs are copied over, no loss; others become H.264. Several at once.</td></tr>
     </tbody>
   </table></div>
 
@@ -91,11 +91,11 @@
     </details>
     <details>
       <summary>Does it re-encode, or just change the container?</summary>
-      <p>It always re-encodes, even H.264 in an MKV: slower, a little loss. For an instant, lossless swap, use ffmpeg’s <a href="https://ffmpeg.org/ffmpeg.html#Streamcopy">stream copy</a>.</p>
+      <p>H.264 with AAC sound, common in MKV, is copied into the MP4: seconds, no loss. HEVC, VP9, AV1 and others are re-encoded.</p>
     </details>
     <details>
       <summary>Are subtitles and extra audio tracks kept?</summary>
-      <p>No. Only the first video and audio track. HandBrake and VLC can carry subtitles over.</p>
+      <p>Text subtitles (SRT, ASS, WebVTT) are kept. Every sound track when copied, the first when re-encoded. Picture subtitles (PGS, DVD) are left out.</p>
     </details>
     <details>
       <summary>Are the resolution and frame rate kept?</summary>

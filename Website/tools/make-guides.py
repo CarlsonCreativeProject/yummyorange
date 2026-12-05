@@ -380,7 +380,7 @@ GUIDES = [
         ],
         "faq": [
             ("Does it remove the location from photos?", "Yes, and the date taken, camera and lens: all EXIF, TIFF, IPTC and XMP. JPEG and HEIC are re-saved at 95%; PNG loses nothing."),
-            ("Can I remove metadata from a video without losing quality?", "Yes. It’s copied without re-encoding, minus tags like location and date. Some drones and action cameras keep GPS in a data track, which stays."),
+            ("Can I remove metadata from a video without losing quality?", "Yes. Copied without re-encoding, minus location, date and data tracks like GoPro’s GPS. Subtitles stay, and some DJI drones put GPS there."),
             ("What does it remove from a PDF?", "Title, author, subject, keywords, the app it came from, and names and dates on comments. Pages, links and bookmarks stay."),
             ("Does converting or compressing remove the location?", "No. Converting to JPG, PNG or HEIC, <strong>Compress</strong>, <strong>Half Size</strong> and <strong>Rotate</strong> keep it. Only <strong>Strip Metadata</strong> removes it."),
             ("Is it free?", f"Yes. Free and open source (MIT), <a href=\"{REPO}\">code on GitHub</a>."),
@@ -407,7 +407,7 @@ GUIDES = [
         "ways": [
             ("Rename to .mp4", f"If <strong>File › Get Info</strong> lists H.264, change the extension. Instant; not for HEVC. <a href=\"{APPLE_MOV_MP4}\">Apple’s guide</a>."),
             ("iMovie", "Add the clip to a movie, then <strong>Share › Export File</strong>. Can lower resolution and quality; more steps."),
-            ("YummyOrange", "Drag, <strong>⇧ Shift</strong>, <strong>MP4</strong>. Turns MOVs, HEVC included, into H.264 with AAC sound. Several at once."),
+            ("YummyOrange", "Drag, <strong>⇧ Shift</strong>, <strong>MP4</strong>. H.264 MOVs are copied over, no loss; HEVC becomes H.264. Several at once."),
         ],
         "more_title": "More with a video",
         "more": [
@@ -419,7 +419,7 @@ GUIDES = [
         "faq": [
             ("Can I just rename .mov to .mp4?", f"Only if it’s H.264: check <strong>File › Get Info</strong> first (<a href=\"{APPLE_MOV_MP4}\">Apple’s guide</a>). iPhone videos are often HEVC and need converting."),
             ("Why won’t my MOV play on Windows, or upload to a website?", "Usually it’s HEVC, which many Windows PCs and websites can’t play. An H.264 MP4 fixes it. More: <a href=\"iphone-video-wont-play-on-windows\">iPhone videos on Windows</a>."),
-            ("Does converting lose quality?", "A little, like any re-encode. Renaming an H.264 MOV keeps it exactly as it is."),
+            ("Does converting lose quality?", "Not for H.264 MOVs with AAC sound: they’re copied into the MP4 untouched. HEVC ones, like most iPhone videos, are re-encoded and lose a little."),
             ("Do I need ffmpeg?", "You don’t install it. If your Mac lacks ffmpeg, YummyOrange downloads its own copy once, about 12 MB, from yummyorange.com."),
             ("Is it free?", f"Yes. Free and open source (MIT), <a href=\"{REPO}\">code on GitHub</a>."),
         ],
@@ -488,7 +488,7 @@ GUIDES = [
             ("QuickTime Player", f"Comes with the Mac but can’t open MKV or WebM. <a href=\"{APPLE_MEDIA_WONT_PLAY}\">Apple’s advice</a>: find an app that can."),
             ("VLC", f"Free, open source. <strong>File › Convert / Stream…</strong>, pick <strong>Video - H.264 + MP3 (MP4)</strong>. <a href=\"{VLC_CONVERT}\">VideoLAN’s guide</a>."),
             ("HandBrake", f"Free, open source. MP4, MKV or WebM, with quality, crop, scale and subtitle settings. More steps. <a href=\"{HANDBRAKE_FEATURES}\">HandBrake’s features</a>."),
-            ("YummyOrange", "Drag, <strong>⇧ Shift</strong>, <strong>MP4</strong>. H.264 with AAC sound. No settings; several videos at once."),
+            ("YummyOrange", "Drag, <strong>⇧ Shift</strong>, <strong>MP4</strong>. H.264 MKVs are copied over, no loss; others become H.264. Several at once."),
         ],
         "more_title": "More a video can become",
         "more": [
@@ -499,8 +499,8 @@ GUIDES = [
         ],
         "faq": [
             ("Which videos can it turn into MP4?", "MKV, WebM, AVI, WMV, FLV, MPG, M4V, 3GP, MOV, VOB, TS, MTS and M2TS. AV1 needs an M3 Mac or later, or full ffmpeg."),
-            ("Does it re-encode, or just change the container?", f"It always re-encodes, even H.264 in an MKV: slower, a little loss. For an instant, lossless swap, use ffmpeg’s <a href=\"{FFMPEG_STREAMCOPY}\">stream copy</a>."),
-            ("Are subtitles and extra audio tracks kept?", "No. Only the first video and audio track. HandBrake and VLC can carry subtitles over."),
+            ("Does it re-encode, or just change the container?", "H.264 with AAC sound, common in MKV, is copied into the MP4: seconds, no loss. HEVC, VP9, AV1 and others are re-encoded."),
+            ("Are subtitles and extra audio tracks kept?", "Text subtitles (SRT, ASS, WebVTT) are kept. Every sound track when copied, the first when re-encoded. Picture subtitles (PGS, DVD) are left out."),
             ("Are the resolution and frame rate kept?", "Yes. To shrink it, <strong>⌘ Command</strong> › <strong>Compress</strong> (at most 1080p) or <strong>Compress to…</strong> a size in MB."),
             ("Is it free?", f"Yes. Free and open source (MIT), <a href=\"{REPO}\">code on GitHub</a>."),
         ],
@@ -955,6 +955,7 @@ GUIDES = [
             ("Does it work with Reels?", "Yes: Reels, video posts and IGTV links (instagram.com/reel/…, /p/…, /tv/…)."),
             ("Can I get just the audio?", "Yes. Let go on MP3, M4A or WAV instead of MP4."),
             ("Do I need an Instagram account?", "Not for public posts. For sign-in-only posts it asks, then uses your browser’s sign-in: Chrome, Edge, Firefox, Brave, Vivaldi or Opera."),
+            ("What if a post has several videos?", "It saves the first one."),
             ("Is it free?", f"Yes. Free and open source (MIT), <a href=\"{REPO}\">code on GitHub</a>."),
         ],
         "related": ["download-tiktok-videos-on-mac", "download-videos-from-links-on-mac", "video-to-mp3-on-mac"],
@@ -1023,6 +1024,7 @@ GUIDES = [
             ("Which X links work?", "A post’s own address: x.com/name/status/… or twitter.com/name/status/…, mobile links too. Not profiles or t.co links: open the post first."),
             ("Can I save a video from a protected account?", "Only if your account can see it. It asks, then uses your sign-in from Chrome, Edge, Firefox, Brave, Vivaldi or Opera, not Safari."),
             ("What quality is the video?", "The highest X offers, H.264 where there’s a choice, not re-encoded."),
+            ("What if a post has several videos?", "It saves the first one."),
             ("Is it free?", f"Yes. Free and open source (MIT), <a href=\"{REPO}\">code on GitHub</a>."),
         ],
         "related": ["download-instagram-videos-on-mac", "download-tiktok-videos-on-mac", "download-videos-from-links-on-mac"],

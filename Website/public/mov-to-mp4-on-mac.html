@@ -25,7 +25,7 @@
   <script src="js/config.js"></script>
   <script src="js/analytics.js" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"YummyOrange","item":"https://yummyorange.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://yummyorange.com/guides"},{"@type":"ListItem","position":3,"name":"Convert MOV to MP4 on a Mac","item":"https://yummyorange.com/mov-to-mp4-on-mac"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I just rename .mov to .mp4?","acceptedAnswer":{"@type":"Answer","text":"Only if it’s H.264: check File › Get Info first (Apple’s guide). iPhone videos are often HEVC and need converting."}},{"@type":"Question","name":"Why won’t my MOV play on Windows, or upload to a website?","acceptedAnswer":{"@type":"Answer","text":"Usually it’s HEVC, which many Windows PCs and websites can’t play. An H.264 MP4 fixes it. More: iPhone videos on Windows."}},{"@type":"Question","name":"Does converting lose quality?","acceptedAnswer":{"@type":"Answer","text":"A little, like any re-encode. Renaming an H.264 MOV keeps it exactly as it is."}},{"@type":"Question","name":"Do I need ffmpeg?","acceptedAnswer":{"@type":"Answer","text":"You don’t install it. If your Mac lacks ffmpeg, YummyOrange downloads its own copy once, about 12 MB, from yummyorange.com."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I just rename .mov to .mp4?","acceptedAnswer":{"@type":"Answer","text":"Only if it’s H.264: check File › Get Info first (Apple’s guide). iPhone videos are often HEVC and need converting."}},{"@type":"Question","name":"Why won’t my MOV play on Windows, or upload to a website?","acceptedAnswer":{"@type":"Answer","text":"Usually it’s HEVC, which many Windows PCs and websites can’t play. An H.264 MP4 fixes it. More: iPhone videos on Windows."}},{"@type":"Question","name":"Does converting lose quality?","acceptedAnswer":{"@type":"Answer","text":"Not for H.264 MOVs with AAC sound: they’re copied into the MP4 untouched. HEVC ones, like most iPhone videos, are re-encoded and lose a little."}},{"@type":"Question","name":"Do I need ffmpeg?","acceptedAnswer":{"@type":"Answer","text":"You don’t install it. If your Mac lacks ffmpeg, YummyOrange downloads its own copy once, about 12 MB, from yummyorange.com."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free and open source (MIT), code on GitHub."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://yummyorange.com/mov-to-mp4-on-mac","url":"https://yummyorange.com/mov-to-mp4-on-mac","name":"Convert MOV to MP4 on Mac for free: 3 ways – YummyOrange","description":"Turn MOV screen recordings and iPhone videos into MP4 on a Mac: drag, press Shift, let go on MP4. When renaming the file works, when it doesn’t, and iMovie.","about":{"@id":"https://yummyorange.com/#app"},"dateModified":"2026-12-05","inLanguage":"en","author":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"publisher":{"@type":"Organization","@id":"https://yummyorange.com/#org","name":"Epoxlab LLC","url":"https://epoxlab.com"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://yummyorange.com/assets/guides/mov-to-mp4-on-mac.webp","width":800,"height":500,"caption":"The Convert wheel open under a dragged video, the pointer on MP4, with MKV, WebM, AVI, WMV, GIF, MP3, M4A and WMA around it."}}</script>
 </head>
 <body>
@@ -70,7 +70,7 @@
     <tbody>
       <tr><th scope="row">Rename to .mp4</th><td>If <strong>File › Get Info</strong> lists H.264, change the extension. Instant; not for HEVC. <a href="https://support.apple.com/en-us/120755">Apple’s guide</a>.</td></tr>
       <tr><th scope="row">iMovie</th><td>Add the clip to a movie, then <strong>Share › Export File</strong>. Can lower resolution and quality; more steps.</td></tr>
-      <tr><th scope="row">YummyOrange</th><td>Drag, <strong>⇧ Shift</strong>, <strong>MP4</strong>. Turns MOVs, HEVC included, into H.264 with AAC sound. Several at once.</td></tr>
+      <tr><th scope="row">YummyOrange</th><td>Drag, <strong>⇧ Shift</strong>, <strong>MP4</strong>. H.264 MOVs are copied over, no loss; HEVC becomes H.264. Several at once.</td></tr>
     </tbody>
   </table></div>
 
@@ -94,7 +94,7 @@
     </details>
     <details>
       <summary>Does converting lose quality?</summary>
-      <p>A little, like any re-encode. Renaming an H.264 MOV keeps it exactly as it is.</p>
+      <p>Not for H.264 MOVs with AAC sound: they’re copied into the MP4 untouched. HEVC ones, like most iPhone videos, are re-encoded and lose a little.</p>
     </details>
     <details>
       <summary>Do I need ffmpeg?</summary>
