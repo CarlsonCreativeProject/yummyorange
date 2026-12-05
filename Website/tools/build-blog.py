@@ -11,6 +11,7 @@ After rendering, the page is adjusted only where the site needs it:
 - Images move to /assets/blog/<slug>/, since every page sits at the site root (the renderer assumes <canonical>/hero.jpg).
 - app-demo.gif becomes the app's real looping MP4 (/assets/guides/<slug>.mp4), app-still.webp the existing still.
 - Body images get lazy loading and their pixel size, as claude-blog's reviewer asked.
+- A site bar (home, Guides, Get the app) goes above the article and a site footer (with the Compare links) below it.
 Markdown fix before rendering: a list right after a bold line in a quote box (Key Takeaways) needs a blank quote line,
 or the renderer prints the bullets as one paragraph.
 """
@@ -30,7 +31,50 @@ SITE = "https://yummyorange.com"
 RENDER = pathlib.Path.home() / ".claude/scripts/blog_render.py"
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".avif")
 EXTRA_CSS = ("<style>.yo-demo{margin:1.75rem 0}.yo-demo video{display:block;width:100%;height:auto;border-radius:12px}"
-             "article img[src*='/meme-']{display:block;width:auto;max-width:100%;max-height:min(560px,80vh);margin-inline:auto}</style>")
+             "article img[src*='/meme-']{display:block;width:auto;max-width:100%;max-height:min(560px,80vh);margin-inline:auto}"
+             # The site bar and footer, in the article's own colours (light and dark), 44 px tap targets
+             ".yo-bar{border-bottom:1px solid var(--border)}"
+             ".yo-bar-in,.yo-foot-in{max-width:740px;margin:0 auto;padding:0 1.5rem}"
+             ".yo-bar-in{display:flex;align-items:center;gap:4px;min-height:60px}"
+             ".yo-brand{display:inline-flex;align-items:center;gap:10px;margin-right:auto;min-height:44px;color:var(--text);"
+             "font-weight:600;font-size:1rem;text-decoration:none}.yo-brand img{border-radius:6px}"
+             ".yo-bar a.yo-nav{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;"
+             "color:var(--muted);font-size:.9375rem;text-decoration:none}"
+             ".yo-bar a.yo-nav:hover{color:var(--text);background:var(--code-bg)}"
+             ".yo-bar a.yo-get{color:var(--bg);background:var(--accent);font-weight:600}"
+             ".yo-bar a.yo-get:hover{color:var(--bg);background:var(--accent-deep)}"
+             ".yo-foot{border-top:1px solid var(--border);padding:2rem 0 calc(2.5rem + env(safe-area-inset-bottom,0px));"
+             "font-size:.9375rem;color:var(--muted)}"
+             ".yo-foot nav{display:flex;flex-wrap:wrap;gap:0 1.5rem;margin-bottom:.5rem}"
+             ".yo-foot nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none}"
+             ".yo-foot nav a:hover{color:var(--text);text-decoration:underline}"
+             ".yo-foot .yo-foot-label{display:inline-flex;align-items:center;min-height:44px;color:var(--text);font-weight:600}"
+             ".yo-foot p{margin:1rem 0 0;font-size:.8125rem}.yo-foot p a{color:inherit}"
+             "@media (max-width:420px){.yo-bar-in{padding:0 1rem}.yo-bar a.yo-nav{padding:0 10px}}</style>")
+
+# Pages that compare YummyOrange with other apps: listed in every article's footer
+COMPARE = [("tangerine-alternative", "Tangerine alternative"),
+           ("permute-alternative", "Permute alternative"),
+           ("best-free-file-converter-for-mac", "Best free file converters")]
+
+SITE_BAR = ('<header class="yo-bar"><div class="yo-bar-in">'
+            '<a class="yo-brand" href="/"><img src="/assets/icon-256.webp" width="28" height="28" alt="">YummyOrange</a>'
+            '<a class="yo-nav" href="/guides">Guides</a>'
+            '<a class="yo-nav yo-get" href="/#download">Get the app</a></div></header>')
+
+
+def site_foot(slug):
+    def link(href, text):
+        cur = ' aria-current="page"' if href.lstrip("/") == slug else ""
+        return f'<a href="{href}"{cur}>{text}</a>'
+    compare = "".join(link(f"/{s}", t) for s, t in COMPARE)
+    return ('<footer class="yo-foot"><div class="yo-foot-in">'
+            '<nav aria-label="Footer">' + link("/", "YummyOrange") + link("/guides", "Guides")
+            + link("/release-notes", "Release notes") + link("/privacy", "Privacy policy")
+            + link("https://github.com/furqan4545/yummyorange", "GitHub") + '</nav>'
+            '<nav aria-label="Compare"><span class="yo-foot-label">Compare</span>' + compare + '</nav>'
+            '<p>© 2026 <a href="https://epoxlab.com">Epoxlab LLC</a>, maker of YummyOrange. '
+            'Mac and macOS are trademarks of Apple Inc.</p></div></footer>')
 
 
 def fix_markdown(md):
@@ -98,6 +142,11 @@ def build(slug):
     page = re.sub(r'<p>(<img\b[^>]*src="app-demo\.gif"[^>]*>)</p>', r"\1", page)
     page = re.sub(r'<img\b(?![^>]*fetchpriority)[^>]*>', image, page)
     page = page.replace("</head>", EXTRA_CSS + "\n</head>", 1)
+    for old, new in (("<body>\n<article>", "<body>\n" + SITE_BAR + "\n<main id=\"main\">\n<article>"),
+                     ("</article>\n</body>", "</article>\n</main>\n" + site_foot(slug) + "\n</body>")):
+        if page.count(old) != 1:
+            sys.exit(f"{slug}: the page no longer has {old!r}; update build-blog.py")
+        page = page.replace(old, new)
     for name in local:
         if name not in ("app-demo.gif", "app-still.webp") and f'src="{name}"' in page:
             sys.exit(f"{slug}: {name} was not moved")

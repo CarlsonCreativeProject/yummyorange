@@ -1878,7 +1878,7 @@ def head(title, desc, path, extra="", author=None):
       <span>YummyOrange</span>
     </a>
     <nav class="topnav" aria-label="Site">
-      <a href="guides">Guides</a>
+      <a class="nav-keep" href="guides">Guides</a>
       <a href="./#faq">Questions</a>
     </nav>
     <a class="btn btn-small" href="downloads/YummyOrange.dmg" data-download><span class="dl-ready">Download</span></a>
