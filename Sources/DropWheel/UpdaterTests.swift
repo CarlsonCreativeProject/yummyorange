@@ -2032,7 +2032,12 @@ enum UpdaterTests {
         env["SIGN_IDENTITY"] = "Developer ID Application: Someone Else (BBBBBBBBBB)"
         refuses("release.sh refuses a Developer ID identity of another team than the pinned one", ["/bin/zsh", release], env,
                 "isn't of the team \(team) pinned in Tools/updates/release-identity")
-        env = real
+        // The cloud release path reaches key validation without requiring a local provisioning profile.
+        var cloud = real
+        cloud["SIGNING"] = "cloud"
+        cloud["SIGN_IDENTITY"] = nil
+        cloud["NOTARY_PROFILE"] = nil
+        env = cloud
         env["UPDATE_PUBLIC_KEY"] = other
         refuses("release.sh refuses an update key that isn’t the pinned one", ["/bin/zsh", release], env,
                 "UPDATE_PUBLIC_KEY isn't the update key pinned in Tools/updates/release-identity")
@@ -2050,7 +2055,7 @@ enum UpdaterTests {
         let variant = [plainSpelling.decomposedStringWithCanonicalMapping.replacingOccurrences(of: "release tree", with: "RELEASE TREE"),
                        plainSpelling.decomposedStringWithCanonicalMapping, plainSpelling]
             .first { fm.fileExists(atPath: URL(fileURLWithPath: $0).deletingLastPathComponent().path) } ?? plainSpelling
-        env = real
+        env = cloud
         env["UPDATE_PRIVATE_KEY"] = variant + "/update-signing-key"
         refuses("release.sh refuses a private key inside the project, however its path is spelled", ["/bin/zsh", release], env,
                 "the private key must not be inside")
