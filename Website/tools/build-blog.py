@@ -35,6 +35,8 @@ SITE = "https://yummyorange.com"
 RENDER = pathlib.Path.home() / ".claude/scripts/blog_render.py"
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".avif")
 EXTRA_CSS = ("<style>.yo-demo{margin:1.75rem 0}.yo-demo video{display:block;width:100%;height:auto;border-radius:12px}"
+             ".hero figcaption{padding:.55rem .9rem;font-size:.8125rem;line-height:1.45;color:var(--muted)}"
+             ".hero figcaption a{color:inherit}"
              "article img[src*='/meme-']{display:block;width:auto;max-width:100%;max-height:min(560px,80vh);margin-inline:auto}"
              # The site bar and footer, in the article's own colours (light and dark), 44 px tap targets
              ".yo-bar{border-bottom:1px solid var(--border)}"
@@ -121,6 +123,42 @@ def site_foot(slug):
             'Mac and macOS are trademarks of Apple Inc.</p></div></footer>')
 
 
+CREDIT = re.compile(r"^Hero: (?:File:)?(?P<title>.+?) by (?P<author>.+?), via (?P<via>[^(]+?) \((?P<url>https?://\S+?)\)\. "
+                    r"License: (?P<lic>.+?) \((?P<licurl>\S*?)\)\.(?: |$)")
+
+
+def hero_credit(src):
+    """The hero's credit line from hero-credit.txt, shown under the hero as the About page promises."""
+    f = src / "hero-credit.txt"
+    if not f.exists():
+        return ""
+    m = CREDIT.match(f.read_text(encoding="utf-8").strip())
+    if not m:
+        sys.exit(f"{src.name}: hero-credit.txt is not in the expected form")
+    title = re.sub(r"\.(jpe?g|png|webp|tiff?)$", "", m["title"], flags=re.I)
+    author = m["author"]
+    if "(Unsplash)" in title:  # Commons lists Unsplash photographers as "Name username"
+        author = re.sub(r"\s+[a-z0-9_.-]+$", "", author) if len(author.split()) > 1 else author
+    esc = lambda s: html.escape(s, quote=True)
+    lic = m["lic"] if not m["licurl"].startswith("http") else f'<a href="{esc(m["licurl"])}">{esc(m["lic"])}</a>'
+    lic = lic if m["lic"] != "Public domain" else "public domain"
+    return (f'<figcaption>Photo: <a href="{esc(m["url"])}">{esc(title)}</a> by {esc(author)}, '
+            f'{lic}, via {esc(m["via"])}. Cropped.</figcaption>')
+
+
+KICKER_WORDS = {"webp": "WebP", "mac": "Mac", "iphone": "iPhone", "pdf": "PDF", "heic": "HEIC"}
+
+
+def kicker(md):
+    """The first tag as written (the renderer title-cases it, so MP3 became Mp3)."""
+    m = re.search(r"^tags:\s*\[\s*\"([^\"]+)\"", md, re.M)
+    if not m:
+        return None
+    words = [KICKER_WORDS.get(w.lower(), w) for w in m.group(1).split()]
+    words[0] = words[0][:1].upper() + words[0][1:]
+    return " ".join(words)
+
+
 def fix_markdown(md):
     out = []
     for line in md.split("\n"):
@@ -156,6 +194,14 @@ def build(slug):
     for h in heroes:
         shutil.copy2(h, assets / h.name)
         page = page.replace(f'src="{h.name}"', f'src="/assets/blog/{slug}/{h.name}" fetchpriority="high"')
+    credit = hero_credit(src)
+    if credit:
+        page, n = re.subn(r'(<figure class="hero"><img\b[^>]*>)(</figure>)', lambda m: m.group(1) + credit + m.group(2), page, count=1)
+        if n != 1:
+            sys.exit(f"{slug}: no hero figure for the credit")
+    label = kicker(text)
+    if label:
+        page = re.sub(r'<p class="kicker">[^<]*</p>', f'<p class="kicker">{html.escape(label)}</p>', page, count=1)
 
     def image(m):
         tag = m.group(0)

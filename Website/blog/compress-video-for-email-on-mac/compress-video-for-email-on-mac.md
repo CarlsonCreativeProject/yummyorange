@@ -9,7 +9,7 @@ site_name: "YummyOrange"
 lang: "en"
 og_image_alt: "An open MacBook with a blank white screen on a wooden desk."
 tags: ["email attachments", "video compression", "Mac", "Mail Drop", "QuickTime"]
-lastUpdated: "2026-12-05"
+lastUpdated: "2026-12-06"
 ---
 
 Gmail and Outlook.com take attachments up to 25 MB, and iCloud Mail takes messages up to 20 MB ([Gmail Help](https://support.google.com/mail/answer/6584?hl=en), [Microsoft Support](https://support.microsoft.com/office/sending-limits-in-outlook-com-279ee200-594c-40f0-9ec8-bb6af7735c2e), [Apple Support](https://support.apple.com/102198)). For a bigger video, you have two options: **send a link** or **shrink the video**. On a Mac, Apple Mail's Mail Drop sends the link for you, up to 5 GB.
@@ -21,7 +21,7 @@ Need to shrink PDFs or folders too? See [how to compress files on a Mac](https:/
 > - **Apple Mail:** Mail Drop sends up to 5 GB as an iCloud link that lasts 30 days.
 > - **Gmail on the web:** just attach it. Anything over 25 MB becomes a Google Drive link.
 > - **Need a real attachment?** Shrink it in QuickTime: File > Export As > 720p or 480p.
-> - **Leave headroom:** email encoding makes files about a third bigger in transit, so aim for 18 to 20 MB under a 25 MB limit.
+> - **Leave headroom:** email encoding makes files about a third bigger in transit, so aim for 18 to 20 MB under a 25 MB limit, or about 15 MB for iCloud Mail.
 > - **Check privacy:** videos can carry your location, and people can pass public links on.
 
 ## How big can an email attachment be?
@@ -44,12 +44,13 @@ The limit is 25 MB on Gmail and Outlook.com and 20 MB on iCloud Mail. For anythi
 
 ### Why a 24 MB video can still be too big
 
-<!-- UNIQUE INSIGHT: Applies RFC 2045's 4-for-3 encoding growth and Microsoft's 64 MB to 48 MB example to everyday 25 MB caps, which gives readers a concrete target of 18 to 20 MB. The research packet found only one competing page that mentions encoding overhead, and only briefly. -->
+<!-- UNIQUE INSIGHT: Applies RFC 2045's 4-for-3 encoding growth and Microsoft's 64 MB to 48 MB example to everyday caps, which gives readers concrete targets: 18 to 20 MB under a 25 MB limit and about 15 MB under iCloud Mail's 20 MB. The research packet found only one competing page that mentions encoding overhead, and only briefly. -->
 
 For sending, email turns attachments into text. Every 3 bytes become 4 characters, so the file grows by about a third ([RFC 2045](https://www.rfc-editor.org/rfc/rfc2045#section-6.8)). Microsoft's Exchange limits count that growth: a 64 MB limit carries about 48 MB of files ([Microsoft Learn](https://learn.microsoft.com/exchange/mail-flow/message-size-limits)).
 
 - **Our math:** if a 25 MB limit counts the encoded message, roughly 18.75 MB of video fits.
 - **Rule of thumb:** aim for 18 to 20 MB under a 25 MB limit. If a 20 MB file bounces, go down to 18.
+- **iCloud Mail (20 MB limit):** aim for about 15 MB (our estimate, by the same math).
 
 ![Stacked bar chart: a 64 MB limit carries about 48 MB of files plus 16 MB of encoding overhead, and a 25 MB limit about 18.75 MB of video plus 6.25 MB of overhead.](encoding-overhead.svg)
 
@@ -116,17 +117,15 @@ A smaller video can go as a normal attachment. Cut the ends off first, because a
 
 - **720p and 480p save as H.264**, the format Apple labels "Greater Compatibility".
 - **No size target:** you choose a resolution, not a file size. Still too big? Try 480p or trim more.
-- **Saves .mov, not MP4.** "QuickTime Player doesn't export movies as MP4 videos," Apple says. Need an MP4? See [MOV to MP4 on a Mac](https://yummyorange.com/mov-to-mp4-on-mac).
+- **Saves .mov, not MP4.** "QuickTime Player doesn't export movies as MP4 videos," Apple says ([QuickTime User Guide](https://support.apple.com/guide/quicktime-player/qtp20e395859/mac)). Need an MP4? See [MOV to MP4 on a Mac](https://yummyorange.com/mov-to-mp4-on-mac).
 - **Dimmed options:** sizes above the original's resolution are dimmed, and copy-protected movies show no export options.
 
 ### Photos (videos in your library)
 
 1. Select the video in Photos.
-2. Choose **File > Export > Export 3 Videos** (the number matches your selection).
+2. Choose **File > Export > Export [number] Videos** (the number matches your selection).
 3. Set **Movie Quality** to 720p or 480p ([Photos User Guide](https://support.apple.com/guide/photos/pht6e157c5f/mac)).
 4. Click **Export** and pick a folder.
-
- Videos, with the Movie Quality pop-up open showing 480p, 720p, 1080p and 4K. Crop to the dialog and export as WebP. Alt text: "The Photos export dialog with the Movie Quality menu open, offering 480p, 720p, 1080p and 4K."]
 
 - Exports several videos at once. There's no size target here either.
 
@@ -152,7 +151,7 @@ With the built-in tools, you pick a resolution and hope the file comes out small
 1. Open the app from the menu bar.
 2. Drag the video and press **⌘ Command**.
 3. Let go on **Compress to…**.
-4. Type **20** for a 25 MB limit, then click **Compress**.
+4. Type **20** for a 25 MB limit, or **15** for iCloud Mail, then click **Compress**.
 5. Attach "[name] compressed.mp4". The app makes it on your Mac, beside the original.
 
 ![A video is dragged on a Mac and a wheel of tools opens under the pointer, which rests on Compress To, with Compress, Trim, Split, Mute and other video tools around it.](app-demo.gif)
@@ -191,7 +190,7 @@ Split it into parts and send one per email, or send a link. See [how to split a 
 
 ## The bottom line
 
-Mail Drop is the quickest fix on a Mac. If they need the file itself, shrink it to 18 to 20 MB.
+Mail Drop is the quickest fix on a Mac. If they need the file itself, shrink it to 18 to 20 MB, or about 15 MB for iCloud Mail.
 
 More video guides:
 

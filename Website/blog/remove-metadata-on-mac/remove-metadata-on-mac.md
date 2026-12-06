@@ -9,7 +9,7 @@ site_name: "YummyOrange"
 lang: "en"
 og_image_alt: "A MacBook Air laptop and a camera lying together on an office desk."
 tags: ["remove metadata", "EXIF", "photo privacy", "GPS location", "Mac", "PDF metadata"]
-lastUpdated: "2026-12-05"
+lastUpdated: "2026-12-06"
 ---
 
 To remove the location from a photo on a Mac, open it in Preview and choose **Tools > Show Inspector**. Click the **(i)** tab, then **GPS > Remove Location Info**, and save. The GPS coordinates go, but the date and camera model stay ([Intego](https://www.intego.com/mac-security-blog/how-to-remove-gps-location-data-from-photos-on-iphone-or-mac/)). To wipe everything, use a free app or ExifTool (Methods 3 and 4).
@@ -20,14 +20,12 @@ A photo's location sits in its EXIF data as latitude, longitude, altitude and a 
 
 *Base image: [“Houn-01”](https://commons.wikimedia.org/wiki/File:Houn-01.jpg) by Sidney Paget (1901), public domain, via Wikimedia Commons; caption added.*
 
-Converting iPhone photos for a Windows PC? [Convert HEIC to JPG](https://yummyorange.com/heic-to-jpg-on-mac) first, then strip the copy. A conversion can carry the location along.
-
 > **Key Takeaways**
 >
 > - **Location only, one photo:** in Preview, choose Tools > Show Inspector > (i) > GPS > Remove Location Info.
 > - **From your Photos library:** use File > Export with Location Information unticked. Export Unmodified Original has no such box.
 > - **Date, camera and GPS together:** use a free drag-and-drop app or ExifTool.
-> - **Hidden isn't deleted:** Photos' Hide Location and Lockdown Mode both leave the GPS data in the file.
+> - **Hidden isn't deleted:** Photos' Hide Location and Lockdown Mode don't strip the file. Lockdown Mode only leaves the location out when you share, and unmodified originals keep it.
 > - **PDFs carry names too:** ExifTool's PDF edits stay recoverable until you rewrite the file with qpdf.
 > - **Check before you share:** if Preview's Tools > Show Location Info is greyed out, the file has no location.
 
@@ -42,7 +40,7 @@ Choose by what has to go: only the location, or every detail.
 | Preview | GPS location | Date, camera model | Changed when you save |
 | Photos export | Location | Other details | Untouched in your library |
 | Photos Hide Location | Nothing (it only hides it) | Everything | Unchanged |
-| ExifTool `-gps:all=` | All GPS tags | Everything else | Kept as an `_original` backup |
+| ExifTool `-gps:all=` | EXIF GPS tags (add `-xmp:geotag=` for the XMP copy) | Everything else | Kept as an `_original` backup |
 | ExifTool `-all=` | All metadata | Image data | Kept as an `_original` backup |
 | Free drag-and-drop app | All EXIF, TIFF, IPTC and XMP | The picture | Untouched, with a clean copy beside it |
 
@@ -59,7 +57,7 @@ Preview comes with every Mac and can delete a photo's GPS location in a few clic
 **Check:** choose **Tools > Show Location Info**. If it's greyed out, no location is left ([Apple Preview User Guide](https://support.apple.com/guide/preview/prvw19865/mac)).
 
 - **Want to keep the original?** Choose File > Duplicate first and edit the copy. Saving changes the file you opened.
-- **Not in Apple's guide:** Apple doesn't document the Remove Location Info button. These steps follow [Intego](https://www.intego.com/mac-security-blog/how-to-remove-gps-location-data-from-photos-on-iphone-or-mac/) and [iDownloadBlog](https://www.idownloadblog.com/2020/02/10/how-to-remove-gps-location-photos-mac/).
+- **Not in Apple's guide:** Apple doesn't document this button. We checked that it is in Preview's Inspector on macOS 27.2 (December 2026), and the steps match [Intego](https://www.intego.com/mac-security-blog/how-to-remove-gps-location-data-from-photos-on-iphone-or-mac/).
 
 ## Method 2: Photos (pictures in your library)
 
@@ -67,18 +65,18 @@ Photos can leave the location out of the copies you export, while the photos in 
 
 1. Select the photos.
 2. Choose **File > Export > Export [number] Photos**.
-3. **Untick Location Information.**
+3. **Make sure Location Information is unticked.**
 4. Click **Export** and choose a folder.
 
 **Check:** open one exported copy in Preview and choose Tools > Show Location Info.
 
 - **Skip Export Unmodified Original.** It has no Location box. Its only metadata option is Export IPTC as XMP, so the original file goes out with its GPS data ([Macworld](https://www.macworld.com/article/351888/how-to-remove-location-data-in-shared-photos.html), [Apple Photos User Guide](https://support.apple.com/guide/photos/pht6e157c5f/mac)).
 - **Leave location off every share:** go to **Photos > Settings > General** and, under Sharing, untick **Include location information**. Apple says it applies "when sharing or exporting the photos" from Photos ([Apple](https://support.apple.com/guide/photos/pht5156cc968/mac)). It doesn't cover files you share from outside Photos. On older macOS, it's in Preferences as "Include location information for published items".
-- **Not in Apple's guide:** Apple's export guide doesn't name the Location Information box. Macworld and [Intego](https://www.intego.com/mac-security-blog/how-to-remove-gps-location-data-from-photos-on-iphone-or-mac/) describe it.
+- **Not in Apple's guide:** Apple's export guide doesn't name the Location Information box. We checked that it is in the Export dialog on macOS 27.2 (December 2026). In Eclectic Light's test, macOS left the box unticked by default, and the exported images had all location data removed ([Eclectic Light](https://eclecticlight.co/2026/06/08/how-does-lockdown-mode-affect-location-data/)).
 
 ## Method 3: A free app for photos, videos and PDFs
 
-To use it, drag the files, press Command and drop them on Strip Metadata. The app is YummyOrange, a free, open-source (MIT) Mac app. Disclosure: we make it. It needs macOS 13 Ventura or later on an Apple silicon Mac and takes about 7 MB.
+YummyOrange is a free, open-source (MIT) Mac app. Disclosure: we make it. It needs macOS 13 Ventura or later on an Apple silicon Mac and takes about 7 MB. To use it, drag the files, press Command and drop them on Strip Metadata.
 
 1. Select the photos, videos or PDFs. Each drag takes one kind of file.
 2. Start dragging them.
@@ -100,17 +98,18 @@ To use it, drag the files, press Command and drop them on Strip Metadata. The ap
 ExifTool is a free command-line tool. It edits metadata without touching the image data, and the file can end up smaller ([ExifTool FAQ](https://exiftool.org/faq.html)). Get it from [exiftool.org](https://exiftool.org) and open Terminal. Type a command without the file name, add a space, then drag the photo into the window.
 
 ```bash
-# Remove the location only
-exiftool -gps:all= photo.jpg
+# Remove the location (EXIF GPS tags and the XMP copy)
+exiftool -gps:all= -xmp:geotag= photo.jpg
 
 # Remove all metadata
 exiftool -all= photo.jpg
 ```
 
-**Check:** `exiftool "-gps*" photo.jpg` prints nothing once the location is gone.
+**Check:** rerun `exiftool -a -G1 "-gps*" photo.jpg`. Nothing should print.
 
-- **Backups:** ExifTool keeps the untouched file as `photo.jpg_original`. Its docs say `-overwrite_original` "should only be used if you already have separate backup copies" ([ExifTool docs](https://exiftool.org/exiftool_pod.html)).
-- **Safest default:** `-gps:all=` removes only the GPS tags, so colour and rotation stay.
+- **Why two tags:** `-gps:all=` removes the EXIF GPS tags but not the separate XMP copy, which `-xmp:geotag=` deletes ([ExifTool docs](https://exiftool.org/exiftool_pod.html)).
+- **Backups:** ExifTool keeps the untouched file as `photo.jpg_original`. Its docs say `-overwrite_original` "should only be used if you already have separate backup copies".
+- **Safest default:** the location command removes only GPS tags, so colour and rotation stay.
 - **Colour:** `-all=` also deletes the colour space information. To keep the colour profile on a folder of JPEGs, use ExifTool's FAQ command: `exiftool -ext jpg -all= --icc_profile:all -tagsfromfile @ -colorspacetags FOLDER`.
 - **Rotation:** `-all=` also drops the rotation tag, so a photo can turn sideways. `exiftool -all= -tagsfromfile @ -exif:Orientation photo.jpg` copies the tag back. Test it on a copy first.
 - **RAW files:** never run `-all=` on them. DNG is the exception ([ExifTool docs](https://exiftool.org/exiftool_pod.html)).
@@ -140,7 +139,7 @@ macOS can do part of the job. When you save a PDF from the Print dialog, you can
 
 - **Acrobat:** File > Document Properties lets you edit or delete the fields ([Adobe](https://www.adobe.com/acrobat/hub/remove-metadata-pdf.html)). Sanitize and Remove Hidden Information need Acrobat Pro, Premium or Studio ([Adobe Experience League](https://experienceleague.adobe.com/en/docs/document-cloud-learn/acrobat-learning/advanced-tasks/redact?lang=en)).
 - **The free app:** Strip Metadata removes the title, author, subject, keywords, the app the PDF came from, and the names and dates on comments. Pages, links and bookmarks stay.
-- **ExifTool trap:** ExifTool edits PDFs with an "incremental update technique", so the old metadata stays in the file and the edit can be reversed. Its docs call this a "potential security problem" ([ExifTool PDF tags](https://exiftool.org/TagNames/PDF.html)). Afterwards, rewrite the file with `qpdf --linearize in.pdf out.pdf`.
+- **ExifTool trap:** ExifTool edits PDFs with an "incremental update technique", so the old metadata stays in the file and the edit can be reversed. Its docs call this a "potential security problem" ([ExifTool PDF tags](https://exiftool.org/TagNames/PDF.html)). Afterwards, rewrite the file with `qpdf --linearize in.pdf out.pdf`. qpdf doesn't come with macOS, so install it first with `brew install qpdf` ([Homebrew](https://formulae.brew.sh/formula/qpdf)).
 - **Visible text stays:** names typed on the pages aren't metadata. To change them, [edit the PDF text](https://yummyorange.com/edit-pdf-on-mac).
 - **Sending it?** [Add a password](https://yummyorange.com/password-protect-pdf-on-mac) as well.
 
@@ -155,9 +154,9 @@ Open the file in Preview and choose **Tools > Show Location Info**. If it's grey
 ## Hidden isn't deleted: mistakes that leave the location in
 
 - **Using Hide Location in Photos:** **Image > Location > Hide Location** hides the place without deleting it, and **Revert to Original Location** brings it back ([Apple Photos User Guide](https://support.apple.com/guide/photos/phta4e5a733f/mac), [Eclectic Light](https://eclecticlight.co/2026/06/04/stop-your-photos-revealing-your-location/)). Export with Location Information unticked instead.
-- **Counting on Lockdown Mode:** Apple says it leaves the location out when you share photos ([Apple](https://support.apple.com/guide/platform-support/supd3139bab8)). In Eclectic Light's test, the files still held full GPS data ([Eclectic Light](https://eclecticlight.co/2026/06/08/how-does-lockdown-mode-affect-location-data/)).
+- **Counting on Lockdown Mode:** Apple says location is left out by default when you share photos ([Apple](https://support.apple.com/guide/platform-support/supd3139bab8)). Eclectic Light tested an iPhone 15 Pro (iOS 26.5) and a Mac (macOS 26.5.1) in Lockdown Mode. Photos shot on the iPhone still held full location data, and unmodified original exports kept all their metadata. Normal exports followed the Location Information setting and dropped the location ([Eclectic Light](https://eclecticlight.co/2026/06/08/how-does-lockdown-mode-affect-location-data/)).
 - **Trusting the app you send with:** messaging apps, social networks and websites each handle metadata differently ([Intego](https://www.intego.com/mac-security-blog/how-to-remove-gps-location-data-from-photos-on-iphone-or-mac/)). Strip the file before you send it.
-- **Assuming a converted copy is clean:** in the app from Method 3, converting to JPG, PNG or HEIC keeps the location, and so do Compress, Half Size and Rotate. Only Strip Metadata removes it. Check converted copies from any tool.
+- **Assuming a converted copy is clean:** in the app from Method 3, converting to JPG, PNG or HEIC keeps the location, and so do Compress, Half Size and Rotate. Only Strip Metadata removes it. So [convert HEIC to JPG](https://yummyorange.com/heic-to-jpg-on-mac) first, then strip the copy, and check converted copies from any tool.
 
 ## Stop new iPhone photos from saving a location
 
@@ -176,7 +175,7 @@ It depends on the tool.
 
 ### Can I remove metadata from many photos at once?
 
-Yes. You can export a whole selection from Photos, point ExifTool at a folder (`exiftool -gps:all= FOLDER`) or drag a batch onto Strip Metadata in the app.
+Yes. You can export a whole selection from Photos, point ExifTool at a folder (`exiftool -gps:all= -xmp:geotag= FOLDER`) or drag a batch onto Strip Metadata in the app.
 
 ### Is there a "share without location" switch on a Mac?
 
