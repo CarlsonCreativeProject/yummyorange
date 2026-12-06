@@ -167,6 +167,17 @@ GUIDES = [
         "related": ["password-protect-pdf-on-mac", "pdf-to-word-on-mac", "compress-pdf-to-1mb-on-mac"],
     },
     {
+        # A claude-blog article only (blog/merge-pdf-on-mac), added from the keyword map (6 Dec 2026): this entry puts it on
+        # the hub, the sitemap and llms.txt. Its still is the app's own Organize… window with three PDFs merged.
+        "slug": "merge-pdf-on-mac", "group": "PDF",
+        "title": "Merge PDF on Mac: combine PDF files into one",
+        "desc": "Merge PDF files on a Mac with Preview, Finder or one drag in a free app. Combine PDFs and pictures, keep bookmarks, nothing uploaded.",
+        "h1": "Merge PDF files on a Mac",
+        "tile": "Merge PDF",
+        "updated": "2026-12-06",
+        "related": ["jpg-to-pdf-on-mac", "compress-pdf-to-1mb-on-mac", "edit-pdf-on-mac"],
+    },
+    {
         "slug": "pdf-to-word-on-mac", "group": "PDF",
         "title": "Convert PDF to Word (DOCX) on Mac for free – YummyOrange",
         "desc": "Turn a PDF into an editable Word document on your Mac: drag it, press Shift, let go on DOCX. Also TXT, Markdown, EPUB, PPTX, XLSX and images. Free, nothing uploaded.",
@@ -1284,6 +1295,17 @@ GUIDES = [
             ("Is it free?", f"Yes. Free and open source (MIT), <a href=\"{REPO}\">code on GitHub</a>."),
         ],
         "related": ["edit-pdf-on-mac", "compress-pdf-to-1mb-on-mac", "remove-metadata-on-mac"],
+    },
+    {
+        # A claude-blog article only (blog/remove-background-from-image-on-mac), added from the keyword map (6 Dec 2026).
+        # Its still is the app's own Add Background window with the photo's own background removed.
+        "slug": "remove-background-from-image-on-mac", "group": "Images",
+        "title": "Background remover for Mac: remove a photo's background free",
+        "desc": "Remove the background from an image on a Mac for free: Finder, Preview, Photos or one drag in a free app. Transparent PNG or a new background.",
+        "h1": "Remove the background from an image on a Mac",
+        "tile": "Remove background",
+        "updated": "2026-12-06",
+        "related": ["resize-images-on-mac", "make-photo-collage-on-mac", "heic-to-jpg-on-mac"],
     },
     {
         "slug": "resize-images-on-mac", "group": "Images",

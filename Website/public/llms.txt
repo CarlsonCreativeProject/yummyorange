@@ -17,6 +17,7 @@ Key facts:
 ## Guides
 
 - [How to Edit PDF Text on a Mac: 4 Ways That Work](https://yummyorange.com/edit-pdf-on-mac): Preview can't change existing PDF text on a Mac. Edit it in place with a free app or Acrobat, or convert it in Word or Google Docs. Skip the white-box trick.
+- [How to Merge PDF Files on a Mac (Free, No Upload)](https://yummyorange.com/merge-pdf-on-mac): Merge PDF files on a Mac for free with Preview or Finder, with nothing uploaded. Plus fixes for pages in the wrong place and online mergers' limits.
 - [How to Convert a PDF to Word on a Mac: 5 Ways](https://yummyorange.com/pdf-to-word-on-mac): Preview can't save a PDF as Word. Convert PDF to Word on a Mac with Word, Google Docs, Adobe, a free offline app or Pages, and see which ones upload your file.
 - [How to Compress a PDF to 1 MB on a Mac (Free, No Upload)](https://yummyorange.com/compress-pdf-to-1mb-on-mac): Get a PDF under 1 MB on a Mac with Preview or a free app that takes an exact size, plus how to check the size and fix a file that's still too big.
 - [How to Convert PDF to JPG on Mac: Every Page, Free](https://yummyorange.com/pdf-to-jpg-on-mac): Preview saves only one page. Convert every page of a PDF to JPG on a Mac with Shortcuts, Automator or a free drag-and-drop app, and see when PNG is better.
@@ -46,6 +47,7 @@ Key facts:
 - [Permute Alternative for Mac: 11 Free Tools Compared](https://yummyorange.com/permute-alternative): Permute 4 costs $14.99 and needs macOS 26 on Apple silicon. Compare 11 free Permute alternatives for Mac, from Preview to HandBrake, and pick one by task.
 - [JPG to PDF on Mac: Combine Images Into One PDF for Free](https://yummyorange.com/jpg-to-pdf-on-mac): Combine JPGs into one PDF on a Mac with Finder's built-in Create PDF, use Preview to reorder pages or add a password, and fix HEIC photos and big files.
 - [How to Password-Protect a PDF on a Mac (Free, No Upload)](https://yummyorange.com/password-protect-pdf-on-mac): Password-protect a PDF on a Mac with Preview, the Print dialog or a free drag-and-drop app, plus which password keeps people out and how to share it safely.
+- [Remove Background on Mac: 5 Free Background Removers](https://yummyorange.com/remove-background-from-image-on-mac): Remove a photo's background on a Mac for free with Finder, Preview, Photos or Keynote, for a transparent PNG or a white product background.
 - [How to Resize Images on a Mac: 7 Free Ways](https://yummyorange.com/resize-images-on-mac): Resize images on a Mac with Finder, Preview, Photos, Mail, Terminal or a free app, plus batch resizing, the Resample trap and how to drop location data.
 - [How to Make a Photo Collage on a Mac: 4 Free Ways](https://yummyorange.com/make-photo-collage-on-mac): Make a photo collage on a Mac for free with Shortcuts, Freeform, Pages, Keynote or a drag-and-drop app. Exact steps, limits, Instagram sizes and privacy tips.
 - [How to Convert a Video to a GIF on a Mac: 6 Free Ways](https://yummyorange.com/video-to-gif-on-mac): Turn a video into a GIF on a Mac for free with Shortcuts, Gifski, Keynote, Terminal or a drag-and-drop app, then shrink it to fit GitHub, X or GIPHY.
