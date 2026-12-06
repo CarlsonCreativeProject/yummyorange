@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" width="960" height="330" role="img" aria-labelledby="t">
+<title id="t">A copied MP3 cut keeps whole frames and runs a little long, while a re-encoded cut starts and ends exactly on your marks.</title>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;fill:#1d1d1f}.b{font-weight:600}.m{fill:#424245}</style>
+<rect width="960" height="330" fill="#fff"/>
+<text x="40" y="40" font-size="22" class="b">Cutting an MP3: copy the frames or re-encode</text>
+<line x1="265" y1="92" x2="265" y2="250" stroke="#b35c00" stroke-width="3" stroke-dasharray="6 5"/>
+<line x1="690" y1="92" x2="690" y2="250" stroke="#b35c00" stroke-width="3" stroke-dasharray="6 5"/>
+<text x="265" y="84" font-size="16" class="b" text-anchor="middle" style="fill:#b35c00">Your start</text>
+<text x="690" y="84" font-size="16" class="b" text-anchor="middle" style="fill:#b35c00">Your end</text>
+<rect x="265" y="104" width="425" height="18" rx="4" fill="#b35c00"/>
+<text x="702" y="119" font-size="15" style="fill:#b35c00" class="b">Re-encoded: exact (12.000 s)</text>
+<rect x="60" y="140" width="54" height="56" rx="5" fill="#c7c7cc"/>
+<rect x="120" y="140" width="54" height="56" rx="5" fill="#c7c7cc"/>
+<rect x="180" y="140" width="54" height="56" rx="5" fill="#c7c7cc"/>
+<rect x="240" y="140" width="54" height="56" rx="5" fill="#1a7f37"/>
+<rect x="300" y="140" width="54" height="56" rx="5" fill="#1a7f37"/>
+<rect x="360" y="140" width="54" height="56" rx="5" fill="#1a7f37"/>
+<rect x="420" y="140" width="54" height="56" rx="5" fill="#1a7f37"/>
+<rect x="480" y="140" width="54" height="56" rx="5" fill="#1a7f37"/>
+<rect x="540" y="140" width="54" height="56" rx="5" fill="#1a7f37"/>
+<rect x="600" y="140" width="54" height="56" rx="5" fill="#1a7f37"/>
+<rect x="660" y="140" width="54" height="56" rx="5" fill="#1a7f37"/>
+<rect x="720" y="140" width="54" height="56" rx="5" fill="#c7c7cc"/>
+<rect x="780" y="140" width="54" height="56" rx="5" fill="#c7c7cc"/>
+<rect x="840" y="140" width="54" height="56" rx="5" fill="#c7c7cc"/>
+<rect x="240" y="214" width="474" height="18" rx="4" fill="#1a7f37"/>
+<text x="240" y="262" font-size="15" style="fill:#1a7f37" class="b">Copied: whole frames only, no quality change (12.03 s)</text>
+<text x="40" y="300" font-size="14" class="m">Times from one test on our Mac: a 42 s MP3 at 192 kb/s, cut from 0:24 to 0:36.</text>
+<rect x="590" y="310" width="16" height="16" rx="3" fill="#1a7f37"/><text x="614" y="323" font-size="14">MP3 frame kept</text><rect x="740" y="310" width="16" height="16" rx="3" fill="#c7c7cc"/><text x="764" y="323" font-size="14">MP3 frame left out</text>
+</svg>

@@ -178,6 +178,16 @@ GUIDES = [
         "related": ["jpg-to-pdf-on-mac", "compress-pdf-to-1mb-on-mac", "edit-pdf-on-mac"],
     },
     {
+        # A claude-blog article only (blog/split-pdf-on-mac), added from the keyword map (7 Dec 2026). Its tile still was drawn by the release app's --snapshot.
+        "slug": "split-pdf-on-mac", "group": "PDF",
+        "title": "Split PDF on Mac: extract, delete or separate pages",
+        "desc": "Split a PDF on a Mac with Preview or one drag in a free app: pull out pages, delete pages or save every page as its own PDF. Nothing uploaded.",
+        "h1": "Split a PDF on a Mac",
+        "tile": "Split PDF",
+        "updated": "2026-12-07",
+        "related": ["merge-pdf-on-mac", "compress-pdf-to-1mb-on-mac", "pdf-to-jpg-on-mac"],
+    },
+    {
         "slug": "pdf-to-word-on-mac", "group": "PDF",
         "title": "Convert PDF to Word (DOCX) on Mac for free – YummyOrange",
         "desc": "Turn a PDF into an editable Word document on your Mac: drag it, press Shift, let go on DOCX. Also TXT, Markdown, EPUB, PPTX, XLSX and images. Free, nothing uploaded.",
@@ -208,6 +218,16 @@ GUIDES = [
             ("Is it free?", f"Yes. Free and open source (MIT), <a href=\"{REPO}\">code on GitHub</a>."),
         ],
         "related": ["edit-pdf-on-mac", "copy-text-from-scanned-pdf-on-mac", "convert-files-on-mac"],
+    },
+    {
+        # A claude-blog article only (blog/pdf-to-excel-on-mac), added from the keyword map (7 Dec 2026). Its tile still was drawn by the release app's --snapshot.
+        "slug": "pdf-to-excel-on-mac", "group": "PDF",
+        "title": "PDF to Excel on Mac: convert tables free, even scans",
+        "desc": "Convert a PDF to Excel on a Mac: copy columns in Preview, picture a table into Excel, or one drag in a free app. One sheet per page, scans read, nothing uploaded.",
+        "h1": "Convert a PDF to Excel on a Mac",
+        "tile": "PDF to Excel",
+        "updated": "2026-12-07",
+        "related": ["pdf-to-word-on-mac", "copy-text-from-scanned-pdf-on-mac", "password-protect-pdf-on-mac"],
     },
     {
         "slug": "compress-pdf-to-1mb-on-mac", "group": "PDF",
@@ -743,6 +763,16 @@ GUIDES = [
         "related": ["crop-video-on-mac", "speed-up-video-on-mac", "split-video-into-parts-on-mac"],
     },
     {
+        # A claude-blog article only (blog/trim-audio-on-mac), added from the keyword map (7 Dec 2026). Its tile still was drawn by the release app's --snapshot.
+        "slug": "trim-audio-on-mac", "group": "Video and audio",
+        "title": "MP3 cutter for Mac: trim audio files for free",
+        "desc": "Trim an MP3, M4A or WAV on a Mac with Quick Look, QuickTime or one drag in a free app that keeps MP3 as MP3. Exact cuts, nothing uploaded.",
+        "h1": "Trim an MP3 or audio file on a Mac",
+        "tile": "Trim audio",
+        "updated": "2026-12-07",
+        "related": ["trim-video-on-mac", "m4a-to-mp3-on-mac", "split-video-into-parts-on-mac"],
+    },
+    {
         "slug": "split-video-into-parts-on-mac", "group": "Video and audio",
         "title": "Split a video into parts on Mac for free – YummyOrange",
         "desc": "Split a video into parts on a Mac at the frames you choose, or evenly: 2 to 5 equal parts, or a part every 10 s, 30 s or minute. Each part is its own file.",
@@ -785,6 +815,16 @@ GUIDES = [
             ("Is it free?", f"Yes. Free and open source (MIT), <a href=\"{REPO}\">code on GitHub</a>."),
         ],
         "related": ["trim-video-on-mac", "compress-video-for-email-on-mac", "bleep-out-words-in-video-on-mac"],
+    },
+    {
+        # A claude-blog article only (blog/merge-videos-on-mac), added from the keyword map (7 Dec 2026). Its tile still was drawn by the release app's --snapshot.
+        "slug": "merge-videos-on-mac", "group": "Video and audio",
+        "title": "Merge videos on Mac: combine clips into one",
+        "desc": "Merge videos on a Mac with QuickTime, iMovie or one drag in a free app. Matching clips join without re-encoding the picture. Nothing uploaded.",
+        "h1": "Merge videos on a Mac",
+        "tile": "Merge videos",
+        "updated": "2026-12-07",
+        "related": ["split-video-into-parts-on-mac", "trim-video-on-mac", "compress-video-for-email-on-mac"],
     },
     {
         "slug": "bleep-out-words-in-video-on-mac", "group": "Video and audio",
@@ -1129,6 +1169,26 @@ GUIDES = [
         "related": ["convert-files-on-mac", "heic-to-jpg-on-mac", "permute-alternative"],
     },
     {
+        # A claude-blog article only (blog/best-free-photo-editor-for-mac), added from the keyword map (7 Dec 2026). A pick-an-app page; YummyOrange is a side box, not ranked.
+        "slug": "best-free-photo-editor-for-mac", "group": "Comparisons",
+        "title": "Best Free Photo Editor for Mac: Photos, GIMP and 4 More",
+        "desc": "The best free photo editor for Mac is Photos, already built in. For layers, GIMP or Affinity; for RAW, darktable. Prices, limits and catches compared.",
+        "h1": "The best free photo editors for Mac",
+        "tile": "Best free photo editors",
+        "updated": "2026-12-07",
+        "related": ["resize-images-on-mac", "remove-background-from-image-on-mac", "make-photo-collage-on-mac"],
+    },
+    {
+        # A claude-blog article only (blog/best-free-video-editor-for-mac), added from the keyword map (7 Dec 2026). A pick-an-app page; YummyOrange is a side box, not ranked.
+        "slug": "best-free-video-editor-for-mac", "group": "Comparisons",
+        "title": "Best free video editors for Mac, compared",
+        "desc": "The best free video editors for Mac: iMovie for most people, DaVinci Resolve for pro work, CapCut for social clips, plus Shotcut and Kdenlive, compared.",
+        "h1": "The best free video editors for Mac",
+        "tile": "Best free video editors",
+        "updated": "2026-12-07",
+        "related": ["trim-video-on-mac", "split-video-into-parts-on-mac", "crop-video-on-mac"],
+    },
+    {
         "slug": "tangerine-alternative", "group": "Comparisons",
         "title": "Tangerine file converter alternatives for Mac – YummyOrange",
         "desc": "Free Mac apps that convert files with a drag and a key, like Tangerine: YummyOrange, OpenShelf and Filee, plus Permute and Finder. Prices in December 2026.",
@@ -1297,6 +1357,16 @@ GUIDES = [
         "related": ["edit-pdf-on-mac", "compress-pdf-to-1mb-on-mac", "remove-metadata-on-mac"],
     },
     {
+        # A claude-blog article only (blog/sign-pdf-on-mac), added from the keyword map (7 Dec 2026). Its tile still was drawn by the release app's --snapshot.
+        "slug": "sign-pdf-on-mac", "group": "PDF",
+        "title": "Sign a PDF on Mac: draw your signature once, reuse it",
+        "desc": "Sign a PDF on a Mac with Preview, Quick Look or Mail, or one drag in a free app. Draw your signature once, reuse it, type names and dates.",
+        "h1": "Sign a PDF on a Mac",
+        "tile": "Sign PDF",
+        "updated": "2026-12-07",
+        "related": ["edit-pdf-on-mac", "password-protect-pdf-on-mac", "merge-pdf-on-mac"],
+    },
+    {
         # A claude-blog article only (blog/remove-background-from-image-on-mac), added from the keyword map (6 Dec 2026).
         # Its still is the app's own Add Background window with the photo's own background removed.
         "slug": "remove-background-from-image-on-mac", "group": "Images",
@@ -1349,6 +1419,16 @@ GUIDES = [
         "related": ["heic-to-jpg-on-mac", "compress-files-on-mac", "make-photo-collage-on-mac"],
     },
     {
+        # A claude-blog article only (blog/crop-image-on-mac), added from the keyword map (7 Dec 2026). Its tile still was drawn by the release app's --snapshot.
+        "slug": "crop-image-on-mac", "group": "Images",
+        "title": "Crop an Image on Mac: 4 Free Ways (1:1, 4:5, 9:16)",
+        "desc": "Crop an image on a Mac for free in Preview: select the part to keep and click Crop. Plus Quick Look, Photos, and exact 1:1, 4:5 or 9:16 crops.",
+        "h1": "Crop an image on a Mac",
+        "tile": "Crop images",
+        "updated": "2026-12-07",
+        "related": ["resize-images-on-mac", "crop-video-on-mac", "remove-metadata-on-mac"],
+    },
+    {
         "slug": "make-photo-collage-on-mac", "group": "Images",
         "title": "Make a photo collage on Mac for free – YummyOrange",
         "desc": "Put several photos into one grid picture on a Mac in one drag: set the columns, width, spacing and background colour. Or use Keynote or Freeform.",
@@ -1387,6 +1467,16 @@ GUIDES = [
             ("Is it free?", f"Yes. Free and open source (MIT), <a href=\"{REPO}\">code on GitHub</a>."),
         ],
         "related": ["resize-images-on-mac", "jpg-to-pdf-on-mac", "read-qr-code-from-image-on-mac"],
+    },
+    {
+        # A claude-blog article only (blog/transfer-photos-from-iphone-to-mac), added from the keyword map (7 Dec 2026). Its tile still was drawn by the release app's --snapshot.
+        "slug": "transfer-photos-from-iphone-to-mac", "group": "Images",
+        "title": "Transfer photos from iPhone to Mac: 5 free ways",
+        "desc": "Move photos from an iPhone to a Mac for free: AirDrop for a few, Photos or Image Capture with a cable for many, iCloud Photos for all. Steps and fixes.",
+        "h1": "Transfer photos from an iPhone to a Mac",
+        "tile": "iPhone photos to Mac",
+        "updated": "2026-12-07",
+        "related": ["heic-to-jpg-on-mac", "remove-metadata-on-mac", "resize-images-on-mac"],
     },
     {
         "slug": "video-to-gif-on-mac", "group": "Video and audio",
@@ -1594,6 +1684,16 @@ GUIDES = [
         "related": ["copy-text-from-scanned-pdf-on-mac", "resize-images-on-mac", "remove-metadata-on-mac"],
     },
     {
+        # A claude-blog article only (blog/image-to-text-on-mac), added from the keyword map (7 Dec 2026). Its tile still was drawn by the release app's --snapshot.
+        "slug": "image-to-text-on-mac", "group": "Images",
+        "title": "Image to text on Mac: copy text from a photo or screenshot",
+        "desc": "Copy text from a photo or screenshot on a Mac with Live Text or a Shortcuts Quick Action, or save each image as a .txt file in one drag. Free, offline.",
+        "h1": "Copy text from an image on a Mac",
+        "tile": "Image to text",
+        "updated": "2026-12-07",
+        "related": ["copy-text-from-scanned-pdf-on-mac", "read-qr-code-from-image-on-mac", "jpg-to-pdf-on-mac"],
+    },
+    {
         "slug": "copy-text-from-scanned-pdf-on-mac", "group": "PDF",
         "title": "Copy text from a scanned PDF on Mac, free OCR – YummyOrange",
         "desc": "Get the text out of a scanned PDF or a photo of a page on your Mac: drag it, press Command, let go on Extract Text. On-device OCR, free, nothing uploaded.",
@@ -1710,6 +1810,16 @@ GUIDES = [
             ("Is it free?", f"Yes. Free and open source (MIT), <a href=\"{REPO}\">code on GitHub</a>."),
         ],
         "related": ["pdf-to-word-on-mac", "epub-to-pdf-on-mac", "convert-files-on-mac"],
+    },
+    {
+        # A claude-blog article only (blog/word-to-pdf-on-mac), added from the keyword map (7 Dec 2026). Its tile still was drawn by the release app's --snapshot.
+        "slug": "word-to-pdf-on-mac", "group": "Converting",
+        "title": "Convert Word to PDF on Mac, even without Word",
+        "desc": "Turn Word, PowerPoint and Excel files into PDFs on a Mac: Save As in Office, Export in Pages, Keynote or Numbers, or one drag with no Office at all.",
+        "h1": "Convert Word to PDF on a Mac",
+        "tile": "Word to PDF",
+        "updated": "2026-12-07",
+        "related": ["convert-files-on-mac", "pages-to-word-on-mac", "merge-pdf-on-mac"],
     },
     {
         "slug": "m4a-to-mp3-on-mac", "group": "Video and audio",
