@@ -16,7 +16,7 @@ Saved a picture from a website and got a `.webp` file? Your Mac can turn it into
 
 **Fastest way:** in Finder, Control-click the WebP and choose **Quick Actions > Convert Image**, then pick JPEG. The JPG appears next to the original.
 
-Converting iPhone photos instead? See [HEIC to JPG on a Mac](/heic-to-jpg-on-mac).
+Converting iPhone photos instead? See [HEIC to JPG on a Mac](https://yummyorange.com/heic-to-jpg-on-mac).
 
 ![A white cockatoo looks sideways in suspicion, captioned 'Right-click, save image as' and 'Why is it .webp?'.](meme-cockatoo-webp.jpg)
 
@@ -57,7 +57,7 @@ The Convert Image Quick Action arrived in macOS Monterey 12 ([MacRumors](https:/
 The JPG saves beside the original, and the WebP stays untouched.
 
 - No quality slider here. Need one? Use Preview.
-- Small, Medium and Large are preset sizes. Actual Size keeps every pixel. Shrinking on purpose? See [resize images on a Mac](/resize-images-on-mac).
+- Small, Medium and Large are preset sizes. Actual Size keeps every pixel. Shrinking on purpose? See [resize images on a Mac](https://yummyorange.com/resize-images-on-mac).
 - The Preserve Metadata box controls whether the original's metadata comes along.
 
 ## Method 2: Preview (choose the quality)
@@ -99,7 +99,7 @@ for f in *.webp; do sips -s format jpeg -s formatOptions 85 "$f" --out "${f%.web
 
 ## Method 4: Drag and drop with a free app
 
-[YummyOrange](/#download) is a free, open-source (MIT) menu-bar app for macOS 13 Ventura or later on Apple silicon, about 7 MB. Full disclosure: we make it.
+[YummyOrange](https://yummyorange.com/#download) is a free, open-source (MIT) menu-bar app for macOS 13 Ventura or later on Apple silicon, about 7 MB. Full disclosure: we make it.
 
 1. Open the app from the menu bar.
 2. Select your WebPs, start dragging and press **⇧ Shift**.
@@ -109,7 +109,7 @@ for f in *.webp; do sips -s format jpeg -s formatOptions 85 "$f" --out "${f%.web
 
 - 85% quality, same size in pixels.
 - See-through areas turn white, and an animated WebP gives its first frame. Want to keep either? Let go on PNG instead.
-- Camera and location details stay. Sharing publicly? [Remove location and metadata](/remove-metadata-on-mac) first.
+- Camera and location details stay. Sharing publicly? [Remove location and metadata](https://yummyorange.com/remove-metadata-on-mac) first.
 - Too big? Drag the JPG, press ⌘ Command, let go on Compress to… and type a size in MB.
 - Runs on your Mac. No uploads, and there's no server.
 
@@ -131,7 +131,7 @@ Sources: [Google](https://developers.google.com/speed/webp), [MDN](https://devel
 
 **Animation stops.** A JPG holds one still frame. To keep the motion, convert to GIF or PNG with the app in Method 4.
 
-**The file often gets bigger.** Google says lossy WebP files are 25-34% smaller than comparable JPEGs at the same measured quality ([Google](https://developers.google.com/speed/webp)). Need a smaller JPG? Lower Preview's Quality slider or [compress the file](/compress-files-on-mac).
+**The file often gets bigger.** Google says lossy WebP files are 25-34% smaller than comparable JPEGs at the same measured quality ([Google](https://developers.google.com/speed/webp)). Need a smaller JPG? Lower Preview's Quality slider or [compress the file](https://yummyorange.com/compress-files-on-mac).
 
 **Quality can drop with each save.** JPEG is lossy. Convert once, straight from the WebP, at Actual Size or high quality. Don't keep editing and re-saving the JPG.
 
@@ -163,6 +163,10 @@ Not with Convert Image: it only makes JPEG, PNG and HEIF. In the app from Method
 
 Use Quick Action for speed, Preview for quality, Terminal for folders and the app for drag and drop.
 
-- [Convert any file on your Mac](/convert-files-on-mac)
-- [The best free file converters for Mac](/best-free-file-converter-for-mac)
-- [Combine images into one PDF](/jpg-to-pdf-on-mac)
+- [Convert any file on your Mac](https://yummyorange.com/convert-files-on-mac)
+- [The best free file converters for Mac](https://yummyorange.com/best-free-file-converter-for-mac)
+- [Combine images into one PDF](https://yummyorange.com/jpg-to-pdf-on-mac)
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

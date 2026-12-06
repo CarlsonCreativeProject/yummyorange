@@ -63,5 +63,6 @@ Key facts:
 
 - [Home page, with live demos and questions](https://yummyorange.com/): what YummyOrange does and how the wheel works
 - [Release notes](https://yummyorange.com/release-notes): every version and what changed
+- [About](https://yummyorange.com/about): who writes the guides, how each one is researched, written and checked, and how to report a mistake
 - [Privacy policy](https://yummyorange.com/privacy): what the app and the website do with data
 - [Source code on GitHub](https://github.com/furqan4545/yummyorange)

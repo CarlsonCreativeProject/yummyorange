@@ -9,8 +9,8 @@
 <meta name="description" content="Remove GPS location and other metadata from photos on a Mac with Preview, Photos, ExifTool or a free app. Also covers videos, PDFs and how to check it&#x27;s gone.">
 <link rel="canonical" href="https://yummyorange.com/remove-metadata-on-mac">
 <meta name="author" content="YummyOrange Team">
-<meta name="blog-source-sha256" content="6afc486da1b7ec42356f933d641e4ea0ed00e2c317f9b06d80204ea381d5e90b">
-<meta name="blog-body-sha256" content="e629a5feb1239df665ec484d670bcecf46bc4771488d3969b3e04dd40badc972">
+<meta name="blog-source-sha256" content="23a86b4689a4821aae17b3b1a87f3735ea128a87d7ccd914723841b15f02c87b">
+<meta name="blog-body-sha256" content="10c2d15ef0b29724cb15227ca7fe40461eeaf21f2c70fc68c9a6123613a2ff46">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:title" content="How to Remove Metadata and Location From Photos on a Mac">
@@ -27,7 +27,7 @@
 <meta name="twitter:title" content="How to Remove Metadata and Location From Photos on a Mac">
 <meta name="twitter:description" content="Remove GPS location and other metadata from photos on a Mac with Preview, Photos, ExifTool or a free app. Also covers videos, PDFs and how to check it&#x27;s gone.">
 <meta name="twitter:image" content="https://yummyorange.com/assets/blog/remove-metadata-on-mac/hero.jpg">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "How to Remove Metadata and Location From Photos on a Mac", "description": "Remove GPS location and other metadata from photos on a Mac with Preview, Photos, ExifTool or a free app. Also covers videos, PDFs and how to check it's gone.", "image": "https://yummyorange.com/assets/blog/remove-metadata-on-mac/hero.jpg", "datePublished": "2026-12-05", "dateModified": "2026-12-05", "author": {"@type": "Organization", "@id": "https://yummyorange.com/#team", "name": "YummyOrange Team", "url": "https://yummyorange.com/", "logo": "https://yummyorange.com/assets/apple-touch-icon.png"}, "wordCount": 1692, "keywords": "remove metadata, EXIF, photo privacy, GPS location, Mac, PDF metadata", "inLanguage": "en", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://yummyorange.com/remove-metadata-on-mac"}, "publisher": {"@id": "https://yummyorange.com/#team"}, "isPartOf": {"@id": "https://yummyorange.com/#site"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "How to Remove Metadata and Location From Photos on a Mac", "description": "Remove GPS location and other metadata from photos on a Mac with Preview, Photos, ExifTool or a free app. Also covers videos, PDFs and how to check it's gone.", "image": "https://yummyorange.com/assets/blog/remove-metadata-on-mac/hero.jpg", "datePublished": "2026-12-05", "dateModified": "2026-12-05", "author": {"@type": "Organization", "@id": "https://yummyorange.com/#team", "name": "YummyOrange Team", "url": "https://yummyorange.com/about", "logo": "https://yummyorange.com/assets/apple-touch-icon.png"}, "wordCount": 1739, "keywords": "remove metadata, EXIF, photo privacy, GPS location, Mac, PDF metadata", "inLanguage": "en", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://yummyorange.com/remove-metadata-on-mac"}, "publisher": {"@id": "https://yummyorange.com/#team"}, "isPartOf": {"@id": "https://yummyorange.com/#site"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "YummyOrange", "item": "https://yummyorange.com/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://yummyorange.com/guides"}, {"@type": "ListItem", "position": 3, "name": "How to Remove Metadata and Location From Photos on a Mac", "item": "https://yummyorange.com/remove-metadata-on-mac"}]}</script>
 <style>
 :root{--bg:#fafaf9;--surface:#fff;--text:#1c1917;--muted:#57534e;--soft:#78716c;--accent:#0f766e;--accent-soft:#ccfbf1;--accent-deep:#115e59;--border:#e7e5e4;--code-bg:#f5f5f4;--warn:#b91c1c;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04)}
@@ -83,14 +83,14 @@ th{background:var(--code-bg);font-weight:700}
 <p class="kicker">Remove Metadata</p>
 <h1>How to Remove Metadata and Location From Photos on a Mac</h1>
 <p class="dek">Remove GPS location and other metadata from photos on a Mac with Preview, Photos, ExifTool or a free app. Also covers videos, PDFs and how to check it&#x27;s gone.</p>
-<p class="byline"><strong>By YummyOrange Team</strong> &middot; 2026-12-05 &middot; 8 min read &middot; 1692 words</p>
+<p class="byline"><strong>By YummyOrange Team</strong> &middot; 2026-12-05 &middot; 8 min read &middot; 1739 words</p>
 </header>
 <figure class="hero"><img src="/assets/blog/remove-metadata-on-mac/hero.jpg" fetchpriority="high" alt="A MacBook Air laptop and a camera lying together on an office desk." width="1200" height="630"></figure>
 <!--bs-body:start--><p>To remove the location from a photo on a Mac, open it in Preview and choose <strong>Tools &gt; Show Inspector</strong>. Click the <strong>(i)</strong> tab, then <strong>GPS &gt; Remove Location Info</strong>, and save. The GPS coordinates go, but the date and camera model stay (<a href="https://www.intego.com/mac-security-blog/how-to-remove-gps-location-data-from-photos-on-iphone-or-mac/">Intego</a>). To wipe everything, use a free app or ExifTool (Methods 3 and 4).</p>
 <p>A photo's location sits in its EXIF data as latitude, longitude, altitude and a GPS timestamp (<a href="https://exiftool.org/TagNames/GPS.html">ExifTool GPS tags</a>). Videos and PDFs hold metadata too, from GPS tracks to the author's name.</p>
 <p><img alt="Meme of a Sidney Paget drawing of Sherlock Holmes closely examining his walking stick, captioned &#x27;Your harmless sunset pic&#x27; above and &#x27;GPS: your exact front door&#x27; below." src="/assets/blog/remove-metadata-on-mac/meme-holmes-gps.jpg" width="1200" height="1709" loading="lazy" decoding="async"></p>
 <p><em>Base image: <a href="https://commons.wikimedia.org/wiki/File:Houn-01.jpg">“Houn-01”</a> by Sidney Paget (1901), public domain, via Wikimedia Commons; caption added.</em></p>
-<p>Converting iPhone photos for a Windows PC? <a href="/heic-to-jpg-on-mac">Convert HEIC to JPG</a> first, then strip the copy. A conversion can carry the location along.</p>
+<p>Converting iPhone photos for a Windows PC? <a href="https://yummyorange.com/heic-to-jpg-on-mac">Convert HEIC to JPG</a> first, then strip the copy. A conversion can carry the location along.</p>
 <blockquote>
 <p><strong>Key Takeaways</strong></p>
 <ul>
@@ -197,7 +197,7 @@ th{background:var(--code-bg);font-weight:700}
 <li><strong>Quality:</strong> JPEG and HEIC files are re-saved at 95%, and PNG loses nothing. RAW and WebP files come out as PNG.</li>
 <li><strong>Many at once:</strong> select a whole batch and drag it in one go.</li>
 <li><strong>Private:</strong> everything runs on your Mac, and nothing is uploaded.</li>
-<li><a href="/#download">Download the free app</a> or <a href="https://github.com/furqan4545/yummyorange">read the source on GitHub</a>.</li>
+<li><a href="https://yummyorange.com/#download">Download the free app</a> or <a href="https://github.com/furqan4545/yummyorange">read the source on GitHub</a>.</li>
 </ul>
 <h2 id="method-4-exiftool-in-terminal-lossless">Method 4: ExifTool in Terminal (lossless)</h2>
 <p>ExifTool is a free command-line tool. It edits metadata without touching the image data, and the file can end up smaller (<a href="https://exiftool.org/faq.html">ExifTool FAQ</a>). Get it from <a href="https://exiftool.org">exiftool.org</a> and open Terminal. Type a command without the file name, add a space, then drag the photo into the window.</p>
@@ -221,8 +221,8 @@ exiftool -all= photo.jpg
 <li><strong>Check:</strong> <code>exiftool -ee -G3 "-gps*" video.mov</code> lists the GPS tags, including ones in embedded tracks.</li>
 <li><strong>Strip without re-encoding:</strong> in the app from Method 3, drag the videos, press ⌘ Command and let go on Strip Metadata. The copy loses the location, the date and data tracks such as GoPro's GPS. The video isn't re-encoded.</li>
 <li><strong>Drone footage:</strong> subtitles stay, and some DJI drones store GPS in them. Those clips can still show where they were shot.</li>
-<li><strong>Converting too?</strong> <a href="/mov-to-mp4-on-mac">Convert MOV to MP4</a> first, then strip the MP4.</li>
-<li><strong>Faces or number plates in shot?</strong> Metadata covers only the hidden details, so <a href="/blur-part-of-video-on-mac">blur part of the video</a> as well.</li>
+<li><strong>Converting too?</strong> <a href="https://yummyorange.com/mov-to-mp4-on-mac">Convert MOV to MP4</a> first, then strip the MP4.</li>
+<li><strong>Faces or number plates in shot?</strong> Metadata covers only the hidden details, so <a href="https://yummyorange.com/blur-part-of-video-on-mac">blur part of the video</a> as well.</li>
 </ul>
 <h2 id="pdfs-remove-the-authors-name-and-more">PDFs: remove the author's name and more</h2>
 <p>A PDF can store the author's name, the title, the creation date, keywords and the software that made it (<a href="https://www.adobe.com/acrobat/hub/remove-metadata-pdf.html">Adobe</a>).</p>
@@ -239,8 +239,8 @@ exiftool -all= photo.jpg
 <li><strong>Acrobat:</strong> File &gt; Document Properties lets you edit or delete the fields (<a href="https://www.adobe.com/acrobat/hub/remove-metadata-pdf.html">Adobe</a>). Sanitize and Remove Hidden Information need Acrobat Pro, Premium or Studio (<a href="https://experienceleague.adobe.com/en/docs/document-cloud-learn/acrobat-learning/advanced-tasks/redact?lang=en">Adobe Experience League</a>).</li>
 <li><strong>The free app:</strong> Strip Metadata removes the title, author, subject, keywords, the app the PDF came from, and the names and dates on comments. Pages, links and bookmarks stay.</li>
 <li><strong>ExifTool trap:</strong> ExifTool edits PDFs with an "incremental update technique", so the old metadata stays in the file and the edit can be reversed. Its docs call this a "potential security problem" (<a href="https://exiftool.org/TagNames/PDF.html">ExifTool PDF tags</a>). Afterwards, rewrite the file with <code>qpdf --linearize in.pdf out.pdf</code>.</li>
-<li><strong>Visible text stays:</strong> names typed on the pages aren't metadata. To change them, <a href="/edit-pdf-on-mac">edit the PDF text</a>.</li>
-<li><strong>Sending it?</strong> <a href="/password-protect-pdf-on-mac">Add a password</a> as well.</li>
+<li><strong>Visible text stays:</strong> names typed on the pages aren't metadata. To change them, <a href="https://yummyorange.com/edit-pdf-on-mac">edit the PDF text</a>.</li>
+<li><strong>Sending it?</strong> <a href="https://yummyorange.com/password-protect-pdf-on-mac">Add a password</a> as well.</li>
 </ul>
 <h2 id="how-do-you-check-the-location-is-gone">How do you check the location is gone?</h2>
 <p>Open the file in Preview and choose <strong>Tools &gt; Show Location Info</strong>. If it's greyed out, the file has no location (<a href="https://support.apple.com/guide/preview/prvw19865/mac">Apple Preview User Guide</a>).</p>
@@ -274,13 +274,15 @@ exiftool -all= photo.jpg
 <h2 id="next-steps">Next steps</h2>
 <p>Strip metadata last, after you resize, compress or convert. That way, the copy you share is the clean one.</p>
 <ul>
-<li><a href="/resize-images-on-mac">Resize images on a Mac</a></li>
-<li><a href="/compress-files-on-mac">Compress files on a Mac</a></li>
-<li><a href="/convert-files-on-mac">Convert any file on your Mac</a></li>
-</ul><!--bs-body:end-->
+<li><a href="https://yummyorange.com/resize-images-on-mac">Resize images on a Mac</a></li>
+<li><a href="https://yummyorange.com/compress-files-on-mac">Compress files on a Mac</a></li>
+<li><a href="https://yummyorange.com/convert-files-on-mac">Convert any file on your Mac</a></li>
+</ul>
+<hr>
+<p><strong>About this guide.</strong> Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. <a href="https://yummyorange.com/about#how-we-write">How the YummyOrange Team writes and checks guides</a>. Spotted a mistake? <a href="https://github.com/furqan4545/yummyorange/issues">Report it on GitHub</a>.</p><!--bs-body:end-->
 <footer class="post-footer"><span>Published at <a href="https://yummyorange.com" data-bs-generated="1">YummyOrange</a></span><span>2026-12-05 &middot; YummyOrange Team</span></footer>
 </article>
 </main>
-<footer class="yo-foot"><div class="yo-foot-in"><nav aria-label="Footer"><a href="/">YummyOrange</a><a href="/guides">Guides</a><a href="/release-notes">Release notes</a><a href="/privacy">Privacy policy</a><a href="https://github.com/furqan4545/yummyorange">GitHub</a></nav><nav aria-label="Compare"><span class="yo-foot-label">Compare</span><a href="/tangerine-vs-yummyorange">Tangerine vs YummyOrange</a><a href="/tangerine-alternative">Tangerine alternatives</a><a href="/permute-alternative">Permute alternatives</a><a href="/best-free-file-converter-for-mac">Best free converters</a></nav><p>© 2026 <a href="https://epoxlab.com">Epoxlab LLC</a>, maker of YummyOrange. Mac and macOS are trademarks of Apple Inc.</p></div></footer>
+<footer class="yo-foot"><div class="yo-foot-in"><nav aria-label="Footer"><a href="/">YummyOrange</a><a href="/guides">Guides</a><a href="/release-notes">Release notes</a><a href="/about">About</a><a href="/privacy">Privacy policy</a><a href="https://github.com/furqan4545/yummyorange">GitHub</a></nav><nav aria-label="Compare"><span class="yo-foot-label">Compare</span><a href="/tangerine-vs-yummyorange">Tangerine vs YummyOrange</a><a href="/tangerine-alternative">Tangerine alternatives</a><a href="/permute-alternative">Permute alternatives</a><a href="/best-free-file-converter-for-mac">Best free converters</a></nav><p>© 2026 <a href="https://epoxlab.com">Epoxlab LLC</a>, maker of YummyOrange. Mac and macOS are trademarks of Apple Inc.</p></div></footer>
 </body>
 </html>

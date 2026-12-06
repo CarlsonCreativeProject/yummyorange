@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 The best free file converter for Mac depends on the file. Your Mac already converts pictures and documents with Finder, Preview and Pages. For video, audio and ebooks, a free app does the job well.
 
-Disclosure: we make YummyOrange, one of the apps below. Every other pick links to its official site. We checked prices, versions and limits on those sites and in Apple's guides in December 2026. We didn't run speed tests. Need the basics first? Start with [how to convert files on a Mac](/convert-files-on-mac).
+Disclosure: we make YummyOrange, one of the apps below. Every other pick links to its official site. We checked prices, versions and limits on those sites and in Apple's guides in December 2026. We didn't run speed tests. Need the basics first? Start with [how to convert files on a Mac](https://yummyorange.com/convert-files-on-mac).
 
 > **Key Takeaways**
 >
@@ -59,7 +59,7 @@ macOS converts photos and screenshots without a download.
 - **Hundreds of files or rare formats:** XnConvert, free for private use.
 - **iPhone photos:** AirDrop, Messages and email may convert HEIC to JPEG on their own when the other device can't read HEIC ([Apple](https://support.apple.com/en-us/116944)).
 
-Converting iPhone photos? Follow the [HEIC to JPG guide for Mac](/heic-to-jpg-on-mac).
+Converting iPhone photos? Follow the [HEIC to JPG guide for Mac](https://yummyorange.com/heic-to-jpg-on-mac).
 
 ## Video: HandBrake is the best free pick
 
@@ -72,7 +72,7 @@ HandBrake is the best free video converter for Mac if you convert video often. I
 - **Already have VLC?** It converts too, with few settings.
 - **Terminal users:** FFmpeg converts almost any audio or video.
 
-Stuck with an MKV, WebM or AVI? See [how to convert them to MP4 on a Mac](/convert-video-to-mp4-on-mac).
+Stuck with an MKV, WebM or AVI? See [how to convert them to MP4 on a Mac](https://yummyorange.com/convert-video-to-mp4-on-mac).
 
 ## Audio: Shutter Encoder or FFmpeg
 
@@ -81,7 +81,7 @@ HandBrake can't make audio-only files, so sound needs another tool.
 - **Shutter Encoder:** a free app that converts audio as well as video and images.
 - **FFmpeg:** one Terminal line per file, for example `ffmpeg -i song.m4a song.mp3`. If you use Homebrew, `brew install ffmpeg` installs it.
 
-Need MP3s from Apple's M4A files? See [M4A to MP3 on a Mac](/m4a-to-mp3-on-mac).
+Need MP3s from Apple's M4A files? See [M4A to MP3 on a Mac](https://yummyorange.com/m4a-to-mp3-on-mac).
 
 ## Documents and ebooks: Pages, LibreOffice and calibre
 
@@ -91,7 +91,7 @@ Pages already exports to the formats most people need.
 - **LibreOffice:** free and open source (MPL 2.0). Converts Office documents to and from DOCX, PDF and other formats. Version 26.8 adds Markdown import and export. Apple silicon and Intel builds.
 - **calibre:** converts ebooks between dozens of file types. Free and open source (GPL v3). Needs macOS 14 or later.
 
-Related: [convert a PDF to Word](/pdf-to-word-on-mac) and [turn an EPUB into a PDF](/epub-to-pdf-on-mac).
+Related: [convert a PDF to Word](https://yummyorange.com/pdf-to-word-on-mac) and [turn an EPUB into a PDF](https://yummyorange.com/epub-to-pdf-on-mac).
 
 ## One app for every file type
 
@@ -107,11 +107,11 @@ If your files are a mix, one app that handles all of them is easier than learnin
 
 *A spreadsheet over the Convert wheel, about to become a PDF.*
 
-[Download the free app](/#download) or [read its code on GitHub](https://github.com/furqan4545/yummyorange).
+[Download the free app](https://yummyorange.com/#download) or [read its code on GitHub](https://github.com/furqan4545/yummyorange).
 
 - **Other drag-and-drop options:** OpenShelf and Filee also convert with a drag and a key, and their sites say they're open source.
 - **Media only:** Shutter Encoder handles video, audio and images in one window, but not documents.
-- **Leaving Permute, a paid app?** See [free Permute alternatives](/permute-alternative).
+- **Leaving Permute, a paid app?** See [free Permute alternatives](https://yummyorange.com/permute-alternative).
 
 ## Online converters: no install, but they upload your file
 
@@ -134,7 +134,7 @@ An online converter sends your file to its server, converts it there and sends i
 
 Apple says Rosetta, which lets Apple silicon Macs run Intel apps, is available through macOS 27. From macOS 28 it covers only some older games ([Apple](https://support.apple.com/en-us/102527)).
 
-- **Adapter:** a free video, audio and image converter. One tracker lists it as Intel-only ([doesitarm](https://doesitarm.com/app/adapter)), and one download site dates its last full release, 2.1.6, to September 2023 ([FileHippo](https://filehippo.com/mac/download_adapter/)). A 3.0 beta exists ([Macroplant](https://macroplant.com/adapter)).
+- **Adapter:** a free video, audio and image converter. One tracker lists it as Intel-only ([doesitarm](https://doesitarm.com/app/adapter)). A 3.0 beta exists ([Macroplant](https://macroplant.com/adapter)).
 - **If you rely on an Intel-only converter:** plan a replacement before you move to macOS 28.
 - **Check any app:** select it in Applications, choose File > Get Info and read Kind. "Application (Intel)" means it needs Rosetta.
 
@@ -169,6 +169,10 @@ HandBrake, VLC, LibreOffice, calibre, FFmpeg and YummyOrange. Shutter Encoder pu
 
 ## The bottom line
 
-Start with Finder, Preview and Pages, and install an app only when a file beats them. Converted a video that's still too big to send? See how to [email a video that's too large](/compress-video-for-email-on-mac).
+Start with Finder, Preview and Pages, and install an app only when a file beats them. Converted a video that's still too big to send? See how to [email a video that's too large](https://yummyorange.com/compress-video-for-email-on-mac).
 
 *Cover photo: [“Apple iPhone 13 Pro on MacBook Pro 05”](https://commons.wikimedia.org/wiki/File:Apple_iPhone_13_Pro_on_MacBook_Pro_05.jpg) by SimonWaldherr, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons.*
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

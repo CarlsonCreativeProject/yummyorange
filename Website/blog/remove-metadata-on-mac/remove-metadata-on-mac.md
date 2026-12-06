@@ -20,7 +20,7 @@ A photo's location sits in its EXIF data as latitude, longitude, altitude and a 
 
 *Base image: [“Houn-01”](https://commons.wikimedia.org/wiki/File:Houn-01.jpg) by Sidney Paget (1901), public domain, via Wikimedia Commons; caption added.*
 
-Converting iPhone photos for a Windows PC? [Convert HEIC to JPG](/heic-to-jpg-on-mac) first, then strip the copy. A conversion can carry the location along.
+Converting iPhone photos for a Windows PC? [Convert HEIC to JPG](https://yummyorange.com/heic-to-jpg-on-mac) first, then strip the copy. A conversion can carry the location along.
 
 > **Key Takeaways**
 >
@@ -93,7 +93,7 @@ To use it, drag the files, press Command and drop them on Strip Metadata. The ap
 - **Quality:** JPEG and HEIC files are re-saved at 95%, and PNG loses nothing. RAW and WebP files come out as PNG.
 - **Many at once:** select a whole batch and drag it in one go.
 - **Private:** everything runs on your Mac, and nothing is uploaded.
-- [Download the free app](/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
 
 ## Method 4: ExifTool in Terminal (lossless)
 
@@ -122,8 +122,8 @@ Videos can carry a location too, sometimes in separate data tracks.
 - **Check:** `exiftool -ee -G3 "-gps*" video.mov` lists the GPS tags, including ones in embedded tracks.
 - **Strip without re-encoding:** in the app from Method 3, drag the videos, press ⌘ Command and let go on Strip Metadata. The copy loses the location, the date and data tracks such as GoPro's GPS. The video isn't re-encoded.
 - **Drone footage:** subtitles stay, and some DJI drones store GPS in them. Those clips can still show where they were shot.
-- **Converting too?** [Convert MOV to MP4](/mov-to-mp4-on-mac) first, then strip the MP4.
-- **Faces or number plates in shot?** Metadata covers only the hidden details, so [blur part of the video](/blur-part-of-video-on-mac) as well.
+- **Converting too?** [Convert MOV to MP4](https://yummyorange.com/mov-to-mp4-on-mac) first, then strip the MP4.
+- **Faces or number plates in shot?** Metadata covers only the hidden details, so [blur part of the video](https://yummyorange.com/blur-part-of-video-on-mac) as well.
 
 ## PDFs: remove the author's name and more
 
@@ -141,8 +141,8 @@ macOS can do part of the job. When you save a PDF from the Print dialog, you can
 - **Acrobat:** File > Document Properties lets you edit or delete the fields ([Adobe](https://www.adobe.com/acrobat/hub/remove-metadata-pdf.html)). Sanitize and Remove Hidden Information need Acrobat Pro, Premium or Studio ([Adobe Experience League](https://experienceleague.adobe.com/en/docs/document-cloud-learn/acrobat-learning/advanced-tasks/redact?lang=en)).
 - **The free app:** Strip Metadata removes the title, author, subject, keywords, the app the PDF came from, and the names and dates on comments. Pages, links and bookmarks stay.
 - **ExifTool trap:** ExifTool edits PDFs with an "incremental update technique", so the old metadata stays in the file and the edit can be reversed. Its docs call this a "potential security problem" ([ExifTool PDF tags](https://exiftool.org/TagNames/PDF.html)). Afterwards, rewrite the file with `qpdf --linearize in.pdf out.pdf`.
-- **Visible text stays:** names typed on the pages aren't metadata. To change them, [edit the PDF text](/edit-pdf-on-mac).
-- **Sending it?** [Add a password](/password-protect-pdf-on-mac) as well.
+- **Visible text stays:** names typed on the pages aren't metadata. To change them, [edit the PDF text](https://yummyorange.com/edit-pdf-on-mac).
+- **Sending it?** [Add a password](https://yummyorange.com/password-protect-pdf-on-mac) as well.
 
 ## How do you check the location is gone?
 
@@ -186,6 +186,10 @@ Apple doesn't document one. Its personal safety guide describes the share sheet'
 
 Strip metadata last, after you resize, compress or convert. That way, the copy you share is the clean one.
 
-- [Resize images on a Mac](/resize-images-on-mac)
-- [Compress files on a Mac](/compress-files-on-mac)
-- [Convert any file on your Mac](/convert-files-on-mac)
+- [Resize images on a Mac](https://yummyorange.com/resize-images-on-mac)
+- [Compress files on a Mac](https://yummyorange.com/compress-files-on-mac)
+- [Convert any file on your Mac](https://yummyorange.com/convert-files-on-mac)
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

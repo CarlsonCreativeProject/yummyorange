@@ -84,7 +84,7 @@ def faq_ld(page):
     return '<script type="application/ld+json">' + data.replace("</", "<\\/") + "</script>\n"
 
 
-TEAM = {"@type": "Organization", "@id": f"{SITE}/#team", "name": "YummyOrange Team", "url": f"{SITE}/",
+TEAM = {"@type": "Organization", "@id": f"{SITE}/#team", "name": "YummyOrange Team", "url": f"{SITE}/about",
         "logo": f"{SITE}/assets/apple-touch-icon.png"}
 
 
@@ -114,7 +114,7 @@ def site_foot(slug):
     compare = "".join(link(f"/{s}", t) for s, t in COMPARE)
     return ('<footer class="yo-foot"><div class="yo-foot-in">'
             '<nav aria-label="Footer">' + link("/", "YummyOrange") + link("/guides", "Guides")
-            + link("/release-notes", "Release notes") + link("/privacy", "Privacy policy")
+            + link("/release-notes", "Release notes") + link("/about", "About") + link("/privacy", "Privacy policy")
             + link("https://github.com/furqan4545/yummyorange", "GitHub") + '</nav>'
             '<nav aria-label="Compare"><span class="yo-foot-label">Compare</span>' + compare + '</nav>'
             '<p>© 2026 <a href="https://epoxlab.com">Epoxlab LLC</a>, maker of YummyOrange. '

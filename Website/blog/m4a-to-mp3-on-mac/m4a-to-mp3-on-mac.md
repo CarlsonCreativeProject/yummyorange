@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 Your Mac's Music app can make an MP3 copy of an M4A with nothing to install. In Music's settings, set **Import Using** to MP3 Encoder. Then select the song and choose **File > Convert > Create MP3 Version** ([Apple Music User Guide](https://support.apple.com/guide/music/convert-music-file-formats-musfb0cea9fa/mac)).
 
-The methods below also cover files in Finder, voice memos and whole folders. All four run on your Mac. Pulling the sound out of a video instead? See [how to convert video to MP3](/video-to-mp3-on-mac).
+The methods below also cover files in Finder, voice memos and whole folders. All four run on your Mac. Pulling the sound out of a video instead? See [how to convert video to MP3](https://yummyorange.com/video-to-mp3-on-mac).
 
 > **Key Takeaways**
 >
@@ -66,9 +66,9 @@ YummyOrange, a free and open-source (MIT) Mac app, converts M4A files straight f
 - The M4A isn't changed. If "name.mp3" is taken, the new file is "name 2.mp3".
 - Everything runs on your Mac. Nothing is uploaded.
 - Press ⌘ Command instead of Shift for Trim, Normalize, Speed or Compress.
-- [Download the free app](/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
 
-Comparing apps? See the roundup of [free file converters for Mac](/best-free-file-converter-for-mac).
+Comparing apps? See the roundup of [free file converters for Mac](https://yummyorange.com/best-free-file-converter-for-mac).
 
 ## Method 3: Audacity (edit first)
 
@@ -167,8 +167,12 @@ Convert only for the player or app that needs MP3, and keep the M4A, since every
 
 More guides:
 
-- [Convert any file on your Mac](/convert-files-on-mac)
-- [Remove the sound from a video on a Mac](/remove-audio-from-video-on-mac)
-- [Compress files on a Mac](/compress-files-on-mac)
+- [Convert any file on your Mac](https://yummyorange.com/convert-files-on-mac)
+- [Remove the sound from a video on a Mac](https://yummyorange.com/remove-audio-from-video-on-mac)
+- [Compress files on a Mac](https://yummyorange.com/compress-files-on-mac)
 
 *Cover photo: [“Gili Meno Island, Cowon iAudio U2 player, Sennheiser earphones, Indonesia”](https://commons.wikimedia.org/wiki/File:Gili_Meno_Island,_Cowon_iAudio_U2_player,_Sennheiser_earphones,_Indonesia.jpg) by Vyacheslav Argenberg, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0), via Wikimedia Commons.*
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

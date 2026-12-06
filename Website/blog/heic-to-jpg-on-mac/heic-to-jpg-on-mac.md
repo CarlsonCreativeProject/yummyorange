@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 Your Mac can turn HEIC into JPG with nothing to download. In Finder, **Control-click the photo, choose Quick Actions > Convert Image and set Format to JPEG**. It works on one photo or a whole selection ([Apple Mac User Guide](https://support.apple.com/guide/mac-help/mchl97ff9142/mac)).
 
-Preview adds a quality slider, Terminal handles whole folders, and one iPhone setting stops new HEIC photos at the source. Converting other file types? See [how to convert files on a Mac](/convert-files-on-mac).
+Preview adds a quality slider, Terminal handles whole folders, and one iPhone setting stops new HEIC photos at the source. Converting other file types? See [how to convert files on a Mac](https://yummyorange.com/convert-files-on-mac).
 
 > **Key Takeaways**
 > - **Fastest:** in Finder, Control-click the HEIC photo, choose Quick Actions > Convert Image, pick JPEG (macOS Monterey or later).
@@ -48,7 +48,7 @@ Finder's built-in Convert Image action makes a JPG copy of any HEIC photo. It ne
 **Check:** a `.jpeg` copy appears next to each original, and the HEIC stays untouched ([Popular Science](https://www.popsci.com/diy/convert-heic-images-mac/)). `.jpeg` and `.jpg` are the same format.
 
 - No quality slider here. Use Preview if file size matters.
-- Small, Medium and Large shrink the photo. For exact pixel sizes, see [how to resize images on a Mac](/resize-images-on-mac).
+- Small, Medium and Large shrink the photo. For exact pixel sizes, see [how to resize images on a Mac](https://yummyorange.com/resize-images-on-mac).
 
 ## Method 2: Preview (choose the quality)
 
@@ -92,13 +92,13 @@ Drag the photos, press Shift, drop on JPG. That's the whole job in YummyOrange, 
 - JPGs save at 85% quality.
 - Date, camera details and GPS location carry over. Sharing without them? Drag, press ⌘ Command, let go on Strip Metadata.
 - Everything runs on your Mac. Nothing is uploaded.
-- [Download the free app](/#download) or [read its source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read its source on GitHub](https://github.com/furqan4545/yummyorange).
 
 ![A ring of format buttons sits open on a Mac desktop with the pointer on JPG, and PNG, WebP, TIFF, AVIF, GIF, BMP, PDF and PPTX arranged around it.](app-still.webp)
 
 *The same Shift wheel also converts photos to PNG, WebP, TIFF, AVIF, GIF, BMP, PDF and PPTX.*
 
-Comparing options? See the roundup of [free file converters for Mac](/best-free-file-converter-for-mac).
+Comparing options? See the roundup of [free file converters for Mac](https://yummyorange.com/best-free-file-converter-for-mac).
 
 ## Method 5: Terminal for whole folders
 
@@ -164,7 +164,7 @@ You lose a little quality, usually too little to see. Whether location data surv
 - **Preview and Photos:** Apple's guides don't say what survives.
 - **Check any JPG:** open it in Preview and choose **Tools > Show Location Info**. If it's greyed out, the file has no location data ([Apple Preview User Guide](https://support.apple.com/guide/preview/prvw19865/mac)).
 
-Posting photos publicly? [Remove location data first](/remove-metadata-on-mac).
+Posting photos publicly? [Remove location data first](https://yummyorange.com/remove-metadata-on-mac).
 
 ## FAQ
 
@@ -190,6 +190,10 @@ Finder's Convert Image covers most jobs. Reach for Preview when quality matters,
 
 Related guides:
 
-- [Convert WebP to JPG on a Mac](/webp-to-jpg-on-mac)
-- [Turn JPGs into a PDF](/jpg-to-pdf-on-mac)
-- [Make a photo collage on a Mac](/make-photo-collage-on-mac)
+- [Convert WebP to JPG on a Mac](https://yummyorange.com/webp-to-jpg-on-mac)
+- [Turn JPGs into a PDF](https://yummyorange.com/jpg-to-pdf-on-mac)
+- [Make a photo collage on a Mac](https://yummyorange.com/make-photo-collage-on-mac)
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

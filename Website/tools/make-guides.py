@@ -1905,6 +1905,7 @@ FOOT = """
       <a href="./#download">Download</a>
       <a href="guides">Guides</a>
       <a href="release-notes">Release notes</a>
+      <a href="about">About</a>
       <a href="privacy">Privacy policy</a>
       <a href="./#faq">Questions</a>
       <a data-config-mailto="supportEmail" hidden>Talk to the founder</a>
@@ -2028,7 +2029,7 @@ def hub_page():
 
 def sitemap():
     pages = ([("", "1.0", TODAY), ("guides", "0.8", TODAY)] + [(g["slug"], "0.8", updated(g)) for g in GUIDES]
-             + [("release-notes", "0.5", TODAY), ("privacy", "0.3", TODAY), ("licenses/ffmpeg", "0.2", TODAY)])
+             + [("release-notes", "0.5", TODAY), ("about", "0.4", TODAY), ("privacy", "0.3", TODAY), ("licenses/ffmpeg", "0.2", TODAY)])
     rows = "".join(f"  <url><loc>{SITE}/{p}</loc><lastmod>{d}</lastmod><priority>{pr}</priority></url>\n" for p, pr, d in pages)
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{rows}</urlset>\n'
 
@@ -2088,6 +2089,7 @@ def llms_txt():
         "",
         f"- [Home page, with live demos and questions]({SITE}/): what YummyOrange does and how the wheel works",
         f"- [Release notes]({SITE}/release-notes): every version and what changed",
+        f"- [About]({SITE}/about): who writes the guides, how each one is researched, written and checked, and how to report a mistake",
         f"- [Privacy policy]({SITE}/privacy): what the app and the website do with data",
         "- [Source code on GitHub](https://github.com/furqan4545/yummyorange)",
         "",

@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 Your Mac can shrink a PDF with nothing to install. Open it in Preview, choose **File > Export**, set Quartz Filter to **Reduce File Size** and save ([Apple Preview User Guide](https://support.apple.com/guide/preview/prvw1509)). Preview can't aim at a number, though. If the copy is still over 1 MB, or the text turns fuzzy, use a tool that lets you type the size.
 
-You'll usually meet a 1 MB cap on an upload portal. The UK recruitment site [Jobtrain](https://knowledge.jobtrain.co.uk/jobseeker/how-to-reduce-your-document-size-to-under-1mb) and Malaysia's [FWCMS](https://help.fwcms.com.my/article/what-file-formats-are-allowed-for-upload) foreign-worker system both stop at 1 MB. Need to shrink something other than a PDF? See [how to compress files on a Mac](/compress-files-on-mac).
+You'll usually meet a 1 MB cap on an upload portal. The UK recruitment site [Jobtrain](https://knowledge.jobtrain.co.uk/jobseeker/how-to-reduce-your-document-size-to-under-1mb) and Malaysia's [FWCMS](https://help.fwcms.com.my/article/what-file-formats-are-allowed-for-upload) foreign-worker system both stop at 1 MB. Need to shrink something other than a PDF? See [how to compress files on a Mac](https://yummyorange.com/compress-files-on-mac).
 
 > **Key Takeaways**
 >
@@ -74,9 +74,9 @@ When the limit is a hard 1 MB, use a tool that takes a number. YummyOrange is a 
 - **Other limits:** type 2 for 2 MB or 0.5 for 500 KB. Anything from 0.001 MB up works.
 - **Can't get there?** It tells you the smallest size it managed and saves nothing. Jump to the next section.
 - **Locked PDF?** Run Remove Password first.
-- **Not just PDFs:** Compress to… also shrinks photos, videos and sound files, handy when you need to [email a video that's too large](/compress-video-for-email-on-mac).
+- **Not just PDFs:** Compress to… also shrinks photos, videos and sound files, handy when you need to [email a video that's too large](https://yummyorange.com/compress-video-for-email-on-mac).
 
-[Download the free app](/#download) or [read the code on GitHub](https://github.com/furqan4545/yummyorange).
+[Download the free app](https://yummyorange.com/#download) or [read the code on GitHub](https://github.com/furqan4545/yummyorange).
 
 ## Still over 1 MB? Try these, in order
 
@@ -87,7 +87,7 @@ Pictures are the part of a PDF you can shrink, which is why [IRCC](https://ircc.
 3. **Delete pages** the site didn't ask for. In Preview, choose View > Thumbnails, select a page and press Delete. In the app, use Organize….
 4. **Split the file** if the portal accepts several uploads. The app's Split Pages does this.
 5. **Start from the original.** Have the Word file? In Word for Mac, choose File > Save As, set File Format to PDF and click Export ([Microsoft](https://support.microsoft.com/en-us/word/save-or-convert-to-pdf-on-your-mac)). A PDF made straight from the document holds real text instead of photos of pages.
-6. **Photos of documents?** [Resize the images](/resize-images-on-mac) first, then [combine them into one PDF](/jpg-to-pdf-on-mac).
+6. **Photos of documents?** [Resize the images](https://yummyorange.com/resize-images-on-mac) first, then [combine them into one PDF](https://yummyorange.com/jpg-to-pdf-on-mac).
 
 ## All your options, compared
 
@@ -127,6 +127,10 @@ Shrink a copy, press Command-I, and upload once it's comfortably under 1 MB. If 
 
 Related guides:
 
-- [Edit PDF text on a Mac](/edit-pdf-on-mac)
-- [Convert every page of a PDF to JPG](/pdf-to-jpg-on-mac)
-- [Remove location and metadata before you share files](/remove-metadata-on-mac)
+- [Edit PDF text on a Mac](https://yummyorange.com/edit-pdf-on-mac)
+- [Convert every page of a PDF to JPG](https://yummyorange.com/pdf-to-jpg-on-mac)
+- [Remove location and metadata before you share files](https://yummyorange.com/remove-metadata-on-mac)
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

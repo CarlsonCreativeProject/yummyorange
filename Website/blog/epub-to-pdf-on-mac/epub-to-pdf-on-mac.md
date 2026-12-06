@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 To convert EPUB to PDF on a Mac for free, use **calibre** or a **drag-and-drop converter app**. Both run on your Mac, so the book is never uploaded. Don't plan on Apple Books: its Mac guide has no topic on printing or exporting books ([Apple Books User Guide](https://support.apple.com/guide/books/welcome/mac)).
 
-Converting other file types too? See [how to convert files on a Mac](/convert-files-on-mac).
+Converting other file types too? See [how to convert files on a Mac](https://yummyorange.com/convert-files-on-mac).
 
 > **Key Takeaways**
 >
@@ -37,7 +37,7 @@ All four methods are free, and none uploads your book.
 | 4. pandoc | Free, open source | Terminal, plus LaTeX or WeasyPrint | No | Scripts |
 | Online converters | Varies | A browser | **Yes** | Books you're happy to upload |
 
-Comparing tools for other formats? See [the best free file converters for Mac](/best-free-file-converter-for-mac).
+Comparing tools for other formats? See [the best free file converters for Mac](https://yummyorange.com/best-free-file-converter-for-mac).
 
 ## Before you start
 
@@ -68,7 +68,7 @@ YummyOrange converts an EPUB with one drag. Disclosure: we make it. It's free an
 - The text is real: search it, copy it.
 - Drag several books to convert them in one go.
 - Everything runs on your Mac. Nothing is uploaded.
-- [Download the free app](/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
 
 ## Method 2: calibre (most settings)
 
@@ -96,7 +96,7 @@ The Mac's Print dialog can save a PDF instead of printing ([Apple](https://suppo
 
 **Check:** open the new PDF and flip through a few pages.
 
-Already have the PDF? Here's [how to password-protect a PDF on a Mac](/password-protect-pdf-on-mac).
+Already have the PDF? Here's [how to password-protect a PDF on a Mac](https://yummyorange.com/password-protect-pdf-on-mac).
 
 ## Method 4: pandoc (Terminal)
 
@@ -148,8 +148,12 @@ In the drag-and-drop app: DOCX, TXT, Markdown or HTML, from the same Convert whe
 
 ## Next steps for your PDF
 
-- Fix a typo: [edit PDF text on a Mac](/edit-pdf-on-mac)
-- Email it: [compress a PDF to 1 MB](/compress-pdf-to-1mb-on-mac)
-- Pull pages out as pictures: [convert a PDF to JPG, every page](/pdf-to-jpg-on-mac)
+- Fix a typo: [edit PDF text on a Mac](https://yummyorange.com/edit-pdf-on-mac)
+- Email it: [compress a PDF to 1 MB](https://yummyorange.com/compress-pdf-to-1mb-on-mac)
+- Pull pages out as pictures: [convert a PDF to JPG, every page](https://yummyorange.com/pdf-to-jpg-on-mac)
 
 *Cover photo: [“Evolution of Readers”](https://commons.wikimedia.org/wiki/File:Evolution_of_Readers.jpg) by John Blyberg, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), via Wikimedia Commons.*
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

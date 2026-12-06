@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 Gmail and Outlook.com take attachments up to 25 MB, and iCloud Mail takes messages up to 20 MB ([Gmail Help](https://support.google.com/mail/answer/6584?hl=en), [Microsoft Support](https://support.microsoft.com/office/sending-limits-in-outlook-com-279ee200-594c-40f0-9ec8-bb6af7735c2e), [Apple Support](https://support.apple.com/102198)). For a bigger video, you have two options: **send a link** or **shrink the video**. On a Mac, Apple Mail's Mail Drop sends the link for you, up to 5 GB.
 
-Need to shrink PDFs or folders too? See [how to compress files on a Mac](/compress-files-on-mac).
+Need to shrink PDFs or folders too? See [how to compress files on a Mac](https://yummyorange.com/compress-files-on-mac).
 
 > **Key Takeaways**
 >
@@ -116,7 +116,7 @@ A smaller video can go as a normal attachment. Cut the ends off first, because a
 
 - **720p and 480p save as H.264**, the format Apple labels "Greater Compatibility".
 - **No size target:** you choose a resolution, not a file size. Still too big? Try 480p or trim more.
-- **Saves .mov, not MP4.** "QuickTime Player doesn't export movies as MP4 videos," Apple says. Need an MP4? See [MOV to MP4 on a Mac](/mov-to-mp4-on-mac).
+- **Saves .mov, not MP4.** "QuickTime Player doesn't export movies as MP4 videos," Apple says. Need an MP4? See [MOV to MP4 on a Mac](https://yummyorange.com/mov-to-mp4-on-mac).
 - **Dimmed options:** sizes above the original's resolution are dimmed, and copy-protected movies show no export options.
 
 ### Photos (videos in your library)
@@ -135,7 +135,7 @@ A smaller video can go as a normal attachment. Cut the ends off first, because a
 1. Control-click the video and choose **Services > Encode Selected Video Files**.
 2. In the **Encode Media** window, pick an H.264 or HEVC setting ([Apple Support](https://support.apple.com/en-us/116944)).
 
-- **HEVC or H.264?** Apple says HEVC gives the same visual quality in a smaller file. Our advice: pick H.264 if they might watch on Windows or Android. See [iPhone videos that won't play on Windows](/iphone-video-wont-play-on-windows).
+- **HEVC or H.264?** Apple says HEVC gives the same visual quality in a smaller file. Our advice: pick H.264 if they might watch on Windows or Android. See [iPhone videos that won't play on Windows](https://yummyorange.com/iphone-video-wont-play-on-windows).
 - Apple's guide doesn't say where the new file is saved.
 
 ### iMovie (Email preset)
@@ -159,15 +159,15 @@ With the built-in tools, you pick a resolution and hope the file comes out small
 
 - **Still bounces?** Run it again at 18.
 - **Can't get small enough?** It says "Couldn't get this below 20 MB" and how small it got, and saves nothing. Trim it, split it or send a link.
-- **Quality:** a long video squeezed into a few MB looks softer. The app shrinks the frame only if it must and keeps the frame rate. [Trim it first](/trim-video-on-mac).
+- **Quality:** a long video squeezed into a few MB looks softer. The app shrinks the frame only if it must and keeps the frame rate. [Trim it first](https://yummyorange.com/trim-video-on-mac).
 - **Several videos, one email:** each gets at most the size you type, so split the limit: 6 MB each for three, aiming at 20.
 - **Same wheel:** Compress (no target, at most 1080p), Trim…, Split… (one part per email) and Mute (drops the sound).
 - **Private:** it runs on your Mac. Nothing is uploaded.
-- [Download the free app](/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
 
 ## Before you send: location and links
 
-- **Location:** with Location Services on, Apple's Camera app embeds location coordinates in every photo and video ([Apple Personal Safety User Guide](https://support.apple.com/guide/personal-safety/ips0d7a5df82)). Apple's Mac tip: in Photos, choose **Image > Location > Hide Location**. More options: [remove location data on a Mac](/remove-metadata-on-mac).
+- **Location:** with Location Services on, Apple's Camera app embeds location coordinates in every photo and video ([Apple Personal Safety User Guide](https://support.apple.com/guide/personal-safety/ips0d7a5df82)). Apple's Mac tip: in Photos, choose **Image > Location > Hide Location**. More options: [remove location data on a Mac](https://yummyorange.com/remove-metadata-on-mac).
 - **People can forward links:** "Anyone with the link" lets recipients pass it on ([Mac User Guide](https://support.apple.com/guide/mac-help/mchl91854a7a/mac)). In Gmail, anyone the message is forwarded to gets the same access to the Drive file ([Gmail Help](https://support.google.com/mail/answer/2487407?hl=en)).
 - **Our advice:** use view-only links where you can, and stop sharing once they've downloaded the video.
 
@@ -187,7 +187,7 @@ Yes. Mail Drop takes up to 5 GB per message, attachments included ([Apple Suppor
 
 ### What if the video still won't fit?
 
-Split it into parts and send one per email, or send a link. See [how to split a video into parts on a Mac](/split-video-into-parts-on-mac).
+Split it into parts and send one per email, or send a link. See [how to split a video into parts on a Mac](https://yummyorange.com/split-video-into-parts-on-mac).
 
 ## The bottom line
 
@@ -195,6 +195,10 @@ Mail Drop is the quickest fix on a Mac. If they need the file itself, shrink it 
 
 More video guides:
 
-- [Compress a video for Discord](/compress-video-for-discord-on-mac)
-- [Make a screen recording smaller](/reduce-screen-recording-size-on-mac)
-- [Remove the sound from a video](/remove-audio-from-video-on-mac)
+- [Compress a video for Discord](https://yummyorange.com/compress-video-for-discord-on-mac)
+- [Make a screen recording smaller](https://yummyorange.com/reduce-screen-recording-size-on-mac)
+- [Remove the sound from a video](https://yummyorange.com/remove-audio-from-video-on-mac)
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

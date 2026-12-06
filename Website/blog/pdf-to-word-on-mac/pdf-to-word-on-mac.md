@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 To convert a PDF to Word on a Mac, open it in Word. Choose **File > Open**, pick the PDF, and Word makes an editable copy ([Microsoft Support](https://support.microsoft.com/en-us/word/opening-pdfs-in-word)). Preview can't do this job, because Word isn't on Apple's list of Preview export formats ([Apple Preview User Guide](https://support.apple.com/guide/preview/convert-image-file-types-prvw1012/mac)).
 
-Don't have Word, or is the file private? The free methods below cover both cases. Converting other files too? See [how to convert files on a Mac](/convert-files-on-mac).
+Don't have Word, or is the file private? The free methods below cover both cases. Converting other files too? See [how to convert files on a Mac](https://yummyorange.com/convert-files-on-mac).
 
 > **Key Takeaways**
 >
@@ -88,13 +88,13 @@ YummyOrange is a free, open-source (MIT) Mac app that converts the PDF on your M
 
 - The text comes through as editable text. A very complex layout may need tidying in Word or Pages.
 - Several PDFs? Select them all and drag them together.
-- [Download the app](/#download) or [read the code on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the app](https://yummyorange.com/#download) or [read the code on GitHub](https://github.com/furqan4545/yummyorange).
 
 ![The Convert wheel is open under the pointer on a Mac desktop, with DOCX selected at the top and a bar below that reads Let go on a format.](app-still.webp)
 
 *⇧ Shift opens the Convert wheel. ⌘ Command opens the other actions for that kind of file.*
 
-Looking at other tools? See the roundup of [free file converters for Mac](/best-free-file-converter-for-mac).
+Looking at other tools? See the roundup of [free file converters for Mac](https://yummyorange.com/best-free-file-converter-for-mac).
 
 ## Method 4: Adobe Acrobat online
 
@@ -126,7 +126,7 @@ Preview opens PDFs, but it can only export them as HEIC, JPEG, JPEG-2000, OpenEX
 - **Text won't select?** The page is probably a scan, which is a picture of text. Use Google Docs instead.
 - **Nothing leaves your Mac.**
 
-Need help with the Pages step? See [how to convert a Pages file to Word](/pages-to-word-on-mac).
+Need help with the Pages step? See [how to convert a Pages file to Word](https://yummyorange.com/pages-to-word-on-mac).
 
 ## Why does the Word file look different?
 
@@ -136,7 +136,7 @@ Check tables and footnotes first, because Microsoft and Google both list them as
 
 - **Compare side by side.** Keep the PDF open next to the Word file and compare them before you send it.
 - **Ask for the original.** PDFs that were made in Word convert best ([Office Watch](https://office-watch.com/2019/so-called-edit-pdf-feature-is-coming-to-word-for-mac)). If someone sent you the PDF, their Word file is better still.
-- **Only changing a few words?** [Edit the PDF directly](/edit-pdf-on-mac) and skip the conversion.
+- **Only changing a few words?** [Edit the PDF directly](https://yummyorange.com/edit-pdf-on-mac) and skip the conversion.
 
 ## Is it safe to convert a PDF online?
 
@@ -158,7 +158,7 @@ Our advice: for contracts, tax forms or medical records, use one of the two offl
 
 ### Can I convert a scanned PDF to Word on a Mac?
 
-Yes, as long as the converter can recognize text (OCR). Google Docs can, and Google recommends files of 2 MB or less, with text at least 10 pixels high ([Google Drive Help](https://support.google.com/drive/answer/176692?hl=en)). To pull text out of scans, see [how to copy text from a scanned PDF on a Mac](/copy-text-from-scanned-pdf-on-mac).
+Yes, as long as the converter can recognize text (OCR). Google Docs can, and Google recommends files of 2 MB or less, with text at least 10 pixels high ([Google Drive Help](https://support.google.com/drive/answer/176692?hl=en)). To pull text out of scans, see [how to copy text from a scanned PDF on a Mac](https://yummyorange.com/copy-text-from-scanned-pdf-on-mac).
 
 ### Will converting change my original PDF?
 
@@ -166,8 +166,12 @@ No. Word converts a copy, and Google Docs works on an uploaded copy. The drag-an
 
 ## More PDF jobs on a Mac
 
-- Too big to email? [Compress a PDF to 1 MB](/compress-pdf-to-1mb-on-mac).
-- Need pictures of the pages? [Convert a PDF to JPG](/pdf-to-jpg-on-mac).
-- Sharing a private PDF? [Password-protect it](/password-protect-pdf-on-mac).
+- Too big to email? [Compress a PDF to 1 MB](https://yummyorange.com/compress-pdf-to-1mb-on-mac).
+- Need pictures of the pages? [Convert a PDF to JPG](https://yummyorange.com/pdf-to-jpg-on-mac).
+- Sharing a private PDF? [Password-protect it](https://yummyorange.com/password-protect-pdf-on-mac).
 
 *Sources: menu paths and limits come from Apple, Google, Microsoft and Adobe pages, checked for this guide in December 2026. The Word for Mac details rely on Office Watch (2019) and a Microsoft MVP's forum reply (January 2025).*
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

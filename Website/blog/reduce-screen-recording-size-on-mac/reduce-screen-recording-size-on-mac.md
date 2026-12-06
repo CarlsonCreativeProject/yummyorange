@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 Cut the length first, then the resolution. Trim the recording in QuickTime Player, then choose **File > Export As > 1080p** or **720p** to save a lower-resolution copy ([Apple](https://support.apple.com/guide/quicktime-player/qtp20e395859/mac)). Next time, record only the part of the screen you need.
 
-Need it under a set size? See [how to email a video that's too large](/compress-video-for-email-on-mac) or [compress a video for Discord](/compress-video-for-discord-on-mac).
+Need it under a set size? See [how to email a video that's too large](https://yummyorange.com/compress-video-for-email-on-mac) or [compress a video for Discord](https://yummyorange.com/compress-video-for-discord-on-mac).
 
 > **Key Takeaways**
 >
@@ -51,7 +51,7 @@ The limit depends on where the file goes, so pick your target before you compres
 | Apple Mail Drop | 5 GB | The link expires after 30 days ([Apple](https://support.apple.com/en-us/108329)) |
 
 - **Our tip:** aim a little under the limit.
-- **Still too big at a size you can read?** [Split the video into parts](/split-video-into-parts-on-mac).
+- **Still too big at a size you can read?** [Split the video into parts](https://yummyorange.com/split-video-into-parts-on-mac).
 
 ![Meme of a white and ginger cat crammed into a cardboard box too small for it, captioned: My 3-minute screen recording. Gmail's 25 MB limit.](meme-box-full-of-cat.jpg)
 
@@ -92,7 +92,7 @@ The fumbling before you click and after you finish still takes up space. QuickTi
 4. Click **Trim**.
 5. Save it with **File > Export As** (Method 3). That writes a new file and leaves the original alone.
 
-- Trim cuts only the ends. For other cuts, see [how to cut or trim a video on a Mac](/trim-video-on-mac).
+- Trim cuts only the ends. For other cuts, see [how to cut or trim a video on a Mac](https://yummyorange.com/trim-video-on-mac).
 
 ## Method 3: Export a smaller copy from QuickTime
 
@@ -105,7 +105,7 @@ QuickTime Player saves a new copy of the recording at a lower resolution ([Apple
 
 - **720p** is up to 1280x720 and **480p** up to 640x480. Both export as H.264.
 - **HEVC needs** macOS High Sierra 10.13 or later to play on a Mac. Not sure what the viewer has? Pick **Greater Compatibility** (H.264) instead ([Apple](https://support.apple.com/en-us/116944)).
-- **No MP4, no bitrate setting.** QuickTime saves .mov only. Need an MP4? [Convert MOV to MP4](/mov-to-mp4-on-mac).
+- **No MP4, no bitrate setting.** QuickTime saves .mov only. Need an MP4? [Convert MOV to MP4](https://yummyorange.com/mov-to-mp4-on-mac).
 - **Small text** gets harder to read as the resolution drops.
 
 ## Method 4: Encode several recordings in Finder
@@ -146,17 +146,17 @@ YummyOrange, a free, open-source (MIT) Mac app, trims and compresses recordings 
 
 - **Compress:** an H.264 MP4, at most 1080p, with sound at 128 kb/s or less. The result is kept only if it's smaller.
 - **Compress to…:** never bigger than the size you type. It shrinks the frame only when it must, and then small text can blur.
-- **Recorded the whole screen?** **Crop…** keeps just the part that matters. See [how to crop a video on a Mac](/crop-video-on-mac).
-- **No voice on it?** **Mute** drops the sound. See [remove the sound from a video](/remove-audio-from-video-on-mac).
+- **Recorded the whole screen?** **Crop…** keeps just the part that matters. See [how to crop a video on a Mac](https://yummyorange.com/crop-video-on-mac).
+- **No voice on it?** **Mute** drops the sound. See [remove the sound from a video](https://yummyorange.com/remove-audio-from-video-on-mac).
 - Runs on your Mac. Nothing is uploaded.
 - Needs macOS 13 Ventura or later on an Apple silicon Mac. About 7 MB.
-- [Download the free app](/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
 
 ## Other free tools
 
 - **HandBrake:** free and open source, for Mac, Windows and Linux. It has more settings than the built-in tools, and more to learn ([HandBrake](https://handbrake.fr/)).
 - **OBS Studio:** a free recorder that lets you set the bitrate before you record. MacMost's 13.7 MB clip came from OBS at 2,500 kbps.
-- Comparing more apps? See these [free file converters for Mac](/best-free-file-converter-for-mac).
+- Comparing more apps? See these [free file converters for Mac](https://yummyorange.com/best-free-file-converter-for-mac).
 
 ## Keep the original until you've checked the copy
 
@@ -172,7 +172,7 @@ The FBI's Denver office warned in March 2025 that some free online file converte
 
 - A screen recording shows everything that was on the screen.
 - Every method above works on your Mac, so the file never has to leave it.
-- A name or password in the frame? [Blur that part of the video](/blur-part-of-video-on-mac) before you share it.
+- A name or password in the frame? [Blur that part of the video](https://yummyorange.com/blur-part-of-video-on-mac) before you share it.
 
 ## FAQ
 
@@ -195,3 +195,7 @@ Not in the Screenshot app. Apple lists no quality or bitrate option, so record a
 Trim first, export at 1080p or 720p, and keep the original until the copy checks out.
 
 *Menu paths checked against Apple's support guides, December 2026.*
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

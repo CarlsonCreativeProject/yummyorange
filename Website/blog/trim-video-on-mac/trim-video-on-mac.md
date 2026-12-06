@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 You can trim a video on your Mac without installing anything. Select it in Finder, press **Space**, click **Trim**, drag the yellow handles, then click **Done** and choose **New Clip** ([Apple](https://support.apple.com/guide/mac-help/mh14119/mac)).
 
-If you need to cut a chunk out of the middle, or pick a precise frame, use QuickTime Player. If you want the video in separate pieces, see [how to split a video into parts](/split-video-into-parts-on-mac).
+If you need to cut a chunk out of the middle, or pick a precise frame, use QuickTime Player. If you want the video in separate pieces, see [how to split a video into parts](https://yummyorange.com/split-video-into-parts-on-mac).
 
 > **Key Takeaways**
 >
@@ -68,7 +68,7 @@ These steps follow [Apple's trim guide](https://support.apple.com/guide/quicktim
 
 **Check:** play the video from the start.
 
-- **QuickTime can't make an MP4.** Apple says "QuickTime Player doesn't export movies as MP4 videos" ([Apple](https://support.apple.com/guide/quicktime-player/qtp20e395859/mac)). If you need an MP4, [convert the MOV to MP4](/mov-to-mp4-on-mac) afterwards.
+- **QuickTime can't make an MP4.** Apple says "QuickTime Player doesn't export movies as MP4 videos" ([Apple](https://support.apple.com/guide/quicktime-player/qtp20e395859/mac)). If you need an MP4, [convert the MOV to MP4](https://yummyorange.com/mov-to-mp4-on-mac) afterwards.
 - **Export As options:** 4K and 1080p exports can be H.264 or HEVC. 720p and 480p exports are H.264 only. Sizes larger than the source are dimmed.
 
 ### Cut out the middle
@@ -112,7 +112,7 @@ YummyOrange is a free, open-source (MIT) Mac app that trims a video straight fro
 - The original file doesn't change.
 - It trims sound files too. They open with a waveform instead of a film strip.
 - Everything runs on your Mac, and nothing is uploaded.
-- [Download the free app](/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
 
 ## Method 5: iMovie
 
@@ -154,7 +154,7 @@ Apple's trim guides don't say which kind Quick Look, QuickTime or Photos makes.
 
 ## Before you share or download
 
-- **Location:** Apple says location metadata can be embedded in "each photo and video" ([Apple](https://support.apple.com/guide/personal-safety/ips0d7a5df82)). To strip it before you post, see [how to remove location and metadata](/remove-metadata-on-mac).
+- **Location:** Apple says location metadata can be embedded in "each photo and video" ([Apple](https://support.apple.com/guide/personal-safety/ips0d7a5df82)). To strip it before you post, see [how to remove location and metadata](https://yummyorange.com/remove-metadata-on-mac).
 - **Copyright:** trimming someone else's video doesn't make it yours. Fair use is decided case by case, and no clip length is automatically safe. Even a short excerpt can count against you if it's the "heart" of the work ([U.S. Copyright Office](https://www.copyright.gov/fair-use/)).
 - **Apps from outside the App Store:** Apple calls the App Store the safest place to get apps. macOS checks apps from elsewhere for a Developer ID signature and notarization. Only use **Open Anyway** in System Settings > Privacy & Security for software you trust ([Apple](https://support.apple.com/en-us/102445)).
 
@@ -162,7 +162,7 @@ Apple's trim guides don't say which kind Quick Look, QuickTime or Photos makes.
 
 ### Should I export HEVC or H.264?
 
-HEVC makes smaller files, and H.264 plays on more devices ([Apple](https://support.apple.com/en-us/116944)). A Mac needs macOS High Sierra 10.13 or later to work with HEVC. AirDrop, Messages and Mail may convert a video to H.264 automatically. Our rule of thumb: choose HEVC to save space on Apple devices, and H.264 when you don't know what the viewer has. Sending to a Windows PC? See [why iPhone videos won't play on Windows](/iphone-video-wont-play-on-windows).
+HEVC makes smaller files, and H.264 plays on more devices ([Apple](https://support.apple.com/en-us/116944)). A Mac needs macOS High Sierra 10.13 or later to work with HEVC. AirDrop, Messages and Mail may convert a video to H.264 automatically. Our rule of thumb: choose HEVC to save space on Apple devices, and H.264 when you don't know what the viewer has. Sending to a Windows PC? See [why iPhone videos won't play on Windows](https://yummyorange.com/iphone-video-wont-play-on-windows).
 
 ### Can I undo a trim?
 
@@ -172,7 +172,7 @@ HEVC makes smaller files, and H.264 plays on more devices ([Apple](https://suppo
 
 ### My trimmed video is still too big to send. What now?
 
-Trimming only makes a video shorter. To make the file smaller, see [how to email a video that's too large](/compress-video-for-email-on-mac).
+Trimming only makes a video shorter. To make the file smaller, see [how to email a video that's too large](https://yummyorange.com/compress-video-for-email-on-mac).
 
 ## The bottom line
 
@@ -180,8 +180,12 @@ Start with Quick Look, and switch to QuickTime when the part you want to remove 
 
 More video guides:
 
-- [Crop a video](/crop-video-on-mac)
-- [Speed up a video](/speed-up-video-on-mac)
-- [Turn a video into a GIF](/video-to-gif-on-mac)
+- [Crop a video](https://yummyorange.com/crop-video-on-mac)
+- [Speed up a video](https://yummyorange.com/speed-up-video-on-mac)
+- [Turn a video into a GIF](https://yummyorange.com/video-to-gif-on-mac)
 
 *Cover photo: [“Apple MacBook Pro 16" M2 Max with Drone”](https://commons.wikimedia.org/wiki/File:Apple_MacBook_Pro_16%22_M2_Max_with_Drone.jpg) by SimonWaldherr, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons.*
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 To crop a video on a Mac for free, open it in **Photos**, click **Edit**, then **Crop**. Drag the frame, click **Done**, and save a copy with **File > Export** ([Apple Photos User Guide](https://support.apple.com/guide/photos/phte8a1fcd79/mac)).
 
-Cropping cuts the edges off the picture. Need to cut seconds off the start or end instead? That's trimming: see [how to trim a video on a Mac](/trim-video-on-mac).
+Cropping cuts the edges off the picture. Need to cut seconds off the start or end instead? That's trimming: see [how to trim a video on a Mac](https://yummyorange.com/trim-video-on-mac).
 
 > **Key Takeaways**
 >
@@ -93,9 +93,9 @@ YummyOrange, a free and open-source (MIT) Mac app, crops a video file where it s
 - Scrub the film strip to check the crop on other frames before you save. **Reset** brings back the whole picture.
 - The picture is re-encoded in the video's own format, so an MP4 stays an MP4. The sound is copied untouched.
 - Everything runs on your Mac. Nothing is uploaded.
-- [Download the free app](/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
 
-Want to hide something in the middle of the shot instead of cutting it off? [Blur part of the video](/blur-part-of-video-on-mac).
+Want to hide something in the middle of the shot instead of cutting it off? [Blur part of the video](https://yummyorange.com/blur-part-of-video-on-mac).
 
 ## Method 4: Terminal (FFmpeg)
 
@@ -136,7 +136,7 @@ Crop to 9:16 for vertical feeds. Photos, the drag-and-drop app and FFmpeg can al
 - **YouTube Shorts:** YouTube counts a square or vertical video up to 3 minutes long as a Short. That applies to standard channels and to uploads after October 15, 2024 ([YouTube Help](https://support.google.com/youtube/answer/15424877?hl=en)).
 - **Instagram Reels:** Meta's Instagram API docs recommend 9:16 "to avoid cropping or blank space" ([Meta for Developers](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media)).
 - **TikTok:** vertical 9:16 is the common choice. Confirm current limits on TikTok's upload screen.
-- **Longer than 3 minutes?** [Split it into parts](/split-video-into-parts-on-mac) first.
+- **Longer than 3 minutes?** [Split it into parts](https://yummyorange.com/split-video-into-parts-on-mac) first.
 
 ### Shoot 4K if you plan a vertical cut
 
@@ -184,10 +184,14 @@ Photos crops most videos with nothing to install. For Shorts and Reels, crop to 
 
 More video guides:
 
-- [Email a video that's too large](/compress-video-for-email-on-mac)
-- [Turn a video into a GIF](/video-to-gif-on-mac)
-- [Remove location data before you post](/remove-metadata-on-mac)
+- [Email a video that's too large](https://yummyorange.com/compress-video-for-email-on-mac)
+- [Turn a video into a GIF](https://yummyorange.com/video-to-gif-on-mac)
+- [Remove location data before you post](https://yummyorange.com/remove-metadata-on-mac)
 
 *Written by the YummyOrange team. Steps checked against Apple, YouTube, Meta and FFmpeg documentation in December 2026.*
 
 *Cover photo: [“Édition final cut pro dans notre société Prod Corporate à Madrid”](https://commons.wikimedia.org/wiki/File:%C3%89dition_final_cut_pro_dans_notre_soci%C3%A9t%C3%A9_Prod_Corporate_%C3%A0_Madrid.jpg) by Tourlet, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons.*
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

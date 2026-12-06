@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 On macOS Ventura or later, Preview can copy text straight off a scan. Open the PDF in Preview, choose **Tools > Text Selection**, drag across the words and press **⌘C** ([Apple Preview User Guide](https://support.apple.com/guide/preview/prvw625a5b2c/mac)). Apple's Live Text reads the scanned page for you ([WWDC22](https://developer.apple.com/videos/play/wwdc2022/10089/)).
 
-Scans need this because a scanned PDF is a picture of a page. Until text recognition (OCR) runs, it holds no letters to copy ([Apple](https://support.apple.com/guide/preview/prvw1ddb1cdf/mac)). Need to change the words in a PDF that already has real text? See [how to edit PDF text on a Mac](/edit-pdf-on-mac).
+Scans need this because a scanned PDF is a picture of a page. Until text recognition (OCR) runs, it holds no letters to copy ([Apple](https://support.apple.com/guide/preview/prvw1ddb1cdf/mac)). Need to change the words in a PDF that already has real text? See [how to edit PDF text on a Mac](https://yummyorange.com/edit-pdf-on-mac).
 
 > **Key Takeaways**
 >
@@ -100,7 +100,7 @@ YummyOrange, a free, open-source (MIT) Mac app, turns whole scans into plain tex
 - Pages that already have real text are copied, not re-read.
 - On macOS 15 or later, it detects the language by itself.
 - Your PDF isn't changed, and it doesn't become searchable. For a searchable PDF, use Method 2.
-- [Download the free app](/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
 
 ## Method 4: Screenshot the text (macOS Monterey or later)
 
@@ -124,7 +124,7 @@ Google Docs runs OCR on Google's servers, so it works on any Mac with a browser.
 
 **Check:** a new Google Doc opens with the recognized text.
 
-- Keep the file at 2 MB or smaller. Too big? [Compress the PDF](/compress-pdf-to-1mb-on-mac) first, then make sure the text still looks sharp.
+- Keep the file at 2 MB or smaller. Too big? [Compress the PDF](https://yummyorange.com/compress-pdf-to-1mb-on-mac) first, then make sure the text still looks sharp.
 - Lists, tables, columns and footnotes usually get lost.
 
 ## How do you get cleaner text from a scan?
@@ -146,7 +146,7 @@ Preview needs macOS Ventura or later, the Text Selection tool (Tools > Text Sele
 
 ### Can I copy text from a photo of a document?
 
-Yes. Open the photo in Preview, select the text, Control-click and choose Copy Text, as in Method 4 (macOS Monterey or later). The app in Method 3 also reads JPG, PNG and HEIC photos, and every page of a multi-page TIFF. To turn photos of pages into one PDF, see [how to combine images into a PDF](/jpg-to-pdf-on-mac).
+Yes. Open the photo in Preview, select the text, Control-click and choose Copy Text, as in Method 4 (macOS Monterey or later). The app in Method 3 also reads JPG, PNG and HEIC photos, and every page of a multi-page TIFF. To turn photos of pages into one PDF, see [how to combine images into a PDF](https://yummyorange.com/jpg-to-pdf-on-mac).
 
 ### What about Adobe Acrobat?
 
@@ -165,10 +165,14 @@ Preview is the place to start: it's free, built in and keeps the file on your Ma
 
 Related guides:
 
-- [Convert a PDF to Word on a Mac](/pdf-to-word-on-mac)
-- [Password-protect a PDF on a Mac](/password-protect-pdf-on-mac)
-- [Read a QR code from an image on a Mac](/read-qr-code-from-image-on-mac)
+- [Convert a PDF to Word on a Mac](https://yummyorange.com/pdf-to-word-on-mac)
+- [Password-protect a PDF on a Mac](https://yummyorange.com/password-protect-pdf-on-mac)
+- [Read a QR code from an image on a Mac](https://yummyorange.com/read-qr-code-from-image-on-mac)
 
 *Written by the team that makes the app in Method 3. Steps checked against Apple, Google and Adobe help pages in December 2026.*
 
 *Cover photo: [“Epson V850 scanner open 20230920”](https://commons.wikimedia.org/wiki/File:Epson_V850_scanner_open_20230920.jpg) by Santeri Viinamäki, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons.*
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

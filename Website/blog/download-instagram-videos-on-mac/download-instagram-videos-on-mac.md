@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 Your Mac can record an Instagram video without installing anything. Press **Shift-Command-5**, choose Record Selected Portion, tick **Include System Audio** under Options, then play the Reel. Recording the sound needs macOS 27 or later ([Apple](https://support.apple.com/en-us/102618)).
 
-Would you rather have Instagram's own copy? The Download button in Instagram's iPhone app saves public Reels, and AirDrop moves them to your Mac. Saving from YouTube, X or Threads too? See [how to save videos from links on a Mac](/download-videos-from-links-on-mac).
+Would you rather have Instagram's own copy? The Download button in Instagram's iPhone app saves public Reels, and AirDrop moves them to your Mac. Saving from YouTube, X or Threads too? See [how to save videos from links on a Mac](https://yummyorange.com/download-videos-from-links-on-mac).
 
 > **Key Takeaways**
 >
@@ -53,8 +53,8 @@ The Screenshot app records whatever plays on screen. From macOS 27 it can also c
 
 - The recording runs in real time, and Reels can now last up to 3 minutes ([Social Media Today](https://www.socialmediatoday.com/news/instagram-officially-expands-reels-length-3-minutes/737766/), January 2025).
 - Before macOS 27, screen recordings can't capture the Mac's sound, and Apple lists only a microphone option for QuickTime Player's File > New Screen Recording. For sound on older macOS, use Method 2 or 3.
-- To cut the dead seconds, open the .mov in QuickTime Player and choose Edit > Trim ([Apple](https://support.apple.com/guide/quicktime-player/qtpf2115f6fd/mac)). For other tools, see [how to trim a video on a Mac](/trim-video-on-mac).
-- Need MP4 or a smaller file? [Convert MOV to MP4](/mov-to-mp4-on-mac) or [shrink the screen recording](/reduce-screen-recording-size-on-mac).
+- To cut the dead seconds, open the .mov in QuickTime Player and choose Edit > Trim ([Apple](https://support.apple.com/guide/quicktime-player/qtpf2115f6fd/mac)). For other tools, see [how to trim a video on a Mac](https://yummyorange.com/trim-video-on-mac).
+- Need MP4 or a smaller file? [Convert MOV to MP4](https://yummyorange.com/mov-to-mp4-on-mac) or [shrink the screen recording](https://yummyorange.com/reduce-screen-recording-size-on-mac).
 
 ## Method 2: Instagram's Download button + AirDrop
 
@@ -97,7 +97,7 @@ Drag the Reel's address, press Shift and let go on MP4. That's the whole job in 
 - The first time, it asks before fetching yt-dlp (about 37 MB, checksum-checked).
 - Everything runs on your Mac. There's no server, so the video comes straight to you.
 - It needs macOS 13 Ventura or later on Apple silicon and takes about 7 MB.
-- [Download the free app](/#download) or [read its source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read its source on GitHub](https://github.com/furqan4545/yummyorange).
 
 ## Method 4: Your own videos from Accounts Center
 
@@ -171,8 +171,12 @@ Shift-Command-5 is already on your Mac, and from macOS 27 it records the sound t
 
 Related guides:
 
-- [Save TikTok videos on a Mac](/download-tiktok-videos-on-mac)
-- [Save X (Twitter) videos on a Mac](/download-x-twitter-videos-on-mac)
-- [Turn a saved video into an MP3](/video-to-mp3-on-mac)
+- [Save TikTok videos on a Mac](https://yummyorange.com/download-tiktok-videos-on-mac)
+- [Save X (Twitter) videos on a Mac](https://yummyorange.com/download-x-twitter-videos-on-mac)
+- [Turn a saved video into an MP3](https://yummyorange.com/video-to-mp3-on-mac)
 
 *Written by the team that makes the app in Method 3. The Mac steps follow Apple's support pages for macOS 27. The Instagram details come from its Help Center and the dated reports linked above.*
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

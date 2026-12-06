@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 QuickTime Player and Finder can't save a GIF ([Sindre Sorhus](https://sindresorhus.com/guides/convert-video-to-gif-mac)). The built-in way is the **Make GIF** action in the Shortcuts app, which came to the Mac with macOS Monterey ([Apple](https://www.apple.com/newsroom/2021/10/macos-monterey-is-now-available/)). Free apps add size and quality settings, and ffmpeg in Terminal gives you full control.
 
-Only want a few seconds? [Trim the video first](/trim-video-on-mac), then convert the short copy.
+Only want a few seconds? [Trim the video first](https://yummyorange.com/trim-video-on-mac), then convert the short copy.
 
 > **Key Takeaways**
 >
@@ -80,7 +80,7 @@ YummyOrange is a free, open-source (MIT) Mac app that makes a GIF in one drag. D
 - Takes screen recordings, iPhone videos, MOV, MP4, MKV, WebM and more.
 - Want it shorter? Drag the video, press **⌘ Command**, let go on **Trim…**, then convert the trimmed copy. **Crop…** cuts the picture down the same way.
 - The video isn't changed. Everything runs on your Mac, and nothing is uploaded.
-- [Download the free app](/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
 
 ## Method 4: Keynote
 
@@ -134,7 +134,7 @@ Record a clip with the Screenshot toolbar, then convert it with any method above
 3. Click **Record**. To stop, click the stop button in the menu bar.
 4. Click the thumbnail that appears to trim the recording.
 
-Long demo? [Speed up the video](/speed-up-video-on-mac) before you convert it, so the GIF runs shorter.
+Long demo? [Speed up the video](https://yummyorange.com/speed-up-video-on-mac) before you convert it, so the GIF runs shorter.
 
 ## How do you make a GIF smaller?
 
@@ -143,7 +143,7 @@ Convert less video: fewer seconds, fewer pixels and fewer frames per second ([Gi
 - **Shorten it.** Keep only the moment that matters.
 - **Narrow it.** Half the width means a quarter of the pixels in each frame.
 - **Lower the frame rate.** 12 fps stores half the frames of 24 fps.
-- **Crop it.** [Crop the video](/crop-video-on-mac) down to the part people need to see.
+- **Crop it.** [Crop the video](https://yummyorange.com/crop-video-on-mac) down to the part people need to see.
 
 <!-- UNIQUE INSIGHT: GIF limits taken from each platform's own docs (GitHub Docs, X developer docs, GIPHY developer docs). The research found one ranking page with a platform limits table, and it gave no sources. The 29-second figure is X's recommended 350 frames divided by 12 fps. -->
 
@@ -195,7 +195,7 @@ No. It can trim (**Edit > Trim**, drag the yellow handles, click **Trim**), but 
 
 ### Does a GIF keep the sound?
 
-No. GIF is an image format ([MDN](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types)), so the sound is dropped. Need sound? Share the video instead, [as an MP4](/mov-to-mp4-on-mac) if the site won't take MOV.
+No. GIF is an image format ([MDN](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types)), so the sound is dropped. Need sound? Share the video instead, [as an MP4](https://yummyorange.com/mov-to-mp4-on-mac) if the site won't take MOV.
 
 ### How long can a GIF be?
 
@@ -207,8 +207,12 @@ Trim first, convert second, and check the file size before you post.
 
 More video guides:
 
-- [Make a screen recording smaller](/reduce-screen-recording-size-on-mac)
-- [Compress a video for Discord](/compress-video-for-discord-on-mac)
-- [Convert MKV, WebM or AVI to MP4](/convert-video-to-mp4-on-mac)
+- [Make a screen recording smaller](https://yummyorange.com/reduce-screen-recording-size-on-mac)
+- [Compress a video for Discord](https://yummyorange.com/compress-video-for-discord-on-mac)
+- [Convert MKV, WebM or AVI to MP4](https://yummyorange.com/convert-video-to-mp4-on-mac)
 
 *Cover photo: [“Zoetrope NN”](https://commons.wikimedia.org/wiki/File:Zoetrope_NN.jpg) by Runner1616, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0), via Wikimedia Commons.*
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

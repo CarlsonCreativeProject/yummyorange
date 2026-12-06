@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 X's own **Download video** option is only for Premium subscribers, and only on posts where the creator allows it ([Engadget](https://www.engadget.com/x-blue-subscribers-can-now-download-videos-from-the-website-065336710.html)). Without Premium, you still have three free ways on a Mac: drag the post's link into a free app, run yt-dlp in Terminal, or screen-record with Shift-Command-5.
 
-Saving from YouTube or Threads as well? See [how to save videos from links on a Mac](/download-videos-from-links-on-mac).
+Saving from YouTube or Threads as well? See [how to save videos from links on a Mac](https://yummyorange.com/download-videos-from-links-on-mac).
 
 > **Key Takeaways**
 >
@@ -65,7 +65,7 @@ Drag the post's address, press Shift and drop it on MP4. In YummyOrange, a free,
 - **No middleman:** we run no server. The video comes straight to your Mac.
 - **Several videos in one post?** It saves the first one.
 - **Intel Mac?** Use Method 2 or 3.
-- [Download the free app](/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
 
 ## Method 2: yt-dlp in Terminal
 
@@ -108,7 +108,7 @@ Every Mac can record its screen, so this works on any video you can play. It rec
 - **Sound:** Apple lists Include System Audio only for macOS 27 and later. Earlier versions document microphone audio only, so the clip may come out silent.
 - **Some apps block recording**, Apple notes.
 - **QuickTime Player:** on newer macOS, File > New Screen Recording opens this same toolbar.
-- **Tidy it up:** [crop out the player controls](/crop-video-on-mac), [convert the .mov to MP4](/mov-to-mp4-on-mac) or [make the recording smaller](/reduce-screen-recording-size-on-mac).
+- **Tidy it up:** [crop out the player controls](https://yummyorange.com/crop-video-on-mac), [convert the .mov to MP4](https://yummyorange.com/mov-to-mp4-on-mac) or [make the recording smaller](https://yummyorange.com/reduce-screen-recording-size-on-mac).
 
 ## Method 4: X's own Download video (Premium only)
 
@@ -154,7 +154,7 @@ Only if your account can already see it. The app asks every time before it uses 
 
 ### Why does an X GIF save as an MP4?
 
-Because it's really a video. TechCrunch reported in 2014 that Twitter turns uploaded GIFs into MP4 videos, so expect an MP4 file. Need a real GIF? [Convert the video to a GIF on your Mac](/video-to-gif-on-mac).
+Because it's really a video. TechCrunch reported in 2014 that Twitter turns uploaded GIFs into MP4 videos, so expect an MP4 file. Need a real GIF? [Convert the video to a GIF on your Mac](https://yummyorange.com/video-to-gif-on-mac).
 
 ### Can I save just the sound?
 
@@ -162,7 +162,7 @@ Yes. In the app, let go on MP3 instead of MP4. M4A and WAV are on the same wheel
 
 ![The link wheel open on a Mac desktop with the pointer on MP4, and MP3, M4A and WAV arranged around it.](app-still.webp)
 
-Already saved the video? [Convert it to MP3](/video-to-mp3-on-mac).
+Already saved the video? [Convert it to MP3](https://yummyorange.com/video-to-mp3-on-mac).
 
 ### Is it legal to download videos from X?
 
@@ -174,6 +174,10 @@ Copyright still applies to saved videos. The creator keeps the copyright. In the
 
 ## Next steps
 
-- [Trim the clip](/trim-video-on-mac) down to the part you need.
-- Too big to send? [Compress it for email](/compress-video-for-email-on-mac) or [compress it for Discord](/compress-video-for-discord-on-mac).
-- [Save TikTok videos](/download-tiktok-videos-on-mac), [Instagram videos](/download-instagram-videos-on-mac) or [Threads videos](/download-threads-videos-on-mac) on a Mac.
+- [Trim the clip](https://yummyorange.com/trim-video-on-mac) down to the part you need.
+- Too big to send? [Compress it for email](https://yummyorange.com/compress-video-for-email-on-mac) or [compress it for Discord](https://yummyorange.com/compress-video-for-discord-on-mac).
+- [Save TikTok videos](https://yummyorange.com/download-tiktok-videos-on-mac), [Instagram videos](https://yummyorange.com/download-instagram-videos-on-mac) or [Threads videos](https://yummyorange.com/download-threads-videos-on-mac) on a Mac.
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

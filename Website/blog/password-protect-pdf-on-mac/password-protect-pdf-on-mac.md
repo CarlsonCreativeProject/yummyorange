@@ -67,7 +67,7 @@ Any Mac app that prints can save a password-protected PDF, so Pages, Word or Saf
 **Check:** open the saved PDF. Preview asks for the password.
 
 - **More locks:** the same options can also require a password to copy content or to print.
-- **Starting from photos or scans?** [Combine them into one PDF](/jpg-to-pdf-on-mac) first.
+- **Starting from photos or scans?** [Combine them into one PDF](https://yummyorange.com/jpg-to-pdf-on-mac) first.
 
 ## Method 3: A free drag-and-drop app (several PDFs at once)
 
@@ -85,7 +85,7 @@ Drag the PDF, press ⌘ Command, let go on Add Password. That's YummyOrange, a f
 - **Several PDFs:** each gets its own protected copy, all with the same password.
 - **One password, full access:** it opens the PDF fully and sets no print or copy limits. Need those? Use Preview's Permissions.
 - **Private:** everything runs on your Mac. Nothing is uploaded.
-- [Download the free app](/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read the source on GitHub](https://github.com/furqan4545/yummyorange).
 
 ## Method 4: Adobe Acrobat (online or paid)
 
@@ -153,10 +153,14 @@ Neither tool gets you back in. Preview needs the password to open the file, and 
 
 ## Next steps
 
-- [Edit the PDF's text](/edit-pdf-on-mac) before you lock it.
-- [Compress the PDF to 1 MB](/compress-pdf-to-1mb-on-mac) first if it's too big to email.
-- [Convert a PDF to Word](/pdf-to-word-on-mac) when someone needs to edit it, not just read it.
+- [Edit the PDF's text](https://yummyorange.com/edit-pdf-on-mac) before you lock it.
+- [Compress the PDF to 1 MB](https://yummyorange.com/compress-pdf-to-1mb-on-mac) first if it's too big to email.
+- [Convert a PDF to Word](https://yummyorange.com/pdf-to-word-on-mac) when someone needs to edit it, not just read it.
 
 *Written by the team behind the drag-and-drop app in Method 3. Steps follow Apple's Preview and Mac User Guides as of December 2026.*
 
 *Cover photo: [“Close-up of a padlock with number combination (50724043466)”](https://commons.wikimedia.org/wiki/File:Close-up_of_a_padlock_with_number_combination_(50724043466).jpg) by Ivan Radic, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), via Wikimedia Commons.*
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).

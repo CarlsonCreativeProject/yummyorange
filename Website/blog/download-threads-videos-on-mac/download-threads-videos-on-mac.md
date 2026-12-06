@@ -14,7 +14,7 @@ lastUpdated: "2026-12-05"
 
 Meta hasn't announced a download button for Threads videos. Its April 2025 web update added copying posts as images and saved posts, but nothing for video ([Meta](https://about.fb.com/news/2025/04/new-features-threads-web-experience/)). On a Mac, you can either save the file from the post's link or screen record it.
 
-Saving from Instagram, X or YouTube too? See [how to save videos from links on a Mac](/download-videos-from-links-on-mac).
+Saving from Instagram, X or YouTube too? See [how to save videos from links on a Mac](https://yummyorange.com/download-videos-from-links-on-mac).
 
 > **Key Takeaways**
 >
@@ -54,7 +54,7 @@ YummyOrange, a free, open-source (MIT) Mac app, saves a Threads video straight f
 - **No middleman server.** The video comes straight to your Mac.
 - **Several videos in one post?** It saves the first one.
 - **Spotted it on your phone?** Open the same post on threads.com on your Mac, then drag.
-- [Download the free app](/#download) or [read the code on GitHub](https://github.com/furqan4545/yummyorange).
+- [Download the free app](https://yummyorange.com/#download) or [read the code on GitHub](https://github.com/furqan4545/yummyorange).
 
 ### Just want the sound?
 
@@ -64,7 +64,7 @@ Let go on **MP3** instead of MP4. M4A and WAV sit on the same wheel.
 
 *MP3, M4A and WAV save only the sound.*
 
-Already saved the video? [Convert a video to MP3 on a Mac](/video-to-mp3-on-mac).
+Already saved the video? [Convert a video to MP3 on a Mac](https://yummyorange.com/video-to-mp3-on-mac).
 
 ## Method 2: Screen record with Shift-Command-5 (nothing to install)
 
@@ -85,8 +85,8 @@ The Screenshot app records anything playing on your screen, with no download. On
 - **Re-encoded:** you get a recording of your screen, not Threads' file. Player controls or a pointer inside the frame end up in the video, so move the pointer away before you press play.
 - **Older macOS:** without the Include System Audio option, the recording has no sound.
 - **Just the browser window?** Record Selected Window needs macOS Tahoe 26 or later.
-- **Tidy it up:** [trim the ends](/trim-video-on-mac) or [crop out the player controls](/crop-video-on-mac).
-- **Need MP4?** Screen recordings save as .mov. [Convert MOV to MP4](/mov-to-mp4-on-mac).
+- **Tidy it up:** [trim the ends](https://yummyorange.com/trim-video-on-mac) or [crop out the player controls](https://yummyorange.com/crop-video-on-mac).
+- **Need MP4?** Screen recordings save as .mov. [Convert MOV to MP4](https://yummyorange.com/mov-to-mp4-on-mac).
 
 ## Are Threads video downloader sites safe?
 
@@ -136,6 +136,10 @@ Drag the link for Threads' own file with sound. Screen record only when you can'
 
 More guides:
 
-- [Save Instagram videos on a Mac](/download-instagram-videos-on-mac)
-- [Save X (Twitter) videos on a Mac](/download-x-twitter-videos-on-mac)
-- [Save TikTok videos on a Mac](/download-tiktok-videos-on-mac)
+- [Save Instagram videos on a Mac](https://yummyorange.com/download-instagram-videos-on-mac)
+- [Save X (Twitter) videos on a Mac](https://yummyorange.com/download-x-twitter-videos-on-mac)
+- [Save TikTok videos on a Mac](https://yummyorange.com/download-tiktok-videos-on-mac)
+
+---
+
+**About this guide.** Written by the YummyOrange Team, who make YummyOrange. Researched from the sources linked above, drafted with AI (Anthropic’s Claude) and scored by a 100-point review before publishing. [How the YummyOrange Team writes and checks guides](https://yummyorange.com/about#how-we-write). Spotted a mistake? [Report it on GitHub](https://github.com/furqan4545/yummyorange/issues).
