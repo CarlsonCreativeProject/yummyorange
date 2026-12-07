@@ -9,8 +9,10 @@ site_name: "YummyOrange"
 lang: "en"
 og_image_alt: "A single tangerine on a plain light background."
 tags: ["Tangerine", "file converter", "Mac apps", "Intel Mac", "open source"]
-lastUpdated: "2026-12-05"
+lastUpdated: "2026-12-07"
 ---
+
+**Quick answer:** the closest free Tangerine alternative for Mac is YummyOrange. It has the same drag-and-Shift wheel, it is open source, and it has no file limit (we make it). On an Intel Mac, pick Koi (paid, has the wheel) or the free Finder, Preview and HandBrake.
 
 Tangerine: File Converter, from Leap Studio, works by gesture. You drag a file and press Shift to get a wheel of formats. Command brings up tools, and Control brings up actions such as AirDrop and Copy Path ([tangerineformac.com](https://tangerineformac.com)).
 
@@ -30,7 +32,7 @@ As of December 2026 it's free for your first 20 files, then $14.99 once, and it 
 
 <!-- UNIQUE INSIGHT: one table of current prices, Intel support and minimum macOS for every option, from vendor pages checked 5-6 Dec 2026. None of the pages ranking for this query had current prices or an Intel/macOS compatibility view (research packet, section 4). -->
 
-Prices and requirements come from each developer's own site or App Store listing, checked 5-6 December 2026.
+The best free Tangerine alternatives for Mac are YummyOrange (same wheel, Apple silicon), Finder and Preview (built in), HandBrake (video) and FileHop (Intel too). Koi is the paid pick with the wheel on Intel Macs. Prices and requirements come from each developer's own site or App Store listing, checked 5-6 December 2026.
 
 | Option | Price (Dec 2026) | Intel Macs | Needs | Best for |
 |---|---|---|---|---|
@@ -48,7 +50,7 @@ Prices and requirements come from each developer's own site or App Store listing
 
 ## Why look for a Tangerine alternative?
 
-Tangerine does a lot: 275 conversion options, 26 tools and 6 actions, and it converts on your Mac ([tangerineformac.com](https://tangerineformac.com)). It also has limits worth checking before you pay:
+People look for a Tangerine alternative for two reasons: it costs $14.99 after 20 free files, and it won't run on Intel Macs. Tangerine does a lot: 275 conversion options, 26 tools and 6 actions, and it converts on your Mac ([tangerineformac.com](https://tangerineformac.com)). It also has limits worth checking before you pay:
 
 - **Intel Macs are out.** It needs an Apple M1 or later.
 - **It's paid after 20 files.** The Full Unlock is $14.99 once, with no subscription.
@@ -78,6 +80,8 @@ Or install nothing: Finder and Preview handle images and PDFs on Intel Macs too.
 *Base photo: [“Midge cat and computer”](https://commons.wikimedia.org/wiki/File:Midge_cat_and_computer.jpg) by dougwoods, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0), via Wikimedia Commons; caption added.*
 
 ## The alternatives, one by one
+
+Here are the 10 Tangerine alternatives for Mac, from free and built in to paid and online, each with its catch.
 
 ### Finder and Preview: free, already on your Mac
 
@@ -168,6 +172,8 @@ Check before you open one. Apple calls the Mac App Store the safest place to get
 - **Redaction:** Open Tangerine's README says its redaction and metadata tools aren't a security-certified sanitizer. Check redacted output from any tool, ours included.
 
 ## Which Tangerine alternative should you pick?
+
+On an Apple silicon Mac, pick YummyOrange: it's free, open source and uses the same drag-and-Shift wheel. On an Intel Mac, pick Koi for the wheel, or Finder, Preview and HandBrake for free.
 
 - **Apple silicon, want it free with the same gesture:** YummyOrange.
 - **Intel Mac, want the wheel:** Koi, if $12 a month or $99 suits you.
