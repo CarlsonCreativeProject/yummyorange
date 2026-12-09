@@ -189,6 +189,12 @@ if [[ "$BUILD_ARCH" == x86_64 ]]; then
 fi
 # Leave out the local symbol table (about a third of the binary): nothing at run time uses it.
 strip -x "$EXE"
+# The SDK declares this Security constant without availability metadata, but Ventura cannot load an app that imports it.
+imports=$(xcrun nm -u "$EXE")
+if grep -Fxq '_kSecCodeInfoStapledNotarizationTicket' <<< "$imports"; then
+  echo 'build.sh: YummyOrange imports kSecCodeInfoStapledNotarizationTicket, which is unavailable on macOS Ventura' >&2
+  exit 1
+fi
 # The app icon, drawn in code (Design/app-icon/make-icon.sh rebuilds AppIcon.icns). Finder, the Dock and every
 # NSAlert the app shows take it from CFBundleIconFile below.
 cp Design/app-icon/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"

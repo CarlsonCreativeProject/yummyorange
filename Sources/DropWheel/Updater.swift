@@ -723,7 +723,8 @@ enum CodeSignatureCheck {
         let what = SecCSFlags(rawValue: kSecCSSigningInformation | kSecCSContentInformation)
         guard SecCodeCopySigningInformation(code, what, &dictionary) == errSecSuccess, let info = dictionary as? [String: Any] else { return nil }
         let flags = (info[kSecCodeInfoFlags as String] as? NSNumber)?.uint32Value ?? 0
-        return (flags & SecCodeSignatureFlags.runtime.rawValue != 0, info[kSecCodeInfoStapledNotarizationTicket as String] != nil)
+        // Security uses "stapled-ticket" for this key. Ventura does not export the constant.
+        return (flags & SecCodeSignatureFlags.runtime.rawValue != 0, info["stapled-ticket"] != nil)
     }
 
     /// Whether a certificate carries an extension (by its OID).

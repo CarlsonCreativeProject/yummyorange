@@ -92,6 +92,11 @@ enum ClotheslineArt {
 
     // MARK: Card picture
 
+    // AppKit expects an NSNumber for this hint, including on Ventura.
+    private static let pictureHints: [NSImageRep.HintKey: Any] = [
+        .interpolation: NSNumber(value: NSImageInterpolation.high.rawValue),
+    ]
+
     /// What a card shows.
     struct CardContent {
         var name: String
@@ -196,7 +201,7 @@ enum ClotheslineArt {
                 : max(well.width / max(image.size.width, 1), well.height / max(image.size.height, 1))
             let size = CGSize(width: image.size.width * s, height: image.size.height * s)
             let r = CGRect(x: well.midX - size.width / 2, y: well.midY - size.height / 2, width: size.width, height: size.height)
-            image.draw(in: r, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high])
+            image.draw(in: r, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: pictureHints)
             if p.photoDim > 0 { NSColor(white: 0, alpha: p.photoDim).setFill(); well.fill(using: .sourceOver) }
         } else {
             // A document: its Finder icon on a soft well, like a file lying on paper.
@@ -205,7 +210,7 @@ enum ClotheslineArt {
             let icon = content.thumbnail ?? NSWorkspace.shared.icon(for: .data)
             let side = min(58, well.height - 18)
             let r = CGRect(x: well.midX - side / 2, y: well.midY - side / 2, width: side, height: side)
-            icon.draw(in: r, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high])
+            icon.draw(in: r, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: pictureHints)
         }
         NSGraphicsContext.restoreGraphicsState()
     }

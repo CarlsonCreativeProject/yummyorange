@@ -975,7 +975,8 @@ final class PDFEditThumbnailCell: NSTableCellView {
             NSColor.white.setFill()
             t.fill()
             NSGraphicsContext.restoreGraphicsState()
-            image?.draw(in: t, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high])
+            image?.draw(in: t, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true,
+                        hints: [.interpolation: NSNumber(value: NSImageInterpolation.high.rawValue)])
             NSColor.black.withAlphaComponent(0.12).setStroke()
             NSBezierPath(rect: t.insetBy(dx: -0.5, dy: -0.5)).stroke()
 

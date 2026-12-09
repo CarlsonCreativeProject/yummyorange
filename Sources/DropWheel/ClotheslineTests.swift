@@ -17,6 +17,7 @@ enum ClotheslineTests {
         do { try controller(c) } catch { c.check(false, "controller setup", error.localizedDescription) }
         reduceMotion(c)
         do { try viewChecks(c) } catch { c.check(false, "view setup", error.localizedDescription) }
+        pictureHints(c)
         hook(c)
         performance(c)
         ClotheslinePerfTests.checks(c)
@@ -26,6 +27,29 @@ enum ClotheslineTests {
         rearrangeChecks(c)
         selectChecks(c)
         return c.report
+    }
+
+    // The self-test draws the image synchronously and reads the hint after the draw.
+    private final class HintRecordingImage: NSImage {
+        nonisolated(unsafe) var interpolation: NSNumber?
+
+        override func draw(in rect: NSRect, from source: NSRect, operation: NSCompositingOperation,
+                           fraction: CGFloat, respectFlipped: Bool, hints: [NSImageRep.HintKey: Any]?) {
+            interpolation = hints?[.interpolation] as? NSNumber
+        }
+    }
+
+    private static func pictureHints(_ c: Checker) {
+        let high = NSNumber(value: NSImageInterpolation.high.rawValue)
+        let preview = HintRecordingImage(size: CGSize(width: 24, height: 36))
+        let previewCard = ClotheslineArt.CardContent(name: "Photo.png", thumbnail: preview, isIcon: false, duration: nil)
+        let previewBitmap = ClotheslineArt.cardImage(previewCard, width: 100, dark: false, scale: 2)
+        c.check(previewBitmap != nil && preview.interpolation == high, "a photo card passes numeric interpolation to AppKit")
+
+        let icon = HintRecordingImage(size: CGSize(width: 32, height: 32))
+        let iconCard = ClotheslineArt.CardContent(name: "Document", thumbnail: icon, isIcon: true, duration: nil)
+        let iconBitmap = ClotheslineArt.cardImage(iconCard, width: 100, dark: true, scale: 1)
+        c.check(iconBitmap != nil && icon.interpolation == high, "an icon card passes numeric interpolation to AppKit")
     }
 
     // MARK: Helpers
